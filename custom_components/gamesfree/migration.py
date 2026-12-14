@@ -43,6 +43,7 @@ def _supervisor_headers() -> dict[str, str]:
 def _read_session_files() -> tuple[str, str]:
     """Search known mount paths for legacy epicgamesfree session.json."""
     candidate_paths = [
+        Path("/config/.migrated_addons"),
         Path("/addon_configs"),
         Path("/config/addon_configs"),
         Path("/data"),

@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up GamesFree",
+        "description": "{migration_status}",
+        "data": {
+          "stores": "Enabled stores",
+          "auto_claim": "Enable automatic claiming",
+          "cron_schedule": "Claim schedule (cron expression)",
+          "browserless_url": "Optional Browserless/Playwright URL",
+          "notify_service": "Optional notification service (e.g. notify.mobile_app_pixel)",
+          "show_panel": "Show GamesFree in Home Assistant sidebar"
+        }
+      }
+    },
+    "error": {
+      "invalid_cron": "Invalid cron expression (expected 5 fields, e.g. '10 17 * * 4')."
+    },
+    "abort": {
+      "already_configured": "GamesFree is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "GamesFree Options",
+        "data": {
+          "stores": "Enabled stores",
+          "auto_claim": "Enable automatic claiming",
+          "cron_schedule": "Claim schedule (cron expression)",
+          "browserless_url": "Optional Browserless/Playwright URL",
+          "notify_service": "Optional notification service",
+          "show_panel": "Show GamesFree in Home Assistant sidebar"
+        }
+      }
+    },
+    "error": {
+      "invalid_cron": "Invalid cron expression."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "claimed_count": {
+        "name": "Claimed games"
+      },
+      "next_claim": {
+        "name": "Next scheduled claim"
+      },
+      "store_free_games": {
+        "name": "{store} free games"
+      }
+    },
+    "binary_sensor": {
+      "store_authenticated": {
+        "name": "{store} authenticated"
+      }
+    },
+    "switch": {
+      "auto_claim": {
+        "name": "Auto-claim"
+      },
+      "store_auto_claim": {
+        "name": "{store} auto-claim"
+      }
+    },
+    "button": {
+      "claim_all": {
+        "name": "Claim all free games"
+      },
+      "refresh_games": {
+        "name": "Refresh free games"
+      },
+      "claim_store": {
+        "name": "Claim {store} games"
+      }
+    },
+    "calendar": {
+      "free_games_calendar": {
+        "name": "Free games calendar"
+      }
+    }
+  },
+  "issues": {
+    "auth_expired": {
+      "title": "{store} authentication expired",
+      "description": "Your session or cookies for {store} are missing or expired. Open the GamesFree sidebar panel to update your credentials."
+    },
+    "legacy_addon_running": {
+      "title": "Legacy epicgamesfree add-on is still running",
+      "description": "The deprecated add-on ({slug}) is still running alongside GamesFree. Use the GamesFree panel or service gamesfree.import_addon_data to migrate and stop it."
+    }
+  }
+}

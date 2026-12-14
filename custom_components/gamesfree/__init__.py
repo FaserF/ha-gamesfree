@@ -1,0 +1,134 @@
+"""The GamesFree integration."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import voluptuous as vol
+from homeassistant.components import frontend
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import Platform
+from homeassistant.core import HomeAssistant, ServiceCall
+
+from .api import async_register_api_views
+from .const import (
+    ALL_STORES,
+    CONF_SHOW_PANEL,
+    DOMAIN,
+    FRONTEND_STATIC_PATH,
+    PANEL_ICON,
+    PANEL_TITLE,
+    PANEL_URL_PATH,
+)
+from .coordinator import GamesFreeCoordinator
+
+PLATFORMS: list[Platform] = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.SWITCH,
+    Platform.BUTTON,
+    Platform.CALENDAR,
+]
+
+_FRONTEND_REGISTERED_KEY = f"{DOMAIN}_frontend_registered"
+
+
+async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> None:
+    """Register static frontend assets and optional sidebar panel."""
+    if not hass.data.get(_FRONTEND_REGISTERED_KEY):
+        frontend_dir = Path(__file__).parent / "frontend"
+        await hass.http.async_register_static_paths(
+            [StaticPathConfig(FRONTEND_STATIC_PATH, str(frontend_dir), cache_headers=False)]
+        )
+        async_register_api_views(hass)
+        hass.data[_FRONTEND_REGISTERED_KEY] = True
+
+    if show_panel:
+        if PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
+            frontend.async_remove_panel(hass, PANEL_URL_PATH)
+        frontend.async_register_built_in_panel(
+            hass,
+            component_name="custom",
+            sidebar_title=PANEL_TITLE,
+            sidebar_icon=PANEL_ICON,
+            frontend_url_path=PANEL_URL_PATH,
+            config={
+                "_panel_custom": {
+                    "name": "gamesfree-panel",
+                    "embed_iframe": False,
+                    "trust_external": False,
+                    "js_url": f"{FRONTEND_STATIC_PATH}/gamesfree-panel.js",
+                }
+            },
+            require_admin=False,
+        )
+
+
+def _async_register_services(hass: HomeAssistant) -> None:
+    """Register GamesFree domain services."""
+    if hass.services.has_service(DOMAIN, "claim_games"):
+        return
+
+    async def handle_claim_games(call: ServiceCall) -> None:
+        store = call.data.get("store")
+        for coord in hass.data.get(DOMAIN, {}).values():
+            await coord.async_claim_games(store_filter=store)
+            await coord.async_request_refresh()
+
+    async def handle_refresh_games(call: ServiceCall) -> None:
+        for coord in hass.data.get(DOMAIN, {}).values():
+            await coord.async_request_refresh()
+
+    async def handle_import_addon_data(call: ServiceCall) -> None:
+        stop_addon = bool(call.data.get("stop_addon", True))
+        for coord in hass.data.get(DOMAIN, {}).values():
+            await coord.async_import_legacy_addon(stop_addon=stop_addon)
+
+    hass.services.async_register(
+        DOMAIN,
+        "claim_games",
+        handle_claim_games,
+        schema=vol.Schema({vol.Optional("store"): vol.In(ALL_STORES)}),
+    )
+    hass.services.async_register(DOMAIN, "refresh_games", handle_refresh_games)
+    hass.services.async_register(
+        DOMAIN,
+        "import_addon_data",
+        handle_import_addon_data,
+        schema=vol.Schema({vol.Optional("stop_addon", default=True): bool}),
+    )
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Set up GamesFree from a config entry."""
+    hass.data.setdefault(DOMAIN, {})
+
+    coordinator = GamesFreeCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    hass.data[DOMAIN][entry.entry_id] = coordinator
+
+    show_panel = bool(
+        entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True))
+    )
+    await _async_register_frontend(hass, show_panel)
+    _async_register_services(hass)
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    entry.async_on_unload(entry.add_update_listener(_async_update_listener))
+    return True
+
+
+async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Reload entry when options change."""
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Unload a config entry."""
+    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if unload_ok:
+        hass.data[DOMAIN].pop(entry.entry_id, None)
+        if not hass.data[DOMAIN]:
+            frontend.async_remove_panel(hass, PANEL_URL_PATH)
+    return unload_ok

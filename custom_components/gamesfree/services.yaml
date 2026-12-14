@@ -1,0 +1,31 @@
+claim_games:
+  name: Claim free games
+  description: Claim available free games across all or a specific configured store.
+  fields:
+    store:
+      name: Store
+      description: Optional store filter (epic, prime, gog, steam, unreal).
+      example: epic
+      selector:
+        select:
+          options:
+            - epic
+            - prime
+            - gog
+            - steam
+            - unreal
+
+refresh_games:
+  name: Refresh free games
+  description: Fetch the latest free games and offers from all enabled stores.
+
+import_addon_data:
+  name: Import legacy add-on data
+  description: Import configuration and session data from the legacy epicgamesfree add-on and optionally stop it.
+  fields:
+    stop_addon:
+      name: Stop legacy add-on
+      description: Stop the legacy epicgamesfree add-on after importing.
+      default: true
+      selector:
+        boolean: {}

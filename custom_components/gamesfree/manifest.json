@@ -1,0 +1,25 @@
+{
+  "domain": "gamesfree",
+  "name": "GamesFree",
+  "after_dependencies": [
+    "hassio",
+    "repairs"
+  ],
+  "codeowners": [
+    "@FaserF"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "frontend",
+    "http"
+  ],
+  "documentation": "https://github.com/FaserF/ha-gamesfree",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/FaserF/ha-gamesfree/issues",
+  "quality_scale": "silver",
+  "requirements": [
+    "croniter>=2.0.0"
+  ],
+  "version": "0.1.0"
+}

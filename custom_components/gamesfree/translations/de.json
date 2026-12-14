@@ -1,0 +1,94 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "GamesFree einrichten",
+        "description": "{migration_status}",
+        "data": {
+          "stores": "Aktivierte Stores",
+          "auto_claim": "Automatisches Claimen aktivieren",
+          "cron_schedule": "Zeitplan (Cron-Ausdruck)",
+          "browserless_url": "Optionale Browserless/Playwright URL",
+          "notify_service": "Optionaler Benachrichtigungsdienst (z.B. notify.mobile_app_pixel)",
+          "show_panel": "GamesFree in der Seitenleiste anzeigen"
+        }
+      }
+    },
+    "error": {
+      "invalid_cron": "Ungültiger Cron-Ausdruck (5 Felder erwartet, z.B. '10 17 * * 4')."
+    },
+    "abort": {
+      "already_configured": "GamesFree ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "GamesFree Optionen",
+        "data": {
+          "stores": "Aktivierte Stores",
+          "auto_claim": "Automatisches Claimen aktivieren",
+          "cron_schedule": "Zeitplan (Cron-Ausdruck)",
+          "browserless_url": "Optionale Browserless/Playwright URL",
+          "notify_service": "Optionaler Benachrichtigungsdienst",
+          "show_panel": "GamesFree in der Seitenleiste anzeigen"
+        }
+      }
+    },
+    "error": {
+      "invalid_cron": "Ungültiger Cron-Ausdruck."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "claimed_count": {
+        "name": "Geclaimte Spiele"
+      },
+      "next_claim": {
+        "name": "Nächster geplanter Claim"
+      },
+      "store_free_games": {
+        "name": "{store} Gratis-Spiele"
+      }
+    },
+    "binary_sensor": {
+      "store_authenticated": {
+        "name": "{store} authentifiziert"
+      }
+    },
+    "switch": {
+      "auto_claim": {
+        "name": "Auto-Claim"
+      },
+      "store_auto_claim": {
+        "name": "{store} Auto-Claim"
+      }
+    },
+    "button": {
+      "claim_all": {
+        "name": "Alle Gratis-Spiele claimen"
+      },
+      "refresh_games": {
+        "name": "Gratis-Spiele aktualisieren"
+      },
+      "claim_store": {
+        "name": "{store} Spiele claimen"
+      }
+    },
+    "calendar": {
+      "free_games_calendar": {
+        "name": "Gratis-Spiele Kalender"
+      }
+    }
+  },
+  "issues": {
+    "auth_expired": {
+      "title": "{store} Authentifizierung abgelaufen",
+      "description": "Die Session oder Cookies für {store} fehlen oder sind abgelaufen. Öffne das GamesFree-Panel in der Seitenleiste, um die Zugangsdaten zu aktualisieren."
+    },
+    "legacy_addon_running": {
+      "title": "Altes epicgamesfree Add-on läuft noch",
+      "description": "Das veraltete Add-on ({slug}) läuft noch parallel zu GamesFree. Nutze das GamesFree-Panel oder den Dienst gamesfree.import_addon_data zum Migrieren und Stoppen."
+    }
+  }
+}

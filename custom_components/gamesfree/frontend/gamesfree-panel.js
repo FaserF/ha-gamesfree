@@ -161,6 +161,25 @@ class GamesFreePanel extends HTMLElement {
       .replace(/"/g, "&quot;");
   }
 
+  _toggleHaSidebar() {
+    this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
+    try {
+      window.parent?.document?.querySelector("home-assistant")?.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true }));
+    } catch { /* ignore */ }
+  }
+
+  _backToHa() {
+    try {
+      if (window.parent && window.parent !== window) {
+        if (window.parent.history.length > 1) { window.parent.history.back(); return; }
+        window.parent.location.assign("/");
+        return;
+      }
+    } catch { /* ignore */ }
+    if (window.history.length > 1) window.history.back();
+    else window.location.assign("/");
+  }
+
   _render() {
     const data = this._status?.data || {};
     const stores = data.stores || {};
@@ -189,22 +208,34 @@ class GamesFreePanel extends HTMLElement {
         :host {
           display: block;
           min-height: 100vh;
-          background: var(--primary-background-color, #111);
-          color: var(--primary-text-color, #fff);
+          background: var(--primary-background-color, #111827);
+          color: var(--primary-text-color, #f3f4f6);
           font-family: var(--paper-font-body1_-_font-family, Roboto, sans-serif);
-          padding: 16px 24px;
           box-sizing: border-box;
         }
-        .header {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-          margin-bottom: 16px;
+        * { box-sizing: border-box; }
+        .ha-topbar {
+          position: sticky; top: 0; z-index: 30; height: 56px;
+          padding: 0 8px 0 6px;
+          display: flex; align-items: center; justify-content: space-between; gap: 8px;
+          background: var(--app-header-background-color, var(--ha-card-background, var(--card-background-color, #1c1c1c)));
+          color: var(--app-header-text-color, var(--primary-text-color));
+          border-bottom: 1px solid var(--divider-color, rgba(127, 127, 127, 0.22));
         }
-        .title { font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
-        .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .ha-topbar-left, .ha-topbar-right { display: flex; align-items: center; gap: 4px; min-width: 0; }
+        .ha-topbar-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: 2px; }
+        .ha-topbar-icon {
+          width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0;
+          background: color-mix(in srgb, var(--primary-color, #03a9f4) 16%, transparent); color: var(--primary-color, #03a9f4);
+        }
+        .ha-topbar-title { margin: 0; font-size: 1.05rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ha-icon-btn {
+          width: 40px; height: 40px; padding: 0; border: none; border-radius: 50%;
+          background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .ha-icon-btn:hover:not(:disabled) { background: var(--secondary-background-color, rgba(127, 127, 127, 0.12)); }
+        .ha-content { max-width: 1120px; margin: 0 auto; padding: 14px 12px 40px; }
+        @media (min-width: 720px) { .ha-content { padding: 18px 20px 48px; } }
         button {
           background: var(--primary-color, #03a9f4);
           color: var(--text-primary-color, #fff);
@@ -337,13 +368,27 @@ class GamesFreePanel extends HTMLElement {
         }
       </style>
 
-      <div class="header">
-        <div class="title">🎮 GamesFree</div>
-        <div class="actions">
-          <button id="btn-claim-all" ${this._busy ? "disabled" : ""}>Claim All Free Games</button>
-          <button id="btn-refresh" class="secondary" ${this._busy ? "disabled" : ""}>Refresh</button>
+      <header class="ha-topbar">
+        <div class="ha-topbar-left">
+          <button class="ha-icon-btn" id="ha-btn-menu" title="Toggle Home Assistant sidebar" aria-label="Toggle Home Assistant sidebar">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/></svg>
+          </button>
+          <button class="ha-icon-btn" id="ha-btn-back" title="Back to Home Assistant" aria-label="Back to Home Assistant">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+          </button>
+          <div class="ha-topbar-title-wrap">
+            <div class="ha-topbar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></div>
+            <h1 class="ha-topbar-title">GamesFree</h1>
+          </div>
         </div>
-      </div>
+        <div class="ha-topbar-right">
+          <button id="btn-claim-all" class="small" ${this._busy ? "disabled" : ""}>Claim All</button>
+          <button class="ha-icon-btn" id="btn-refresh" title="Refresh" aria-label="Refresh" ${this._busy ? "disabled" : ""}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="ha-content">
 
       ${legacy.found ? `
         <div class="banner">
@@ -447,8 +492,11 @@ class GamesFreePanel extends HTMLElement {
           </div>
         </div>
       ` : ""}
+      </div>
     `;
 
+    this.shadowRoot.getElementById("ha-btn-menu")?.addEventListener("click", () => this._toggleHaSidebar());
+    this.shadowRoot.getElementById("ha-btn-back")?.addEventListener("click", () => this._backToHa());
     this.shadowRoot.getElementById("btn-claim-all")?.addEventListener("click", () => this._claim(null));
     this.shadowRoot.getElementById("btn-refresh")?.addEventListener("click", () => this._loadStatus());
     this.shadowRoot.getElementById("btn-migrate")?.addEventListener("click", () => this._migrateAddon());

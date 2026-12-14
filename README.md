@@ -1,6 +1,6 @@
 # GamesFree for Home Assistant
 
-[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.12%2B-blue.svg)](https://www.home-assistant.io/)
 
 Native Home Assistant integration to automatically track and claim free games & assets — replacing the legacy `FaserF/hassio-addons/epicgamesfree` add-on and bringing multi-store parity with [`vogler/free-games-claimer`](https://github.com/vogler/free-games-claimer).
@@ -27,8 +27,8 @@ Native Home Assistant integration to automatically track and claim free games & 
 - **Services & Events**: `gamesfree.claim_games`, `gamesfree.refresh_games`, `gamesfree.import_addon_data`, and `gamesfree_game_claimed` event.
 - **Repairs**: Automatic repair issues if store authentication expires or the legacy `epicgamesfree` add-on is still running.
 
-## Installation (HACS / Manual)
+## Installation (Home Assistant Marketplace / Manual)
 
-1. Add `https://github.com/FaserF/ha-gamesfree` as a **Custom Repository** (Integration) in HACS, or copy `custom_components/gamesfree` into `/config/custom_components/gamesfree`.
+1. Add `https://github.com/FaserF/ha-gamesfree` as a **Custom Repository** (Integration) in **Home Assistant Marketplace**, or copy `custom_components/gamesfree` into `/config/custom_components/gamesfree`.
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & Services → Add Integration → GamesFree**.

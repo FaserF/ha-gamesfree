@@ -174,8 +174,20 @@
       "description": "Die Session oder Cookies für {store} fehlen oder sind abgelaufen. Öffne das GamesFree-Panel in der Seitenleiste oder die Integrations-Optionen, um die Zugangsdaten zu aktualisieren."
     },
     "legacy_addon_running": {
-      "title": "Altes epicgamesfree Add-on läuft noch",
-      "description": "Das veraltete Add-on ({slug}) läuft noch parallel zu GamesFree. Nutze das GamesFree-Panel oder den Dienst gamesfree.import_addon_data zum Migrieren und Stoppen."
+      "title": "Veraltetes Add-on ({slug}) läuft noch",
+      "description": "Das veraltete Add-on ({slug}) läuft noch parallel zu GamesFree. Klicke auf Beheben, um Einstellungen/Session zu übernehmen und das Add-on automatisch zu stoppen.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Veraltetes Add-on migrieren & stoppen ({slug})",
+            "description": "Bestätige die Übernahme der Konfiguration und Session-Daten aus {slug} sowie das Stoppen des veralteten Add-ons.",
+            "data": {
+              "import_data": "Konfiguration & Session-Daten aus Add-on übernehmen",
+              "stop_addon": "Veraltetes Add-on nach Migration stoppen"
+            }
+          }
+        }
+      }
     }
   }
 }

@@ -174,8 +174,20 @@
       "description": "Your session or cookies for {store} are missing or expired. Open the GamesFree sidebar panel or Integration Options to update your credentials."
     },
     "legacy_addon_running": {
-      "title": "Legacy epicgamesfree add-on is still running",
-      "description": "The deprecated add-on ({slug}) is still running alongside GamesFree. Use the GamesFree panel or service gamesfree.import_addon_data to migrate and stop it."
+      "title": "Legacy add-on ({slug}) is still running",
+      "description": "The deprecated add-on ({slug}) is still running alongside GamesFree. Click Fix to import its settings/credentials and stop it automatically.",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Migrate & stop legacy add-on ({slug})",
+            "description": "Confirm importing configuration and session data from {slug} and stopping the deprecated add-on.",
+            "data": {
+              "import_data": "Import configuration & session data from add-on",
+              "stop_addon": "Stop legacy add-on after migration"
+            }
+          }
+        }
+      }
     }
   }
 }

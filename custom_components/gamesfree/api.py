@@ -88,7 +88,30 @@ class GamesFreeAuthView(HomeAssistantView):
         credentials = body.get("credentials") or {}
         if not store or not isinstance(credentials, dict):
             return self.json({"error": "Invalid store or credentials"}, status_code=400)
-        valid = await coordinators[0].async_set_store_credentials(store, credentials)
+        token = str(credentials.get("token", "")).strip()
+        if token and not credentials.get("cookie") and store != "epic":
+            if store == "gog" and "=" not in token:
+                credentials["cookie"] = f"gog-al={token}"
+            elif store == "prime" and "=" not in token:
+                credentials["cookie"] = f"session-id={token}"
+            elif store == "steam" and "=" not in token:
+                credentials["cookie"] = f"steamLoginSecure={token}"
+        account_id = str(body.get("account_id") or "default").strip() or "default"
+        account_label = str(
+            body.get("account_label")
+            or credentials.get("username")
+            or credentials.get("email")
+            or credentials.get("steam_id")
+            or "Primary"
+        ).strip()
+        auto_claim = body.get("auto_claim")
+        valid = await coordinators[0].async_upsert_account(
+            store,
+            account_id,
+            account_label,
+            credentials,
+            auto_claim=bool(auto_claim) if auto_claim is not None else None,
+        )
         return self.json({"store": store, "authenticated": valid})
 
 

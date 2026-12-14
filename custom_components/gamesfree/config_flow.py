@@ -7,7 +7,7 @@ from typing import Any
 import voluptuous as vol
 from croniter import croniter
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
@@ -50,20 +50,112 @@ def _store_options() -> list[SelectOptionDict]:
     ]
 
 
-def _auth_schema(store_id: str, existing: dict[str, Any]) -> vol.Schema:
-    fields: dict[Any, Any] = {
-        vol.Optional(
-            "cookie",
-            default=str(existing.get("cookie", "")),
-        ): TextSelector(TextSelectorConfig(multiline=True)),
-    }
+def _auth_method_options(store_id: str) -> list[SelectOptionDict]:
+    if store_id == STORE_STEAM:
+        return [
+            SelectOptionDict(value="steam_online", label="Official HA Steam Integration (auto-import)"),
+            SelectOptionDict(value="api_key", label="Steam Web API Key + Steam64 ID"),
+            SelectOptionDict(value="cookie", label="Cookie Header (steamLoginSecure + sessionid)"),
+        ]
     if store_id == STORE_EPIC:
-        fields[
-            vol.Optional(
-                "token",
-                default=str(existing.get("token", "")),
+        return [
+            SelectOptionDict(value="cookie", label="Cookie Header (EPIC_SSO=...)"),
+            SelectOptionDict(value="token", label="EPIC_SSO / Bearer Token"),
+            SelectOptionDict(value="credentials", label="Email + Password + 2FA (Browserless)"),
+        ]
+    return [
+        SelectOptionDict(value="cookie", label="Cookie Header"),
+        SelectOptionDict(value="token", label="Session / Auth Token (gog-al / session-id)"),
+        SelectOptionDict(value="credentials", label="Email + Password + 2FA (Browserless)"),
+    ]
+
+
+def _normalize_auth_input(
+    hass: HomeAssistant, store_id: str, user_input: dict[str, Any]
+) -> dict[str, Any]:
+    """Build normalized credentials dict from any selected auth method."""
+    method = str(user_input.get("auth_method") or "").strip()
+    cookie = str(user_input.get("cookie", "")).strip()
+    token = str(user_input.get("token", "")).strip()
+    api_key = str(user_input.get("api_key", "")).strip()
+    steam_id = str(user_input.get("steam_id", "")).strip()
+    email = str(user_input.get("email", "")).strip()
+    password = str(user_input.get("password", "")).strip()
+    otp = str(user_input.get("otp", "")).strip()
+
+    if store_id == STORE_STEAM and method == "steam_online":
+        for se in hass.config_entries.async_entries("steam_online"):
+            se_data = {**se.data, **se.options}
+            se_key = str(se_data.get("api_key", "")).strip()
+            accts = se_data.get("accounts") or {}
+            se_id = (
+                next(iter(accts.keys()), "")
+                if isinstance(accts, dict)
+                else (str(accts[0]) if isinstance(accts, list) and accts else "")
             )
-        ] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+            if se_key and se_id:
+                api_key, steam_id = se_key, str(se_id)
+                break
+
+    if token and not cookie and store_id != STORE_EPIC:
+        if store_id == STORE_GOG and "=" not in token:
+            cookie = f"gog-al={token}"
+        elif store_id == STORE_PRIME and "=" not in token:
+            cookie = f"session-id={token}"
+        elif store_id == STORE_STEAM and "=" not in token:
+            cookie = f"steamLoginSecure={token}"
+        else:
+            cookie = token
+
+    creds: dict[str, Any] = {}
+    if cookie:
+        creds["cookie"] = cookie
+    if token:
+        creds["token"] = token
+    if api_key:
+        creds["api_key"] = api_key
+    if steam_id:
+        creds["steam_id"] = steam_id
+    if email:
+        creds["email"] = email
+        creds["username"] = email
+    if password:
+        creds["password"] = password
+    if otp:
+        creds["otp"] = otp
+    return creds
+
+
+def _auth_schema(store_id: str, existing: dict[str, Any]) -> vol.Schema:
+    default_method = (
+        "api_key"
+        if store_id == STORE_STEAM and existing.get("api_key")
+        else ("token" if existing.get("token") and not existing.get("cookie") else "cookie")
+    )
+    fields: dict[Any, Any] = {
+        vol.Required("auth_method", default=default_method): SelectSelector(
+            SelectSelectorConfig(
+                options=_auth_method_options(store_id),
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        ),
+        vol.Optional("cookie", default=str(existing.get("cookie", ""))): TextSelector(
+            TextSelectorConfig(multiline=True)
+        ),
+        vol.Optional("token", default=str(existing.get("token", ""))): TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        ),
+    }
+    if store_id == STORE_STEAM:
+        fields[vol.Optional("api_key", default=str(existing.get("api_key", "")))] = (
+            TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+        )
+        fields[vol.Optional("steam_id", default=str(existing.get("steam_id", "")))] = str
+    fields[vol.Optional("email", default=str(existing.get("email", "")))] = str
+    fields[vol.Optional("password", default="")] = TextSelector(
+        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+    )
+    fields[vol.Optional("otp", default="")] = str
     return vol.Schema(fields)
 
 
@@ -166,10 +258,8 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
         existing = self._pending_data.get(CONF_CREDENTIALS, {}).get(store_id, {})
 
         if user_input is not None:
-            cookie = str(user_input.get("cookie", "")).strip()
-            token = str(user_input.get("token", "")).strip()
-            if cookie or token:
-                creds = {"cookie": cookie, "token": token}
+            creds = _normalize_auth_input(self.hass, store_id, user_input)
+            if creds:
                 session = async_get_clientsession(self.hass)
                 client = create_store_client(
                     store_id=store_id,
@@ -303,10 +393,8 @@ class GamesFreeOptionsFlow(OptionsFlow):
             account_id = str(user_input.get("account_id") or "default").strip() or "default"
             account_label = str(user_input.get("account_label") or account_id).strip()
             auto_claim = bool(user_input.get("auto_claim", False))
-            cookie = str(user_input.get("cookie", "")).strip()
-            token = str(user_input.get("token", "")).strip()
-            creds = {"cookie": cookie, "token": token}
-            if cookie or token:
+            creds = _normalize_auth_input(self.hass, store_id, user_input)
+            if creds:
                 session = async_get_clientsession(self.hass)
                 client = create_store_client(
                     store_id=store_id,
@@ -328,7 +416,7 @@ class GamesFreeOptionsFlow(OptionsFlow):
                 updated_list = [
                     a for a in store_accounts if isinstance(a, dict) and a.get("id") != account_id
                 ]
-                if cookie or token or account_id == "default":
+                if creds or account_id == "default":
                     updated_list.append(new_acct)
                 raw_accounts[store_id] = updated_list
                 merged = {

@@ -133,18 +133,21 @@ class GamesFreePanel extends HTMLElement {
     }
   }
 
-  async _saveAuth(store, cookie, token) {
+  async _saveAuth(store, credentials, accountId = "default", accountLabel = "Primary", autoClaim = false) {
     this._busy = true;
     this._render();
     try {
       const res = await this._api("/api/gamesfree/auth", "POST", {
         store,
-        credentials: { cookie, token },
+        account_id: accountId,
+        account_label: accountLabel,
+        auto_claim: autoClaim,
+        credentials,
       });
       this._authModalStore = null;
       this._message = res?.authenticated
-        ? `${store} authenticated successfully.`
-        : `Saved ${store} credentials (validation returned false; check cookies/token).`;
+        ? `${store} (${accountLabel}) authenticated successfully.`
+        : `Saved ${store} (${accountLabel}) credentials (validation returned false; check auth inputs).`;
       await this._loadStatus();
     } catch (err) {
       this._message = `Failed to save auth: ${err.message || err}`;
@@ -483,12 +486,51 @@ class GamesFreePanel extends HTMLElement {
                 <a href="${this._escape(guide.loginUrl)}" target="_blank" rel="noopener">Open ${this._escape(labels[this._authModalStore] || this._authModalStore)} Login Page ↗</a>
               </div>
             </div>
-            <label>Cookie Header</label>
-            <textarea id="auth-cookie" rows="4" placeholder="${this._escape(guide.cookiePlaceholder)}"></textarea>
-            ${guide.showToken ? `
-              <label>Token (optional EPIC_SSO or Bearer token)</label>
-              <input id="auth-token" type="password" placeholder="Optional token" />
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label>Account ID</label>
+                <input id="auth-account-id" type="text" value="default" placeholder="default" />
+              </div>
+              <div>
+                <label>Account Label</label>
+                <input id="auth-account-label" type="text" value="Primary" placeholder="Primary" />
+              </div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; margin:6px 0;">
+              <input id="auth-auto-claim" type="checkbox" style="width:auto;" />
+              <span>Enable Auto-Claim (opt-in) for this account</span>
+            </label>
+            <label>Authentication Method</label>
+            <select id="auth-method">
+              <option value="cookie">Cookie Header</option>
+              <option value="token">Session / Auth Token</option>
+              ${this._authModalStore === "steam" ? `<option value="api_key">Steam Web API Key + Steam64 ID</option>` : ""}
+              <option value="credentials">Email + Password + 2FA (Browserless)</option>
+            </select>
+            <div id="auth-sec-cookie">
+              <label>Cookie Header</label>
+              <textarea id="auth-cookie" rows="3" placeholder="${this._escape(guide.cookiePlaceholder)}"></textarea>
+            </div>
+            <div id="auth-sec-token" style="display:none;">
+              <label>Token (EPIC_SSO / Bearer / gog-al / session-id)</label>
+              <input id="auth-token" type="password" placeholder="Paste session or bearer token" />
+            </div>
+            ${this._authModalStore === "steam" ? `
+              <div id="auth-sec-api_key" style="display:none;">
+                <label>Steam Web API Key</label>
+                <input id="auth-api-key" type="password" placeholder="Steam Web API Key" />
+                <label>Steam64 ID</label>
+                <input id="auth-steam-id" type="text" placeholder="7656119..." />
+              </div>
             ` : ""}
+            <div id="auth-sec-credentials" style="display:none;">
+              <label>Email / Username</label>
+              <input id="auth-email" type="email" placeholder="user@example.com" />
+              <label>Password</label>
+              <input id="auth-password" type="password" placeholder="Password" />
+              <label>2FA / OTP Code (optional)</label>
+              <input id="auth-otp" type="text" placeholder="123456" />
+            </div>
             <div style="display:flex; justify-content:flex-end; gap:8px;">
               <button id="btn-auth-cancel" class="secondary">Cancel</button>
               <button id="btn-auth-save">Save & Validate</button>
@@ -519,10 +561,28 @@ class GamesFreePanel extends HTMLElement {
       this._authModalStore = null;
       this._render();
     });
+    this.shadowRoot.getElementById("auth-method")?.addEventListener("change", (ev) => {
+      const m = ev.target?.value || "cookie";
+      ["cookie", "token", "api_key", "credentials"].forEach((k) => {
+        const el = this.shadowRoot.getElementById(`auth-sec-${k}`);
+        if (el) el.style.display = k === m ? "block" : "none";
+      });
+    });
     this.shadowRoot.getElementById("btn-auth-save")?.addEventListener("click", () => {
-      const cookie = this.shadowRoot.getElementById("auth-cookie")?.value || "";
-      const token = this.shadowRoot.getElementById("auth-token")?.value || "";
-      this._saveAuth(this._authModalStore, cookie, token);
+      const accountId = this.shadowRoot.getElementById("auth-account-id")?.value?.trim() || "default";
+      const accountLabel = this.shadowRoot.getElementById("auth-account-label")?.value?.trim() || "Primary";
+      const autoClaim = Boolean(this.shadowRoot.getElementById("auth-auto-claim")?.checked);
+      const creds = {
+        cookie: this.shadowRoot.getElementById("auth-cookie")?.value?.trim() || "",
+        token: this.shadowRoot.getElementById("auth-token")?.value?.trim() || "",
+        api_key: this.shadowRoot.getElementById("auth-api-key")?.value?.trim() || "",
+        steam_id: this.shadowRoot.getElementById("auth-steam-id")?.value?.trim() || "",
+        email: this.shadowRoot.getElementById("auth-email")?.value?.trim() || "",
+        password: this.shadowRoot.getElementById("auth-password")?.value || "",
+        otp: this.shadowRoot.getElementById("auth-otp")?.value?.trim() || "",
+      };
+      if (creds.email) creds.username = creds.email;
+      this._saveAuth(this._authModalStore, creds, accountId, accountLabel, autoClaim);
     });
     this.shadowRoot.querySelectorAll(".tab").forEach((el) => {
       el.addEventListener("click", () => {

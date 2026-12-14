@@ -18,8 +18,15 @@
         "title": "Epic Games Store Login",
         "description": "1. Open https://store.epicgames.com and sign in.\n2. Press F12 -> Network (or Application -> Cookies -> https://www.epicgames.com).\n3. Copy the Cookie header (must include EPIC_SSO) or your EPIC_SSO / Bearer token below. Leave empty to skip.",
         "data": {
+          "account_id": "Account ID (e.g. default, alt)",
+          "account_label": "Account Display Name",
+          "auto_claim": "Enable Auto-Claim (opt-in)",
+          "auth_method": "Authentication Method",
           "cookie": "Cookie header (e.g. EPIC_SSO=...)",
-          "token": "Optional EPIC_SSO or Bearer token"
+          "token": "Session / Bearer Token (optional)",
+          "email": "Email / Username (optional, Browserless)",
+          "password": "Password (optional, Browserless)",
+          "otp": "2FA / OTP Code (optional)"
         }
       },
       "auth_prime": {
@@ -88,8 +95,15 @@
         "title": "Epic Games Store Login",
         "description": "1. Open https://store.epicgames.com and sign in.\n2. Press F12 -> Application -> Cookies -> https://www.epicgames.com (or Network -> Cookie header).\n3. Paste the Cookie header (containing EPIC_SSO) or token below. Clear & save to remove.",
         "data": {
+          "account_id": "Account ID (e.g. default, alt)",
+          "account_label": "Account Display Name",
+          "auto_claim": "Enable Auto-Claim (opt-in)",
+          "auth_method": "Authentication Method",
           "cookie": "Cookie header (e.g. EPIC_SSO=...)",
-          "token": "Optional EPIC_SSO or Bearer token"
+          "token": "Session / Bearer Token (optional)",
+          "email": "Email / Username (optional, Browserless)",
+          "password": "Password (optional, Browserless)",
+          "otp": "2FA / OTP Code (optional)"
         }
       },
       "auth_prime": {

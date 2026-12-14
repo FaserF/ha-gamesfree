@@ -1,34 +1,47 @@
-# GamesFree for Home Assistant
+# GamesFree
 
-[![Home Assistant Marketplace](https://img.shields.io/badge/Home_Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io)
-[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.12%2B-blue.svg)](https://www.home-assistant.io/)
+<!-- ha-marketplace:exclude-start -->
+[![CI](https://github.com/FaserF/repo/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/repo/actions/workflows/ci.yml)
+[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/repo/latest/gamesfree.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/repo/releases)
+[![GitHub Release](https://img.shields.io/github/v/release/FaserF/repo?style=flat-square)](https://github.com/FaserF/repo/releases)
+[![License](https://img.shields.io/github/license/FaserF/repo.svg?style=flat-square)](LICENSE)
+[![Home Assistant Marketplace (fka HACS)](https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square)](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/repo&category=integration)
+[![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=gamesfree)
+[![Documentation](https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square)](https://faserf.github.io/ha-gamesfree/)
+<!-- ha-marketplace:exclude-end -->
 
-Native Home Assistant integration to automatically track and claim free games & assets — replacing the legacy `FaserF/hassio-addons/epicgamesfree` add-on and bringing multi-store parity with [`vogler/free-games-claimer`](https://github.com/vogler/free-games-claimer).
+Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.
 
-## Supported Platforms
+<!-- ha-marketplace:exclude-start -->
+## 📦 Installation
 
-- **Epic Games Store** (promotional free games)
-- **Amazon Prime Gaming** (offers & redeem code extraction)
-- **GOG** (100%-off giveaways)
-- **Steam** (free-to-keep packages via `AddFreeLicense`)
-- **Unreal Engine / Fab** (free monthly assets)
+### Home Assistant Marketplace (fka HACS) (Recommended)
 
-## Features
+1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
+2. Search for **repo** (or add `https://github.com/FaserF/repo` as a custom repository).
+3. Download the integration and restart Home Assistant.
+4. Add the integration via **Settings → Devices & Services → Add Integration** (`gamesfree`).
 
-- **Embedded Home Assistant 2026.12 Panel**: Native Lit/WebComponent sidebar panel (`GamesFree`) with store tabs, game cards, one-click claiming, redeem codes, and credential management.
-- **Automatic Add-on Migration**: Detects `epicgamesfree` add-on installations via Supervisor API / `/addon_configs/`, imports `auto_claim`, `cron_schedule`, and `session.json`, and stops the legacy add-on automatically.
-- **Optional Browserless / Playwright Fallback**: Configure a remote Browserless URL for interactive CAPTCHA/challenge fallback while keeping the integration lightweight and pure-Python by default.
-- **Full Entity Suite**:
-  - `sensor`: Total claimed games, next scheduled claim, per-store available free games count (with game list & redeem codes attributes)
-  - `binary_sensor`: Per-store authentication status
-  - `switch`: Global & per-store auto-claim toggles
-  - `button`: Claim All, Refresh, and per-store Claim buttons
-  - `calendar`: Active free-game claim windows
-- **Services & Events**: `gamesfree.claim_games`, `gamesfree.refresh_games`, `gamesfree.import_addon_data`, and `gamesfree_game_claimed` event.
-- **Repairs**: Automatic repair issues if store authentication expires or the legacy `epicgamesfree` add-on is still running.
+<!-- ha-marketplace:exclude-end -->
 
-## Installation (Home Assistant Marketplace / Manual)
+## ❤️ Support This Project
 
-1. Add `https://github.com/FaserF/ha-gamesfree` as a **Custom Repository** (Integration) in **Home Assistant Marketplace**, or copy `custom_components/gamesfree` into `/config/custom_components/gamesfree`.
-2. Restart Home Assistant.
-3. Go to **Settings → Devices & Services → Add Integration → GamesFree**.
+> Donations are completely voluntary and help cover test hardware and maintenance time.
+
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=flat-square&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF) [![PayPal](https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=flat-square&logo=paypal&logoColor=white)](https://paypal.me/FaserF)
+
+## 🤖 Autonomous Agent Commands
+
+Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
+
+- `@faserf-hermes-agent review` — Request an on-demand automated code review.
+- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
+- `@faserf-hermes-agent help` — Display supported commands and capabilities.
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/repo/issues).
+
+## 📄 License
+
+Distributed under the [MIT License](LICENSE).

@@ -113,11 +113,29 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @property
     def credentials(self) -> dict[str, dict[str, Any]]:
-        """Return per-store credentials dict."""
+        """Return per-store credentials dict, auto-linking official steam_online if present."""
         raw = self.entry.options.get(
             CONF_CREDENTIALS, self.entry.data.get(CONF_CREDENTIALS, {})
         )
-        return raw if isinstance(raw, dict) else {}
+        creds: dict[str, dict[str, Any]] = (
+            {k: dict(v) for k, v in raw.items() if isinstance(v, dict)}
+            if isinstance(raw, dict)
+            else {}
+        )
+        steam_entries = self.hass.config_entries.async_entries("steam_online")
+        if steam_entries:
+            se = steam_entries[0]
+            se_data = {**se.data, **se.options}
+            api_key = str(se_data.get("api_key", "")).strip()
+            accounts = se_data.get("accounts") or {}
+            steam_id = next(iter(accounts.keys()), "") if isinstance(accounts, dict) else ""
+            if not steam_id and isinstance(accounts, list) and accounts:
+                steam_id = str(accounts[0])
+            if api_key and steam_id:
+                steam_creds = creds.setdefault("steam", {})
+                steam_creds.setdefault("api_key", api_key)
+                steam_creds.setdefault("steam_id", str(steam_id))
+        return creds
 
     @property
     def next_claim_dt(self) -> datetime | None:

@@ -19,6 +19,14 @@ STEAM_SEARCH_URL = (
 )
 STEAM_ADD_LICENSE_URL = "https://store.steampowered.com/checkout/addfreelicense/{sub_id}"
 STEAM_ACCOUNT_URL = "https://store.steampowered.com/account/"
+STEAM_PLAYER_SUMMARY_URL = (
+    "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/"
+    "?key={api_key}&steamids={steam_id}"
+)
+STEAM_OWNED_GAMES_URL = (
+    "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
+    "?key={api_key}&steamid={steam_id}&include_played_free_games=1&format=json"
+)
 
 _APP_ID_RE = re.compile(r"/apps?/(\d+)/")
 _SUB_ID_RE = re.compile(r"data-ds-packageid=\"(\d+)\"")
@@ -31,6 +39,31 @@ class SteamStoreClient(StoreClient):
 
     def _cookies(self) -> dict[str, str]:
         return parse_cookie_header(str(self._credentials.get("cookie", "")))
+
+    def _api_key(self) -> str:
+        return str(self._credentials.get("api_key", "")).strip()
+
+    def _steam_id(self) -> str:
+        return str(self._credentials.get("steam_id", "")).strip()
+
+    async def _fetch_owned_app_ids(self) -> set[str]:
+        api_key = self._api_key()
+        steam_id = self._steam_id()
+        if not api_key or not steam_id:
+            return set()
+        try:
+            async with self._session.get(
+                STEAM_OWNED_GAMES_URL.format(api_key=api_key, steam_id=steam_id),
+                headers={"User-Agent": DEFAULT_USER_AGENT},
+                timeout=aiohttp.ClientTimeout(total=15),
+            ) as resp:
+                if resp.status != 200:
+                    return set()
+                data = await resp.json()
+                games = data.get("response", {}).get("games") or []
+                return {str(g.get("appid")) for g in games if g.get("appid")}
+        except aiohttp.ClientError:
+            return set()
 
     async def fetch_free_games(self) -> list[FreeGame]:
         """Fetch 100%-discounted free-to-keep Steam promotions."""
@@ -48,6 +81,8 @@ class SteamStoreClient(StoreClient):
             _LOGGER.debug("Steam search fetch error: %s", err)
             return games
 
+        owned_ids = await self._fetch_owned_app_ids()
+
         for item in payload.get("items") or []:
             logo = str(item.get("logo", ""))
             name = str(item.get("name", "Unknown Steam Game"))
@@ -60,39 +95,63 @@ class SteamStoreClient(StoreClient):
                     title=name,
                     url=f"https://store.steampowered.com/app/{app_id}/",
                     image_url=logo,
+                    claimed=app_id in owned_ids,
                     extra={"app_id": app_id},
                 )
             )
         return games
 
     async def validate_auth(self) -> bool:
-        """Check whether Steam login cookies are valid."""
+        """Check whether Steam cookies or official steam_online API key are valid."""
         cookies = self._cookies()
-        if "steamLoginSecure" not in cookies or "sessionid" not in cookies:
-            return False
-        try:
-            async with self._session.get(
-                STEAM_ACCOUNT_URL,
-                headers={"User-Agent": DEFAULT_USER_AGENT},
-                cookies=cookies,
-                allow_redirects=False,
-                timeout=aiohttp.ClientTimeout(total=15),
-            ) as resp:
-                return resp.status == 200
-        except aiohttp.ClientError:
-            return False
+        if "steamLoginSecure" in cookies and "sessionid" in cookies:
+            try:
+                async with self._session.get(
+                    STEAM_ACCOUNT_URL,
+                    headers={"User-Agent": DEFAULT_USER_AGENT},
+                    cookies=cookies,
+                    allow_redirects=False,
+                    timeout=aiohttp.ClientTimeout(total=15),
+                ) as resp:
+                    if resp.status == 200:
+                        return True
+            except aiohttp.ClientError:
+                pass
+
+        api_key = self._api_key()
+        steam_id = self._steam_id()
+        if api_key and steam_id:
+            try:
+                async with self._session.get(
+                    STEAM_PLAYER_SUMMARY_URL.format(api_key=api_key, steam_id=steam_id),
+                    headers={"User-Agent": DEFAULT_USER_AGENT},
+                    timeout=aiohttp.ClientTimeout(total=15),
+                ) as resp:
+                    if resp.status == 200:
+                        data = await resp.json()
+                        players = data.get("response", {}).get("players") or []
+                        return len(players) > 0
+            except aiohttp.ClientError:
+                return False
+        return False
 
     async def claim_game(self, game: FreeGame) -> ClaimResult:
         """Claim a free-to-keep Steam package using AddFreeLicense."""
         cookies = self._cookies()
         sessionid = cookies.get("sessionid", "")
         if "steamLoginSecure" not in cookies or not sessionid:
+            msg = (
+                "Steam API key linked (owned games detected), but claiming requires "
+                "steamLoginSecure & sessionid browser cookies."
+                if self._api_key()
+                else "Steam steamLoginSecure/sessionid cookies not configured."
+            )
             return ClaimResult(
                 game_id=game.id,
                 store=STORE_STEAM,
                 title=game.title,
                 success=False,
-                message="Steam steamLoginSecure/sessionid cookies not configured.",
+                message=msg,
             )
 
         sub_id = str(game.extra.get("sub_id", ""))

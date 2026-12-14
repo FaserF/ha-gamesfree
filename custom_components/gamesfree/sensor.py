@@ -32,6 +32,17 @@ async def async_setup_entry(
     ]
     for store_id in coordinator.enabled_stores:
         entities.append(GamesFreeStoreCountSensor(coordinator, store_id))
+        for acct in coordinator.get_store_accounts(store_id):
+            entities.append(
+                GamesFreeAccountAuthSensor(
+                    coordinator, store_id, acct["id"], acct["label"]
+                )
+            )
+            entities.append(
+                GamesFreeAccountClaimedSensor(
+                    coordinator, store_id, acct["id"], acct["label"]
+                )
+            )
     async_add_entities(entities)
 
 
@@ -121,4 +132,82 @@ class GamesFreeStoreCountSensor(GamesFreeEntity, SensorEntity):
                 for g in games
             ],
             "error": store_data.get("error", ""),
+            "accounts_count": store_data.get("accounts_count", 1),
         }
+
+
+class GamesFreeAccountAuthSensor(GamesFreeEntity, SensorEntity):
+    """Authentication status sensor for a store account sub-device."""
+
+    _attr_translation_key = "account_auth_status"
+    _attr_icon = "mdi:account-check"
+
+    def __init__(
+        self,
+        coordinator: GamesFreeCoordinator,
+        store_id: str,
+        account_id: str,
+        account_label: str,
+    ) -> None:
+        """Initialize the account auth status sensor."""
+        super().__init__(
+            coordinator,
+            store_id=store_id,
+            account_id=account_id,
+            account_label=account_label,
+        )
+        self._attr_unique_id = (
+            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_auth_status"
+        )
+
+    @property
+    def native_value(self) -> str:
+        """Return authentication state for this account."""
+        acct = ((self.coordinator.data or {}).get("accounts") or {}).get(
+            f"{self._store_id}:{self._account_id}", {}
+        )
+        if not acct.get("has_credentials"):
+            return "unconfigured"
+        return "authenticated" if acct.get("authenticated") else "auth_expired"
+
+
+class GamesFreeAccountClaimedSensor(GamesFreeEntity, SensorEntity):
+    """Claimed games count sensor for a store account sub-device."""
+
+    _attr_translation_key = "account_claimed_count"
+    _attr_icon = "mdi:trophy-award"
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    def __init__(
+        self,
+        coordinator: GamesFreeCoordinator,
+        store_id: str,
+        account_id: str,
+        account_label: str,
+    ) -> None:
+        """Initialize the account claimed count sensor."""
+        super().__init__(
+            coordinator,
+            store_id=store_id,
+            account_id=account_id,
+            account_label=account_label,
+        )
+        self._attr_unique_id = (
+            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_claimed_count"
+        )
+
+    @property
+    def native_value(self) -> int:
+        """Return total games claimed for this account."""
+        acct = ((self.coordinator.data or {}).get("accounts") or {}).get(
+            f"{self._store_id}:{self._account_id}", {}
+        )
+        return int(acct.get("claimed_count", 0))
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return recent games claimed by this account."""
+        acct = ((self.coordinator.data or {}).get("accounts") or {}).get(
+            f"{self._store_id}:{self._account_id}", {}
+        )
+        return {"recent_claimed": acct.get("recent_claimed", [])}

@@ -50,6 +50,18 @@ def _iter_marketplace_repos(repos: object) -> list[object]:
     return []
 
 
+def _get_marketplace_managers(hass: HomeAssistant) -> list[tuple[str, object]]:
+    """Return active Marketplace/HACS manager objects from hass.data or runtime_data."""
+    managers: list[tuple[str, object]] = []
+    for domain in ("marketplace", "hacs"):
+        if (mgr := hass.data.get(domain)) is not None:
+            managers.append((domain, mgr))
+        for ce in hass.config_entries.async_entries(domain):
+            if (rd := getattr(ce, "runtime_data", None)) is not None:
+                managers.append((domain, rd))
+    return managers
+
+
 async def _async_wait_for_marketplace(hass: HomeAssistant) -> None:
     """Wait for HA startup and Marketplace/HACS manager initialization."""
     if not hass.is_running:
@@ -60,7 +72,7 @@ async def _async_wait_for_marketplace(hass: HomeAssistant) -> None:
         except TimeoutError:
             return
     for _ in range(12):
-        if hass.data.get("marketplace") is not None or hass.data.get("hacs") is not None:
+        if _get_marketplace_managers(hass):
             return
         await asyncio.sleep(5)
 
@@ -71,10 +83,7 @@ async def async_ensure_marketplace_repo(
     """Ensure the repository is registered in Home Assistant Marketplace (fka HACS)."""
     await _async_wait_for_marketplace(hass)
     registered = False
-    for domain in ("marketplace", "hacs"):
-        manager = hass.data.get(domain)
-        if manager is None:
-            continue
+    for domain, manager in _get_marketplace_managers(hass):
         domain_registered = False
         for repo_obj in _iter_marketplace_repos(getattr(manager, "repositories", None)):
             full_name = (
@@ -142,9 +151,17 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     async def handle_claim_games(call: ServiceCall) -> None:
         store = call.data.get("store")
+        account = call.data.get("account")
         for coord in hass.data.get(DOMAIN, {}).values():
-            await coord.async_claim_games(store_filter=store)
+            await coord.async_claim_games(store_filter=store, account_filter=account)
             await coord.async_request_refresh()
+
+    async def handle_set_account_auto_claim(call: ServiceCall) -> None:
+        store = str(call.data["store"])
+        account = str(call.data.get("account") or "default")
+        enabled = bool(call.data["enabled"])
+        for coord in hass.data.get(DOMAIN, {}).values():
+            await coord.async_set_account_auto_claim(store, account, enabled)
 
     async def handle_refresh_games(call: ServiceCall) -> None:
         for coord in hass.data.get(DOMAIN, {}).values():
@@ -159,7 +176,24 @@ def _async_register_services(hass: HomeAssistant) -> None:
         DOMAIN,
         "claim_games",
         handle_claim_games,
-        schema=vol.Schema({vol.Optional("store"): vol.In(ALL_STORES)}),
+        schema=vol.Schema(
+            {
+                vol.Optional("store"): vol.In(ALL_STORES),
+                vol.Optional("account"): str,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "set_account_auto_claim",
+        handle_set_account_auto_claim,
+        schema=vol.Schema(
+            {
+                vol.Required("store"): vol.In(ALL_STORES),
+                vol.Optional("account", default="default"): str,
+                vol.Required("enabled"): bool,
+            }
+        ),
     )
     hass.services.async_register(DOMAIN, "refresh_games", handle_refresh_games)
     hass.services.async_register(

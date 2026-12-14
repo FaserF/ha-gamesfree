@@ -25,6 +25,12 @@ async def async_setup_entry(
     ]
     for store_id in coordinator.enabled_stores:
         entities.append(GamesFreeClaimStoreButton(coordinator, store_id))
+        for acct in coordinator.get_store_accounts(store_id):
+            entities.append(
+                GamesFreeClaimAccountButton(
+                    coordinator, store_id, acct["id"], acct["label"]
+                )
+            )
     async_add_entities(entities)
 
 
@@ -78,4 +84,36 @@ class GamesFreeClaimStoreButton(GamesFreeEntity, ButtonEntity):
     async def async_press(self) -> None:
         """Trigger claiming free games for this store."""
         await self.coordinator.async_claim_games(store_filter=self._store_id)
+        await self.coordinator.async_request_refresh()
+
+
+class GamesFreeClaimAccountButton(GamesFreeEntity, ButtonEntity):
+    """Button on an Account sub-device to claim all free games for that account."""
+
+    _attr_translation_key = "claim_account"
+    _attr_icon = "mdi:gift-open"
+
+    def __init__(
+        self,
+        coordinator: GamesFreeCoordinator,
+        store_id: str,
+        account_id: str,
+        account_label: str,
+    ) -> None:
+        """Initialize the account claim button."""
+        super().__init__(
+            coordinator,
+            store_id=store_id,
+            account_id=account_id,
+            account_label=account_label,
+        )
+        self._attr_unique_id = (
+            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_claim_all"
+        )
+
+    async def async_press(self) -> None:
+        """Trigger claiming all free games for this specific account."""
+        await self.coordinator.async_claim_games(
+            store_filter=self._store_id, account_filter=self._account_id
+        )
         await self.coordinator.async_request_refresh()

@@ -1,6 +1,6 @@
 claim_games:
   name: Claim free games
-  description: Claim available free games across all or a specific configured store.
+  description: Claim available free games across all, a specific store, or a specific account.
   fields:
     store:
       name: Store
@@ -14,6 +14,40 @@ claim_games:
             - gog
             - steam
             - unreal
+    account:
+      name: Account ID
+      description: Optional account ID filter (e.g. default).
+      example: default
+      selector:
+        text: {}
+
+set_account_auto_claim:
+  name: Set account auto-claim
+  description: Enable or disable opt-in auto-claim for a specific store account.
+  fields:
+    store:
+      name: Store
+      required: true
+      selector:
+        select:
+          options:
+            - epic
+            - prime
+            - gog
+            - steam
+            - unreal
+    account:
+      name: Account ID
+      required: true
+      default: default
+      selector:
+        text: {}
+    enabled:
+      name: Enabled
+      required: true
+      default: true
+      selector:
+        boolean: {}
 
 refresh_games:
   name: Refresh free games

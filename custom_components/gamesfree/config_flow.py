@@ -21,6 +21,7 @@ from homeassistant.helpers.selector import (
 
 from .const import (
     ALL_STORES,
+    CONF_ACCOUNTS,
     CONF_AUTO_CLAIM,
     CONF_BROWSERLESS_URL,
     CONF_CREDENTIALS,
@@ -107,7 +108,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                 stores = list(user_input.get(CONF_STORES, list(ALL_STORES)))
                 self._pending_data = {
                     CONF_STORES: stores,
-                    CONF_AUTO_CLAIM: user_input.get(CONF_AUTO_CLAIM, True),
+                    CONF_AUTO_CLAIM: user_input.get(CONF_AUTO_CLAIM, False),
                     CONF_CRON_SCHEDULE: cron_expr,
                     CONF_BROWSERLESS_URL: user_input.get(CONF_BROWSERLESS_URL, ""),
                     CONF_NOTIFY_SERVICE: user_input.get(CONF_NOTIFY_SERVICE, ""),
@@ -120,7 +121,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                     return await self.async_step_store_auth()
                 return self.async_create_entry(title="GamesFree", data=self._pending_data)
 
-        default_auto = addon_data.auto_claim if addon_data.found else True
+        default_auto = addon_data.auto_claim if addon_data.found else False
         default_cron = addon_data.cron_schedule if addon_data.found else DEFAULT_CRON_SCHEDULE
 
         schema = vol.Schema(
@@ -267,7 +268,7 @@ class GamesFreeOptionsFlow(OptionsFlow):
                     )
                 ),
                 vol.Required(
-                    CONF_AUTO_CLAIM, default=current.get(CONF_AUTO_CLAIM, True)
+                    CONF_AUTO_CLAIM, default=current.get(CONF_AUTO_CLAIM, False)
                 ): bool,
                 vol.Required(
                     CONF_CRON_SCHEDULE,
@@ -295,8 +296,13 @@ class GamesFreeOptionsFlow(OptionsFlow):
         current = {**self.config_entry.data, **self.config_entry.options}
         all_creds = dict(current.get(CONF_CREDENTIALS) or {})
         existing = dict(all_creds.get(store_id) or {})
+        raw_accounts = dict(current.get(CONF_ACCOUNTS) or {})
+        store_accounts = list(raw_accounts.get(store_id) or [])
 
         if user_input is not None:
+            account_id = str(user_input.get("account_id") or "default").strip() or "default"
+            account_label = str(user_input.get("account_label") or account_id).strip()
+            auto_claim = bool(user_input.get("auto_claim", False))
             cookie = str(user_input.get("cookie", "")).strip()
             token = str(user_input.get("token", "")).strip()
             creds = {"cookie": cookie, "token": token}
@@ -311,13 +317,39 @@ class GamesFreeOptionsFlow(OptionsFlow):
                 if not await client.validate_auth():
                     errors["base"] = "invalid_auth"
             if not errors:
-                all_creds[store_id] = creds
-                merged = {**self.config_entry.options, CONF_CREDENTIALS: all_creds}
+                if account_id == "default" or store_id not in all_creds:
+                    all_creds[store_id] = creds
+                new_acct = {
+                    "id": account_id,
+                    "label": account_label,
+                    "auto_claim": auto_claim,
+                    "credentials": creds,
+                }
+                updated_list = [
+                    a for a in store_accounts if isinstance(a, dict) and a.get("id") != account_id
+                ]
+                if cookie or token or account_id == "default":
+                    updated_list.append(new_acct)
+                raw_accounts[store_id] = updated_list
+                merged = {
+                    **self.config_entry.options,
+                    CONF_CREDENTIALS: all_creds,
+                    CONF_ACCOUNTS: raw_accounts,
+                }
                 return self.async_create_entry(title="", data=merged)
 
+        base_schema = _auth_schema(store_id, existing)
+        schema = vol.Schema(
+            {
+                vol.Optional("account_id", default="default"): str,
+                vol.Optional("account_label", default="Primary"): str,
+                vol.Required("auto_claim", default=False): bool,
+                **base_schema.schema,
+            }
+        )
         return self.async_show_form(
             step_id=f"auth_{store_id}",
-            data_schema=_auth_schema(store_id, existing),
+            data_schema=schema,
             errors=errors,
         )
 

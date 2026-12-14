@@ -18,17 +18,33 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
         self,
         coordinator: GamesFreeCoordinator,
         store_id: str | None = None,
+        account_id: str | None = None,
+        account_label: str | None = None,
     ) -> None:
         """Initialize the entity."""
         super().__init__(coordinator)
         self._store_id = store_id
-        if store_id:
+        self._account_id = account_id
+        if store_id and account_id:
+            store_name = STORE_LABELS.get(store_id, store_id)
+            acct_name = account_label or account_id
+            self._attr_device_info = DeviceInfo(
+                identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}_{account_id}")},
+                name=f"{store_name} ({acct_name})",
+                manufacturer="FaserF",
+                model=f"{store_name} Account",
+                sw_version=VERSION,
+                via_device=(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}"),
+                entry_type=DeviceEntryType.SERVICE,
+            )
+        elif store_id:
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}")},
                 name=f"{NAME} - {STORE_LABELS.get(store_id, store_id)}",
                 manufacturer="FaserF",
                 model=STORE_LABELS.get(store_id, store_id),
                 sw_version=VERSION,
+                via_device=(DOMAIN, coordinator.entry.entry_id),
                 entry_type=DeviceEntryType.SERVICE,
             )
         else:

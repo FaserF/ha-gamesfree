@@ -33,6 +33,7 @@ STORE_LABELS: Final[dict[str, str]] = {
 CONF_STORES: Final = "stores"
 CONF_AUTO_CLAIM: Final = "auto_claim"
 CONF_STORE_AUTO_CLAIM: Final = "store_auto_claim"
+CONF_ACCOUNTS: Final = "accounts"
 CONF_CRON_SCHEDULE: Final = "cron_schedule"
 CONF_BROWSERLESS_URL: Final = "browserless_url"
 CONF_NOTIFY_SERVICE: Final = "notify_service"

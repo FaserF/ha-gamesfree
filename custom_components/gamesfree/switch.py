@@ -24,6 +24,12 @@ async def async_setup_entry(
     entities: list[SwitchEntity] = [GamesFreeAutoClaimSwitch(coordinator)]
     for store_id in coordinator.enabled_stores:
         entities.append(GamesFreeStoreAutoClaimSwitch(coordinator, store_id))
+        for acct in coordinator.get_store_accounts(store_id):
+            entities.append(
+                GamesFreeAccountAutoClaimSwitch(
+                    coordinator, store_id, acct["id"], acct["label"]
+                )
+            )
     async_add_entities(entities)
 
 
@@ -97,3 +103,47 @@ class GamesFreeStoreAutoClaimSwitch(GamesFreeEntity, SwitchEntity):
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable auto-claim for this store."""
         await self._set_state(False)
+
+
+class GamesFreeAccountAutoClaimSwitch(GamesFreeEntity, SwitchEntity):
+    """Per-account opt-in auto-claim switch on the Account sub-device."""
+
+    _attr_translation_key = "account_auto_claim"
+    _attr_icon = "mdi:auto-fix"
+
+    def __init__(
+        self,
+        coordinator: GamesFreeCoordinator,
+        store_id: str,
+        account_id: str,
+        account_label: str,
+    ) -> None:
+        """Initialize the account auto-claim switch."""
+        super().__init__(
+            coordinator,
+            store_id=store_id,
+            account_id=account_id,
+            account_label=account_label,
+        )
+        self._attr_unique_id = (
+            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_auto_claim"
+        )
+
+    @property
+    def is_on(self) -> bool:
+        """Return True if opt-in auto-claim is enabled for this account."""
+        return self.coordinator.is_account_auto_claim(
+            self._store_id or "", self._account_id or ""
+        )
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Enable auto-claim for this account."""
+        await self.coordinator.async_set_account_auto_claim(
+            self._store_id or "", self._account_id or "", True
+        )
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Disable auto-claim for this account."""
+        await self.coordinator.async_set_account_auto_claim(
+            self._store_id or "", self._account_id or "", False
+        )

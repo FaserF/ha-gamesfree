@@ -12,6 +12,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import entity_registry as er
 
 from .api import async_register_api_views
 from .const import (
@@ -219,6 +220,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _async_register_services(hass)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _async_cleanup_duplicate_store_entities(hass, entry)
     if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
         hass.data[_MARKETPLACE_CHECKED_KEY] = True
         hass.async_create_task(async_ensure_marketplace_repo(hass))
@@ -239,3 +241,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if not hass.data[DOMAIN]:
             frontend.async_remove_panel(hass, PANEL_URL_PATH)
     return unload_ok
+
+
+def _async_cleanup_duplicate_store_entities(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> None:
+    """Remove superseded per-store switches/buttons moved to Account sub-devices."""
+    ent_reg = er.async_get(hass)
+    for store_id in ALL_STORES:
+        for platform, suffix in (("switch", "auto_claim"), ("button", "claim")):
+            uid = f"{entry.entry_id}_{store_id}_{suffix}"
+            if entity_id := ent_reg.async_get_entity_id(platform, DOMAIN, uid):
+                ent_reg.async_remove(entity_id)

@@ -30,6 +30,14 @@ STORE_LABELS: Final[dict[str, str]] = {
     STORE_UNREAL: "Unreal Engine / Fab",
 }
 
+STORE_URLS: Final[dict[str, str]] = {
+    STORE_EPIC: "https://store.epicgames.com/en-US/free-games",
+    STORE_PRIME: "https://gaming.amazon.com/home",
+    STORE_GOG: "https://www.gog.com/en/games?priceRange=0,0&discounted=true",
+    STORE_STEAM: "https://store.steampowered.com/search/?maxprice=free&specials=1",
+    STORE_UNREAL: "https://www.fab.com/search?is_free=1",
+}
+
 CONF_STORES: Final = "stores"
 CONF_AUTO_CLAIM: Final = "auto_claim"
 CONF_STORE_AUTO_CLAIM: Final = "store_auto_claim"

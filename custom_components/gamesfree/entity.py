@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, NAME, STORE_LABELS, VERSION
+from .const import DOMAIN, NAME, STORE_LABELS, STORE_URLS, VERSION
 from .coordinator import GamesFreeCoordinator
 
 
@@ -34,6 +34,7 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
                 manufacturer="FaserF",
                 model=f"{store_name} Account",
                 sw_version=VERSION,
+                configuration_url=STORE_URLS.get(store_id),
                 via_device=(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}"),
                 entry_type=DeviceEntryType.SERVICE,
             )
@@ -44,6 +45,7 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
                 manufacturer="FaserF",
                 model=STORE_LABELS.get(store_id, store_id),
                 sw_version=VERSION,
+                configuration_url=STORE_URLS.get(store_id),
                 via_device=(DOMAIN, coordinator.entry.entry_id),
                 entry_type=DeviceEntryType.SERVICE,
             )
@@ -54,5 +56,6 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
                 manufacturer="FaserF",
                 model="Free Games Claimer",
                 sw_version=VERSION,
+                configuration_url="https://github.com/FaserF/ha-gamesfree",
                 entry_type=DeviceEntryType.SERVICE,
             )

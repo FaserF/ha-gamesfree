@@ -7,7 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, STORE_LABELS
+from .const import DOMAIN
 from .coordinator import GamesFreeCoordinator
 from .entity import GamesFreeEntity
 
@@ -24,7 +24,6 @@ async def async_setup_entry(
         GamesFreeRefreshButton(coordinator),
     ]
     for store_id in coordinator.enabled_stores:
-        entities.append(GamesFreeClaimStoreButton(coordinator, store_id))
         for acct in coordinator.get_store_accounts(store_id):
             entities.append(
                 GamesFreeClaimAccountButton(
@@ -64,26 +63,6 @@ class GamesFreeRefreshButton(GamesFreeEntity, ButtonEntity):
 
     async def async_press(self) -> None:
         """Refresh coordinator data."""
-        await self.coordinator.async_request_refresh()
-
-
-class GamesFreeClaimStoreButton(GamesFreeEntity, ButtonEntity):
-    """Button to claim free games for a specific store."""
-
-    _attr_translation_key = "claim_store"
-    _attr_icon = "mdi:download"
-
-    def __init__(self, coordinator: GamesFreeCoordinator, store_id: str) -> None:
-        """Initialize the store claim button."""
-        super().__init__(coordinator, store_id=store_id)
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_{store_id}_claim"
-        self._attr_translation_placeholders = {
-            "store": STORE_LABELS.get(store_id, store_id)
-        }
-
-    async def async_press(self) -> None:
-        """Trigger claiming free games for this store."""
-        await self.coordinator.async_claim_games(store_filter=self._store_id)
         await self.coordinator.async_request_refresh()
 
 

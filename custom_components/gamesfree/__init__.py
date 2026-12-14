@@ -152,7 +152,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
     async def handle_claim_games(call: ServiceCall) -> None:
         store = call.data.get("store")
         account = call.data.get("account")
-        for coord in hass.data.get(DOMAIN, {}).values():
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
             await coord.async_claim_games(store_filter=store, account_filter=account)
             await coord.async_request_refresh()
 
@@ -160,16 +160,16 @@ def _async_register_services(hass: HomeAssistant) -> None:
         store = str(call.data["store"])
         account = str(call.data.get("account") or "default")
         enabled = bool(call.data["enabled"])
-        for coord in hass.data.get(DOMAIN, {}).values():
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
             await coord.async_set_account_auto_claim(store, account, enabled)
 
     async def handle_refresh_games(call: ServiceCall) -> None:
-        for coord in hass.data.get(DOMAIN, {}).values():
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
             await coord.async_request_refresh()
 
     async def handle_import_addon_data(call: ServiceCall) -> None:
         stop_addon = bool(call.data.get("stop_addon", True))
-        for coord in hass.data.get(DOMAIN, {}).values():
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
             await coord.async_import_legacy_addon(stop_addon=stop_addon)
 
     hass.services.async_register(

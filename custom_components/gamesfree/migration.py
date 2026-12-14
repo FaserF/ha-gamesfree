@@ -117,8 +117,10 @@ async def detect_legacy_addon(
 async def stop_legacy_addon(
     session: aiohttp.ClientSession,
     slug: str,
+    *,
+    uninstall: bool = True,
 ) -> bool:
-    """Stop the legacy epicgamesfree add-on via Supervisor API."""
+    """Stop and optionally uninstall the legacy epicgamesfree add-on via Supervisor API."""
     headers = _supervisor_headers()
     if not headers or not slug:
         return False
@@ -128,14 +130,29 @@ async def stop_legacy_addon(
             headers=headers,
             timeout=aiohttp.ClientTimeout(total=15),
         ) as resp:
-            if resp.status == 200:
-                _LOGGER.info("Stopped legacy add-on %s after migration", slug)
-                return True
-            _LOGGER.warning(
-                "Supervisor failed to stop %s (HTTP %s)",
-                slug,
-                resp.status,
-            )
+            if resp.status not in (200, 400):
+                _LOGGER.warning(
+                    "Supervisor failed to stop %s (HTTP %s)",
+                    slug,
+                    resp.status,
+                )
+        if uninstall:
+            async with session.post(
+                f"{SUPERVISOR_URL}/addons/{slug}/uninstall",
+                headers=headers,
+                timeout=aiohttp.ClientTimeout(total=30),
+            ) as uninst_resp:
+                if uninst_resp.status == 200:
+                    _LOGGER.info("Uninstalled legacy add-on %s after migration", slug)
+                    return True
+                _LOGGER.warning(
+                    "Supervisor failed to uninstall %s (HTTP %s)",
+                    slug,
+                    uninst_resp.status,
+                )
+                return False
+        _LOGGER.info("Stopped legacy add-on %s after migration", slug)
+        return True
     except aiohttp.ClientError as err:
-        _LOGGER.warning("Error stopping legacy add-on %s: %s", slug, err)
+        _LOGGER.warning("Error stopping/uninstalling legacy add-on %s: %s", slug, err)
     return False

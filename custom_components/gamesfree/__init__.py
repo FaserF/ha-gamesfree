@@ -37,27 +37,46 @@ _FRONTEND_REGISTERED_KEY = f"{DOMAIN}_frontend_registered"
 _MARKETPLACE_CHECKED_KEY = f"{DOMAIN}_marketplace_checked"
 
 
+def _iter_marketplace_repos(repos: object) -> list[object]:
+    """Return repository objects from dict or MarketplaceRepositories manager."""
+    if isinstance(repos, dict):
+        return list(repos.values())
+    list_all = getattr(repos, "list_all", None)
+    if callable(list_all):
+        return list(list_all() or [])
+    if isinstance(list_all, (list, tuple, set)):
+        return list(list_all)
+    return []
+
+
 async def async_ensure_marketplace_repo(
     hass: HomeAssistant, repo_full_name: str = "FaserF/ha-gamesfree"
 ) -> bool:
     """Ensure the repository is registered in Home Assistant Marketplace (fka HACS)."""
+    registered = False
     for domain in ("marketplace", "hacs"):
         manager = hass.data.get(domain)
         if manager is None:
             continue
-        repos = getattr(manager, "repositories", None)
-        if isinstance(repos, dict):
-            for repo_obj in repos.values():
-                full_name = (
-                    getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
-                )
-                if full_name.lower() == repo_full_name.lower():
-                    return True
+        domain_registered = False
+        for repo_obj in _iter_marketplace_repos(getattr(manager, "repositories", None)):
+            full_name = (
+                getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
+            )
+            if full_name.lower() == repo_full_name.lower():
+                domain_registered = True
+                registered = True
+                break
+        if domain_registered:
+            continue
         register_fn = getattr(manager, "async_register_repository", None)
         if callable(register_fn):
             try:
                 await register_fn(repo_full_name, "integration")
-                return True
+                registered = True
+                write_fn = getattr(getattr(manager, "data", None), "async_write", None)
+                if callable(write_fn):
+                    await write_fn()
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug(
                     "Could not register %s in %s: %s",
@@ -65,7 +84,7 @@ async def async_ensure_marketplace_repo(
                     domain,
                     err,
                 )
-    return False
+    return registered
 
 
 async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> None:

@@ -234,7 +234,11 @@ class GamesFreePanel extends HTMLElement {
           background: transparent; color: inherit; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
         }
         .ha-icon-btn:hover:not(:disabled) { background: var(--secondary-background-color, rgba(127, 127, 127, 0.12)); }
-        .ha-content { max-width: 1120px; margin: 0 auto; padding: 14px 12px 40px; }
+        @keyframes ha-spin { to { transform: rotate(360deg); } }
+        .ha-spin { animation: ha-spin 0.9s linear infinite; }
+        .ha-toast { position: fixed; left: 12px; right: 12px; bottom: 16px; z-index: 40; padding: 10px 14px; border-radius: 10px; background: var(--ha-card-background, var(--card-background-color, #1c1c1c)); color: var(--primary-text-color); border: 1px solid var(--divider-color, rgba(127,127,127,.22)); border-left: 4px solid var(--primary-color, #03a9f4); box-shadow: 0 6px 20px rgba(0,0,0,.22); font-size: 13px; }
+        @media (min-width: 640px) { .ha-toast { left: auto; right: 20px; bottom: 20px; max-width: 420px; } }
+        .ha-content { max-width: 1120px; margin: 0 auto; padding: 14px 12px 48px; }
         @media (min-width: 720px) { .ha-content { padding: 18px 20px 48px; } }
         button {
           background: var(--primary-color, #03a9f4);
@@ -384,7 +388,7 @@ class GamesFreePanel extends HTMLElement {
         <div class="ha-topbar-right">
           <button id="btn-claim-all" class="small" ${this._busy ? "disabled" : ""}>Claim All</button>
           <button class="ha-icon-btn" id="btn-refresh" title="Refresh" aria-label="Refresh" ${this._busy ? "disabled" : ""}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <svg class="${this._busy ? "ha-spin" : ""}" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
           </button>
         </div>
       </header>
@@ -400,7 +404,7 @@ class GamesFreePanel extends HTMLElement {
         </div>
       ` : ""}
 
-      ${this._message ? `<div class="status-msg">${this._escape(this._message)}</div>` : ""}
+      ${this._message ? `<div class="ha-toast">${this._escape(this._message)}</div>` : ""}
 
       <div class="accounts-bar">
         <strong style="font-size:13px; margin-right:4px;">Accounts:</strong>

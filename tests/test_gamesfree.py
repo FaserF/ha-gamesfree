@@ -231,3 +231,20 @@ def test_all_stores_registered() -> None:
         assert client.store_id == store_id
         game = FreeGame(id="1", store=store_id, title="G", url="https://example.com")
         assert game.to_dict()["store"] == store_id
+
+
+@pytest.mark.asyncio
+async def test_ensure_marketplace_repo() -> None:
+    """Test automatic Marketplace repository registration."""
+    from custom_components.gamesfree import async_ensure_marketplace_repo
+
+    manager = MagicMock()
+    manager.repositories = {}
+    manager.async_register_repository = AsyncMock()
+    hass = MagicMock()
+    hass.data = {"marketplace": manager}
+
+    assert await async_ensure_marketplace_repo(hass) is True
+    manager.async_register_repository.assert_awaited_once_with(
+        "FaserF/ha-gamesfree", "integration"
+    )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 
 import voluptuous as vol
@@ -31,7 +32,40 @@ PLATFORMS: list[Platform] = [
     Platform.CALENDAR,
 ]
 
+_LOGGER = logging.getLogger(__name__)
 _FRONTEND_REGISTERED_KEY = f"{DOMAIN}_frontend_registered"
+_MARKETPLACE_CHECKED_KEY = f"{DOMAIN}_marketplace_checked"
+
+
+async def async_ensure_marketplace_repo(
+    hass: HomeAssistant, repo_full_name: str = "FaserF/ha-gamesfree"
+) -> bool:
+    """Ensure the repository is registered in Home Assistant Marketplace (fka HACS)."""
+    for domain in ("marketplace", "hacs"):
+        manager = hass.data.get(domain)
+        if manager is None:
+            continue
+        repos = getattr(manager, "repositories", None)
+        if isinstance(repos, dict):
+            for repo_obj in repos.values():
+                full_name = (
+                    getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
+                )
+                if full_name.lower() == repo_full_name.lower():
+                    return True
+        register_fn = getattr(manager, "async_register_repository", None)
+        if callable(register_fn):
+            try:
+                await register_fn(repo_full_name, "integration")
+                return True
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.debug(
+                    "Could not register %s in %s: %s",
+                    repo_full_name,
+                    domain,
+                    err,
+                )
+    return False
 
 
 async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> None:
@@ -115,6 +149,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _async_register_services(hass)
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
+        hass.data[_MARKETPLACE_CHECKED_KEY] = True
+        hass.async_create_task(async_ensure_marketplace_repo(hass))
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 

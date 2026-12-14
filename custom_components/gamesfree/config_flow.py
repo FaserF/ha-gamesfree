@@ -14,6 +14,9 @@ from homeassistant.helpers.selector import (
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+    TextSelectorType,
 )
 
 from .const import (
@@ -28,9 +31,15 @@ from .const import (
     CONF_STORES,
     DEFAULT_CRON_SCHEDULE,
     DOMAIN,
+    STORE_EPIC,
+    STORE_GOG,
     STORE_LABELS,
+    STORE_PRIME,
+    STORE_STEAM,
+    STORE_UNREAL,
 )
 from .migration import detect_legacy_addon, stop_legacy_addon
+from .stores import create_store_client
 
 
 def _store_options() -> list[SelectOptionDict]:
@@ -40,10 +49,32 @@ def _store_options() -> list[SelectOptionDict]:
     ]
 
 
+def _auth_schema(store_id: str, existing: dict[str, Any]) -> vol.Schema:
+    fields: dict[Any, Any] = {
+        vol.Optional(
+            "cookie",
+            default=str(existing.get("cookie", "")),
+        ): TextSelector(TextSelectorConfig(multiline=True)),
+    }
+    if store_id == STORE_EPIC:
+        fields[
+            vol.Optional(
+                "token",
+                default=str(existing.get("token", "")),
+            )
+        ] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+    return vol.Schema(fields)
+
+
 class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for GamesFree."""
 
     VERSION = 1
+
+    def __init__(self) -> None:
+        """Initialize flow state."""
+        self._pending_data: dict[str, Any] = {}
+        self._auth_queue: list[str] = []
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -66,15 +97,16 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                 if addon_data.found:
                     migrated = True
                     if addon_data.epic_token or addon_data.epic_username:
-                        credentials["epic"] = {
+                        credentials[STORE_EPIC] = {
                             "token": addon_data.epic_token,
                             "username": addon_data.epic_username,
                         }
                     if addon_data.running and addon_data.slug:
                         await stop_legacy_addon(session, addon_data.slug)
 
-                data = {
-                    CONF_STORES: user_input.get(CONF_STORES, list(ALL_STORES)),
+                stores = list(user_input.get(CONF_STORES, list(ALL_STORES)))
+                self._pending_data = {
+                    CONF_STORES: stores,
                     CONF_AUTO_CLAIM: user_input.get(CONF_AUTO_CLAIM, True),
                     CONF_CRON_SCHEDULE: cron_expr,
                     CONF_BROWSERLESS_URL: user_input.get(CONF_BROWSERLESS_URL, ""),
@@ -83,7 +115,10 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_CREDENTIALS: credentials,
                     CONF_MIGRATED_FROM_ADDON: migrated,
                 }
-                return self.async_create_entry(title="GamesFree", data=data)
+                if user_input.get("configure_auth_now", False) and stores:
+                    self._auth_queue = list(stores)
+                    return await self.async_step_store_auth()
+                return self.async_create_entry(title="GamesFree", data=self._pending_data)
 
         default_auto = addon_data.auto_claim if addon_data.found else True
         default_cron = addon_data.cron_schedule if addon_data.found else DEFAULT_CRON_SCHEDULE
@@ -102,6 +137,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_BROWSERLESS_URL, default=""): str,
                 vol.Optional(CONF_NOTIFY_SERVICE, default=""): str,
                 vol.Required(CONF_SHOW_PANEL, default=True): bool,
+                vol.Required("configure_auth_now", default=False): bool,
             }
         )
         return self.async_show_form(
@@ -112,10 +148,71 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                 "migration_status": (
                     f"Detected legacy add-on ({addon_data.slug}). Settings & session will be migrated automatically."
                     if addon_data.found
-                    else "Configure stores and schedule. Store cookies/tokens can be added in the GamesFree panel."
+                    else "Select stores and schedule. You can enter store cookies/tokens now or anytime later in Options / the GamesFree panel."
                 )
             },
         )
+
+    async def async_step_store_auth(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Configure authentication for each selected store sequentially."""
+        if not self._auth_queue:
+            return self.async_create_entry(title="GamesFree", data=self._pending_data)
+
+        store_id = self._auth_queue[0]
+        errors: dict[str, str] = {}
+        existing = self._pending_data.get(CONF_CREDENTIALS, {}).get(store_id, {})
+
+        if user_input is not None:
+            cookie = str(user_input.get("cookie", "")).strip()
+            token = str(user_input.get("token", "")).strip()
+            if cookie or token:
+                creds = {"cookie": cookie, "token": token}
+                session = async_get_clientsession(self.hass)
+                client = create_store_client(
+                    store_id=store_id,
+                    session=session,
+                    credentials=creds,
+                    browserless_url=self._pending_data.get(CONF_BROWSERLESS_URL, ""),
+                )
+                if not await client.validate_auth():
+                    errors["base"] = "invalid_auth"
+                else:
+                    self._pending_data.setdefault(CONF_CREDENTIALS, {})[store_id] = creds
+            if not errors:
+                self._auth_queue.pop(0)
+                if not self._auth_queue:
+                    return self.async_create_entry(
+                        title="GamesFree", data=self._pending_data
+                    )
+                return await self.async_step_store_auth()
+
+        return self.async_show_form(
+            step_id=f"auth_{store_id}",
+            data_schema=_auth_schema(store_id, existing),
+            errors=errors,
+        )
+
+    async def async_step_auth_epic(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Handle Epic auth step alias."""
+        return await self.async_step_store_auth(user_input)
+
+    async def async_step_auth_prime(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Handle Prime auth step alias."""
+        return await self.async_step_store_auth(user_input)
+
+    async def async_step_auth_gog(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Handle GOG auth step alias."""
+        return await self.async_step_store_auth(user_input)
+
+    async def async_step_auth_steam(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Handle Steam auth step alias."""
+        return await self.async_step_store_auth(user_input)
+
+    async def async_step_auth_unreal(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Handle Unreal auth step alias."""
+        return await self.async_step_store_auth(user_input)
 
     @staticmethod
     @callback
@@ -125,12 +222,28 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class GamesFreeOptionsFlow(OptionsFlow):
-    """Handle GamesFree options."""
+    """Handle GamesFree options with menu for general settings and store logins."""
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Manage the options."""
+        """Show options menu."""
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=[
+                "general",
+                "auth_epic",
+                "auth_prime",
+                "auth_gog",
+                "auth_steam",
+                "auth_unreal",
+            ],
+        )
+
+    async def async_step_general(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Manage general schedule, stores, and Browserless options."""
         errors: dict[str, str] = {}
         current = {**self.config_entry.data, **self.config_entry.options}
 
@@ -173,4 +286,57 @@ class GamesFreeOptionsFlow(OptionsFlow):
                 ): bool,
             }
         )
-        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
+        return self.async_show_form(step_id="general", data_schema=schema, errors=errors)
+
+    async def _handle_store_auth(
+        self, store_id: str, user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        current = {**self.config_entry.data, **self.config_entry.options}
+        all_creds = dict(current.get(CONF_CREDENTIALS) or {})
+        existing = dict(all_creds.get(store_id) or {})
+
+        if user_input is not None:
+            cookie = str(user_input.get("cookie", "")).strip()
+            token = str(user_input.get("token", "")).strip()
+            creds = {"cookie": cookie, "token": token}
+            if cookie or token:
+                session = async_get_clientsession(self.hass)
+                client = create_store_client(
+                    store_id=store_id,
+                    session=session,
+                    credentials=creds,
+                    browserless_url=str(current.get(CONF_BROWSERLESS_URL, "")),
+                )
+                if not await client.validate_auth():
+                    errors["base"] = "invalid_auth"
+            if not errors:
+                all_creds[store_id] = creds
+                merged = {**self.config_entry.options, CONF_CREDENTIALS: all_creds}
+                return self.async_create_entry(title="", data=merged)
+
+        return self.async_show_form(
+            step_id=f"auth_{store_id}",
+            data_schema=_auth_schema(store_id, existing),
+            errors=errors,
+        )
+
+    async def async_step_auth_epic(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Configure Epic Games Store login."""
+        return await self._handle_store_auth(STORE_EPIC, user_input)
+
+    async def async_step_auth_prime(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Configure Amazon Prime Gaming login."""
+        return await self._handle_store_auth(STORE_PRIME, user_input)
+
+    async def async_step_auth_gog(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Configure GOG login."""
+        return await self._handle_store_auth(STORE_GOG, user_input)
+
+    async def async_step_auth_steam(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Configure Steam login."""
+        return await self._handle_store_auth(STORE_STEAM, user_input)
+
+    async def async_step_auth_unreal(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Configure Unreal Engine / Fab login."""
+        return await self._handle_store_auth(STORE_UNREAL, user_input)

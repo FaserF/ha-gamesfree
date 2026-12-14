@@ -1,3 +1,56 @@
+const STORE_GUIDES = {
+  epic: {
+    loginUrl: "https://store.epicgames.com/en-US/login",
+    steps: [
+      "Open the Epic Games login page and sign in to your account.",
+      "Press F12 → Application → Cookies → https://www.epicgames.com (or Network → copy 'Cookie' request header).",
+      "Paste the Cookie header (must include EPIC_SSO) or your EPIC_SSO / Bearer token below."
+    ],
+    cookiePlaceholder: "EPIC_SSO=...; ...",
+    showToken: true
+  },
+  prime: {
+    loginUrl: "https://gaming.amazon.com",
+    steps: [
+      "Open Amazon Prime Gaming and sign in with your Prime account.",
+      "Press F12 → Network → click any request to gaming.amazon.com → copy the full 'Cookie' request header.",
+      "Must include session-id, ubid-main, at-main, and x-main."
+    ],
+    cookiePlaceholder: "session-id=...; ubid-main=...; at-main=...; x-main=...",
+    showToken: false
+  },
+  gog: {
+    loginUrl: "https://www.gog.com",
+    steps: [
+      "Open GOG.com and sign in.",
+      "Press F12 → Application → Cookies → https://www.gog.com.",
+      "Copy the 'gog-al' cookie (format: gog-al=...) or the full Cookie header."
+    ],
+    cookiePlaceholder: "gog-al=...",
+    showToken: false
+  },
+  steam: {
+    loginUrl: "https://store.steampowered.com/login/",
+    steps: [
+      "Open Steam Store and sign in.",
+      "Press F12 → Application → Cookies → https://store.steampowered.com.",
+      "Copy both 'steamLoginSecure' and 'sessionid' separated by '; '."
+    ],
+    cookiePlaceholder: "steamLoginSecure=...; sessionid=...",
+    showToken: false
+  },
+  unreal: {
+    loginUrl: "https://www.fab.com",
+    steps: [
+      "Open Fab.com and sign in with your Epic Games account.",
+      "Press F12 → Network → copy the full 'Cookie' request header from fab.com.",
+      "Paste the Cookie header below."
+    ],
+    cookiePlaceholder: "EPIC_SSO=...; ...",
+    showToken: false
+  }
+};
+
 class GamesFreePanel extends HTMLElement {
   constructor() {
     super();
@@ -28,11 +81,6 @@ class GamesFreePanel extends HTMLElement {
 
   async _api(path, method = "GET", body = null) {
     if (!this._hass) return null;
-    const opts = { method };
-    if (body !== null) {
-      opts.body = JSON.stringify(body);
-      opts.headers = { "Content-Type": "application/json" };
-    }
     return this._hass.callApi(method, path.replace(/^\/api\//, ""), body || undefined);
   }
 
@@ -129,6 +177,13 @@ class GamesFreePanel extends HTMLElement {
       }
     }
 
+    const guide = this._authModalStore ? (STORE_GUIDES[this._authModalStore] || {
+      loginUrl: "#",
+      steps: ["Sign in to the store and paste your Cookie header below."],
+      cookiePlaceholder: "cookie=...",
+      showToken: false
+    }) : null;
+
     this.shadowRoot.innerHTML = `
       <style>
         :host {
@@ -148,13 +203,7 @@ class GamesFreePanel extends HTMLElement {
           gap: 12px;
           margin-bottom: 16px;
         }
-        .title {
-          font-size: 24px;
-          font-weight: 600;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
+        .title { font-size: 24px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
         .actions { display: flex; gap: 8px; flex-wrap: wrap; }
         button {
           background: var(--primary-color, #03a9f4);
@@ -170,6 +219,7 @@ class GamesFreePanel extends HTMLElement {
           color: var(--primary-text-color, #fff);
           border: 1px solid var(--divider-color, #333);
         }
+        button.small { padding: 5px 10px; font-size: 12px; }
         button:disabled { opacity: 0.5; cursor: wait; }
         .banner {
           background: rgba(255, 152, 0, 0.16);
@@ -189,12 +239,18 @@ class GamesFreePanel extends HTMLElement {
           border-radius: 6px;
           margin-bottom: 16px;
         }
-        .tabs {
+        .accounts-bar {
           display: flex;
-          gap: 8px;
           flex-wrap: wrap;
-          margin-bottom: 18px;
+          gap: 8px;
+          margin-bottom: 16px;
+          padding: 10px 14px;
+          background: var(--card-background-color, #1c1c1c);
+          border: 1px solid var(--divider-color, #2b2b2b);
+          border-radius: var(--ha-card-border-radius, 12px);
+          align-items: center;
         }
+        .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
         .tab {
           padding: 7px 14px;
           border-radius: 20px;
@@ -211,19 +267,10 @@ class GamesFreePanel extends HTMLElement {
           color: #fff;
           border-color: transparent;
         }
-        .dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 50%;
-          display: inline-block;
-        }
+        .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
         .dot.ok { background: #4caf50; }
         .dot.warn { background: #ff9800; }
-        .grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-          gap: 16px;
-        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
         .card {
           background: var(--card-background-color, #1c1c1c);
           border-radius: var(--ha-card-border-radius, 12px);
@@ -232,45 +279,15 @@ class GamesFreePanel extends HTMLElement {
           display: flex;
           flex-direction: column;
         }
-        .card img {
-          width: 100%;
-          height: 150px;
-          object-fit: cover;
-          background: #222;
-        }
-        .card-body {
-          padding: 14px;
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          flex: 1;
-        }
-        .badge {
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
-          color: var(--secondary-text-color, #aaa);
-        }
+        .card img { width: 100%; height: 150px; object-fit: cover; background: #222; }
+        .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .badge { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--secondary-text-color, #aaa); }
         .game-title { font-size: 16px; font-weight: 600; }
         .meta { font-size: 12px; color: var(--secondary-text-color, #aaa); }
-        .card-actions {
-          margin-top: auto;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 8px;
-          padding-top: 8px;
-        }
-        .card-actions a {
-          color: var(--primary-color, #03a9f4);
-          text-decoration: none;
-          font-size: 13px;
-        }
+        .card-actions { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; }
+        .card-actions a, .modal a { color: var(--primary-color, #03a9f4); text-decoration: none; font-size: 13px; }
         .section { margin-top: 28px; }
-        .codes-list {
-          display: grid;
-          gap: 8px;
-        }
+        .codes-list { display: grid; gap: 8px; }
         .code-row {
           background: var(--card-background-color, #1c1c1c);
           border: 1px solid var(--divider-color, #2b2b2b);
@@ -283,7 +300,7 @@ class GamesFreePanel extends HTMLElement {
         .modal-backdrop {
           position: fixed;
           inset: 0;
-          background: rgba(0, 0, 0, 0.65);
+          background: rgba(0, 0, 0, 0.7);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -291,13 +308,23 @@ class GamesFreePanel extends HTMLElement {
         }
         .modal {
           background: var(--card-background-color, #1c1c1c);
-          padding: 20px;
+          padding: 22px;
           border-radius: 12px;
-          width: min(480px, 92vw);
+          width: min(540px, 94vw);
           display: flex;
           flex-direction: column;
           gap: 12px;
+          border: 1px solid var(--divider-color, #333);
         }
+        .guide-box {
+          background: rgba(3, 169, 244, 0.08);
+          border: 1px solid rgba(3, 169, 244, 0.3);
+          border-radius: 8px;
+          padding: 10px 14px;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+        .guide-box ol { margin: 6px 0 0 18px; padding: 0; }
         textarea, input {
           width: 100%;
           box-sizing: border-box;
@@ -329,6 +356,16 @@ class GamesFreePanel extends HTMLElement {
       ` : ""}
 
       ${this._message ? `<div class="status-msg">${this._escape(this._message)}</div>` : ""}
+
+      <div class="accounts-bar">
+        <strong style="font-size:13px; margin-right:4px;">Accounts:</strong>
+        ${storeKeys.map((k) => `
+          <button class="secondary small btn-quick-auth" data-auth-store="${k}">
+            <span class="dot ${stores[k]?.authenticated ? "ok" : "warn"}"></span>
+            ${this._escape(labels[k] || k)}: ${stores[k]?.authenticated ? "Connected" : "Sign In"}
+          </button>
+        `).join("")}
+      </div>
 
       <div class="tabs">
         <div class="tab ${this._activeStore === "all" ? "active" : ""}" data-store="all">
@@ -384,15 +421,25 @@ class GamesFreePanel extends HTMLElement {
         </div>
       </div>
 
-      ${this._authModalStore ? `
+      ${this._authModalStore && guide ? `
         <div class="modal-backdrop">
           <div class="modal">
-            <h3>Configure ${this._escape(labels[this._authModalStore] || this._authModalStore)}</h3>
-            <div class="meta">Paste your browser Cookie header (and/or Epic bearer/SSO token).</div>
+            <h3 style="margin:0;">Login: ${this._escape(labels[this._authModalStore] || this._authModalStore)}</h3>
+            <div class="guide-box">
+              <strong>How to connect your account:</strong>
+              <ol>
+                ${guide.steps.map((s) => `<li>${this._escape(s)}</li>`).join("")}
+              </ol>
+              <div style="margin-top:8px;">
+                <a href="${this._escape(guide.loginUrl)}" target="_blank" rel="noopener">Open ${this._escape(labels[this._authModalStore] || this._authModalStore)} Login Page ↗</a>
+              </div>
+            </div>
             <label>Cookie Header</label>
-            <textarea id="auth-cookie" rows="4" placeholder="session-id=...; ..."></textarea>
-            <label>Token (optional, e.g. Epic SSO / Bearer)</label>
-            <input id="auth-token" type="password" placeholder="Optional token" />
+            <textarea id="auth-cookie" rows="4" placeholder="${this._escape(guide.cookiePlaceholder)}"></textarea>
+            ${guide.showToken ? `
+              <label>Token (optional EPIC_SSO or Bearer token)</label>
+              <input id="auth-token" type="password" placeholder="Optional token" />
+            ` : ""}
             <div style="display:flex; justify-content:flex-end; gap:8px;">
               <button id="btn-auth-cancel" class="secondary">Cancel</button>
               <button id="btn-auth-save">Save & Validate</button>
@@ -409,6 +456,12 @@ class GamesFreePanel extends HTMLElement {
     this.shadowRoot.getElementById("btn-auth-store")?.addEventListener("click", () => {
       this._authModalStore = this._activeStore;
       this._render();
+    });
+    this.shadowRoot.querySelectorAll(".btn-quick-auth").forEach((el) => {
+      el.addEventListener("click", () => {
+        this._authModalStore = el.getAttribute("data-auth-store");
+        this._render();
+      });
     });
     this.shadowRoot.getElementById("btn-auth-cancel")?.addEventListener("click", () => {
       this._authModalStore = null;

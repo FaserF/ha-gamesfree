@@ -10,12 +10,50 @@
           "cron_schedule": "Zeitplan (Cron-Ausdruck)",
           "browserless_url": "Optionale Browserless/Playwright URL",
           "notify_service": "Optionaler Benachrichtigungsdienst (z.B. notify.mobile_app_pixel)",
-          "show_panel": "GamesFree in der Seitenleiste anzeigen"
+          "show_panel": "GamesFree in der Seitenleiste anzeigen",
+          "configure_auth_now": "Store-Logins jetzt direkt einrichten"
+        }
+      },
+      "auth_epic": {
+        "title": "Epic Games Store Login",
+        "description": "1. Öffne https://store.epicgames.com und melde dich an.\n2. Drücke F12 -> Netzwerkanalyse (oder Anwendung -> Cookies -> https://www.epicgames.com).\n3. Kopiere den Cookie-Header (muss EPIC_SSO enthalten) oder das EPIC_SSO / Bearer-Token unten hinein. Leer lassen zum Überspringen.",
+        "data": {
+          "cookie": "Cookie-Header (z.B. EPIC_SSO=...)",
+          "token": "Optionales EPIC_SSO oder Bearer Token"
+        }
+      },
+      "auth_prime": {
+        "title": "Amazon Prime Gaming Login",
+        "description": "1. Öffne https://gaming.amazon.com und melde dich mit deinem Amazon Prime Konto an.\n2. Drücke F12 -> Netzwerkanalyse -> wähle eine Anfrage an gaming.amazon.com -> kopiere den kompletten 'Cookie'-Request-Header (muss session-id, ubid-main, at-main, x-main enthalten).\n3. Unten einfügen. Leer lassen zum Überspringen.",
+        "data": {
+          "cookie": "Amazon Prime Cookie-Header (session-id=...; ubid-main=...)"
+        }
+      },
+      "auth_gog": {
+        "title": "GOG Login",
+        "description": "1. Öffne https://www.gog.com und melde dich an.\n2. Drücke F12 -> Anwendung -> Cookies -> https://www.gog.com.\n3. Kopiere das 'gog-al' Cookie (z.B. gog-al=...) oder den gesamten Cookie-Header. Leer lassen zum Überspringen.",
+        "data": {
+          "cookie": "GOG Cookie-Header (gog-al=...)"
+        }
+      },
+      "auth_steam": {
+        "title": "Steam Login",
+        "description": "1. Öffne https://store.steampowered.com und melde dich an.\n2. Drücke F12 -> Anwendung -> Cookies -> https://store.steampowered.com.\n3. Kopiere 'steamLoginSecure' und 'sessionid' (Format: steamLoginSecure=...; sessionid=...). Leer lassen zum Überspringen.",
+        "data": {
+          "cookie": "Steam Cookies (steamLoginSecure=...; sessionid=...)"
+        }
+      },
+      "auth_unreal": {
+        "title": "Unreal Engine / Fab Login",
+        "description": "1. Öffne https://www.fab.com und melde dich mit deinem Epic Games Konto an.\n2. Drücke F12 -> Netzwerkanalyse -> kopiere den kompletten 'Cookie'-Header von fab.com.\n3. Unten einfügen. Leer lassen zum Überspringen.",
+        "data": {
+          "cookie": "Fab / Epic Cookie-Header"
         }
       }
     },
     "error": {
-      "invalid_cron": "Ungültiger Cron-Ausdruck (5 Felder erwartet, z.B. '10 17 * * 4')."
+      "invalid_cron": "Ungültiger Cron-Ausdruck (5 Felder erwartet, z.B. '10 17 * * 4').",
+      "invalid_auth": "Anmeldung fehlgeschlagen. Bitte prüfe, ob die Cookies/Tokens gültig und nicht abgelaufen sind."
     },
     "abort": {
       "already_configured": "GamesFree ist bereits eingerichtet."
@@ -24,7 +62,19 @@
   "options": {
     "step": {
       "init": {
-        "title": "GamesFree Optionen",
+        "title": "GamesFree Einstellungen & Konten",
+        "description": "Wähle aus, ob du allgemeine Zeitplan-Einstellungen ändern oder die Login-Daten für einen Store konfigurieren möchtest.",
+        "menu_options": {
+          "general": "Allgemeine Einstellungen & Zeitplan",
+          "auth_epic": "Login: Epic Games Store",
+          "auth_prime": "Login: Amazon Prime Gaming",
+          "auth_gog": "Login: GOG",
+          "auth_steam": "Login: Steam",
+          "auth_unreal": "Login: Unreal Engine / Fab"
+        }
+      },
+      "general": {
+        "title": "Allgemeine Einstellungen",
         "data": {
           "stores": "Aktivierte Stores",
           "auto_claim": "Automatisches Claimen aktivieren",
@@ -33,10 +83,47 @@
           "notify_service": "Optionaler Benachrichtigungsdienst",
           "show_panel": "GamesFree in der Seitenleiste anzeigen"
         }
+      },
+      "auth_epic": {
+        "title": "Epic Games Store Login",
+        "description": "1. Öffne https://store.epicgames.com und melde dich an.\n2. Drücke F12 -> Anwendung -> Cookies -> https://www.epicgames.com (oder Netzwerkanalyse -> Cookie-Header).\n3. Füge den Cookie-Header (mit EPIC_SSO) oder das Token ein. Zum Entfernen leer speichern.",
+        "data": {
+          "cookie": "Cookie-Header (z.B. EPIC_SSO=...)",
+          "token": "Optionales EPIC_SSO oder Bearer Token"
+        }
+      },
+      "auth_prime": {
+        "title": "Amazon Prime Gaming Login",
+        "description": "1. Öffne https://gaming.amazon.com und melde dich an.\n2. Drücke F12 -> Netzwerkanalyse -> kopiere den 'Cookie'-Header (muss session-id enthalten).\n3. Unten einfügen. Zum Entfernen leer speichern.",
+        "data": {
+          "cookie": "Amazon Prime Cookie-Header (session-id=...; ubid-main=...)"
+        }
+      },
+      "auth_gog": {
+        "title": "GOG Login",
+        "description": "1. Öffne https://www.gog.com und melde dich an.\n2. Drücke F12 -> Anwendung -> Cookies -> kopiere 'gog-al' (Format: gog-al=...).\n3. Unten einfügen. Zum Entfernen leer speichern.",
+        "data": {
+          "cookie": "GOG Cookie-Header (gog-al=...)"
+        }
+      },
+      "auth_steam": {
+        "title": "Steam Login",
+        "description": "1. Öffne https://store.steampowered.com und melde dich an.\n2. Drücke F12 -> Anwendung -> Cookies -> kopiere 'steamLoginSecure' und 'sessionid'.\n3. Format: steamLoginSecure=...; sessionid=... (Zum Entfernen leer speichern).",
+        "data": {
+          "cookie": "Steam Cookies (steamLoginSecure=...; sessionid=...)"
+        }
+      },
+      "auth_unreal": {
+        "title": "Unreal Engine / Fab Login",
+        "description": "1. Öffne https://www.fab.com und melde dich mit deinem Epic Konto an.\n2. Drücke F12 -> Netzwerkanalyse -> kopiere den 'Cookie'-Header.\n3. Unten einfügen. Zum Entfernen leer speichern.",
+        "data": {
+          "cookie": "Fab / Epic Cookie-Header"
+        }
       }
     },
     "error": {
-      "invalid_cron": "Ungültiger Cron-Ausdruck."
+      "invalid_cron": "Ungültiger Cron-Ausdruck.",
+      "invalid_auth": "Anmeldung fehlgeschlagen. Bitte prüfe die Cookies/Tokens."
     }
   },
   "entity": {
@@ -84,7 +171,7 @@
   "issues": {
     "auth_expired": {
       "title": "{store} Authentifizierung abgelaufen",
-      "description": "Die Session oder Cookies für {store} fehlen oder sind abgelaufen. Öffne das GamesFree-Panel in der Seitenleiste, um die Zugangsdaten zu aktualisieren."
+      "description": "Die Session oder Cookies für {store} fehlen oder sind abgelaufen. Öffne das GamesFree-Panel in der Seitenleiste oder die Integrations-Optionen, um die Zugangsdaten zu aktualisieren."
     },
     "legacy_addon_running": {
       "title": "Altes epicgamesfree Add-on läuft noch",

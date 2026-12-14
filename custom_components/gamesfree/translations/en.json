@@ -10,12 +10,50 @@
           "cron_schedule": "Claim schedule (cron expression)",
           "browserless_url": "Optional Browserless/Playwright URL",
           "notify_service": "Optional notification service (e.g. notify.mobile_app_pixel)",
-          "show_panel": "Show GamesFree in Home Assistant sidebar"
+          "show_panel": "Show GamesFree in Home Assistant sidebar",
+          "configure_auth_now": "Configure store logins right now"
+        }
+      },
+      "auth_epic": {
+        "title": "Epic Games Store Login",
+        "description": "1. Open https://store.epicgames.com and sign in.\n2. Press F12 -> Network (or Application -> Cookies -> https://www.epicgames.com).\n3. Copy the Cookie header (must include EPIC_SSO) or your EPIC_SSO / Bearer token below. Leave empty to skip.",
+        "data": {
+          "cookie": "Cookie header (e.g. EPIC_SSO=...)",
+          "token": "Optional EPIC_SSO or Bearer token"
+        }
+      },
+      "auth_prime": {
+        "title": "Amazon Prime Gaming Login",
+        "description": "1. Open https://gaming.amazon.com and sign in with your Amazon Prime account.\n2. Press F12 -> Network -> select any request to gaming.amazon.com -> copy the full 'Cookie' request header (must include session-id, ubid-main, at-main, x-main).\n3. Paste it below. Leave empty to skip.",
+        "data": {
+          "cookie": "Amazon Prime Cookie header (session-id=...; ubid-main=...)"
+        }
+      },
+      "auth_gog": {
+        "title": "GOG Login",
+        "description": "1. Open https://www.gog.com and sign in.\n2. Press F12 -> Application -> Cookies -> https://www.gog.com.\n3. Copy the 'gog-al' cookie (e.g. gog-al=...) or the full Cookie header below. Leave empty to skip.",
+        "data": {
+          "cookie": "GOG Cookie header (gog-al=...)"
+        }
+      },
+      "auth_steam": {
+        "title": "Steam Login",
+        "description": "1. Open https://store.steampowered.com and sign in.\n2. Press F12 -> Application -> Cookies -> https://store.steampowered.com.\n3. Copy both 'steamLoginSecure' and 'sessionid' (format: steamLoginSecure=...; sessionid=...). Leave empty to skip.",
+        "data": {
+          "cookie": "Steam Cookies (steamLoginSecure=...; sessionid=...)"
+        }
+      },
+      "auth_unreal": {
+        "title": "Unreal Engine / Fab Login",
+        "description": "1. Open https://www.fab.com and sign in with your Epic Games account.\n2. Press F12 -> Network -> copy the full 'Cookie' request header from fab.com.\n3. Paste it below. Leave empty to skip.",
+        "data": {
+          "cookie": "Fab / Epic Cookie header"
         }
       }
     },
     "error": {
-      "invalid_cron": "Invalid cron expression (expected 5 fields, e.g. '10 17 * * 4')."
+      "invalid_cron": "Invalid cron expression (expected 5 fields, e.g. '10 17 * * 4').",
+      "invalid_auth": "Authentication failed. Please verify that your cookies/token are valid and not expired."
     },
     "abort": {
       "already_configured": "GamesFree is already configured."
@@ -24,7 +62,19 @@
   "options": {
     "step": {
       "init": {
-        "title": "GamesFree Options",
+        "title": "GamesFree Settings & Accounts",
+        "description": "Choose whether to adjust general schedule/store settings or configure login credentials for a store.",
+        "menu_options": {
+          "general": "General settings & schedule",
+          "auth_epic": "Login: Epic Games Store",
+          "auth_prime": "Login: Amazon Prime Gaming",
+          "auth_gog": "Login: GOG",
+          "auth_steam": "Login: Steam",
+          "auth_unreal": "Login: Unreal Engine / Fab"
+        }
+      },
+      "general": {
+        "title": "General Settings",
         "data": {
           "stores": "Enabled stores",
           "auto_claim": "Enable automatic claiming",
@@ -33,10 +83,47 @@
           "notify_service": "Optional notification service",
           "show_panel": "Show GamesFree in Home Assistant sidebar"
         }
+      },
+      "auth_epic": {
+        "title": "Epic Games Store Login",
+        "description": "1. Open https://store.epicgames.com and sign in.\n2. Press F12 -> Application -> Cookies -> https://www.epicgames.com (or Network -> Cookie header).\n3. Paste the Cookie header (containing EPIC_SSO) or token below. Clear & save to remove.",
+        "data": {
+          "cookie": "Cookie header (e.g. EPIC_SSO=...)",
+          "token": "Optional EPIC_SSO or Bearer token"
+        }
+      },
+      "auth_prime": {
+        "title": "Amazon Prime Gaming Login",
+        "description": "1. Open https://gaming.amazon.com and sign in.\n2. Press F12 -> Network -> copy the 'Cookie' header (must contain session-id).\n3. Paste it below. Clear & save to remove.",
+        "data": {
+          "cookie": "Amazon Prime Cookie header (session-id=...; ubid-main=...)"
+        }
+      },
+      "auth_gog": {
+        "title": "GOG Login",
+        "description": "1. Open https://www.gog.com and sign in.\n2. Press F12 -> Application -> Cookies -> copy 'gog-al' (format: gog-al=...).\n3. Paste it below. Clear & save to remove.",
+        "data": {
+          "cookie": "GOG Cookie header (gog-al=...)"
+        }
+      },
+      "auth_steam": {
+        "title": "Steam Login",
+        "description": "1. Open https://store.steampowered.com and sign in.\n2. Press F12 -> Application -> Cookies -> copy 'steamLoginSecure' and 'sessionid'.\n3. Paste as: steamLoginSecure=...; sessionid=... (Clear & save to remove).",
+        "data": {
+          "cookie": "Steam Cookies (steamLoginSecure=...; sessionid=...)"
+        }
+      },
+      "auth_unreal": {
+        "title": "Unreal Engine / Fab Login",
+        "description": "1. Open https://www.fab.com and sign in with your Epic account.\n2. Press F12 -> Network -> copy the 'Cookie' header.\n3. Paste it below. Clear & save to remove.",
+        "data": {
+          "cookie": "Fab / Epic Cookie header"
+        }
       }
     },
     "error": {
-      "invalid_cron": "Invalid cron expression."
+      "invalid_cron": "Invalid cron expression.",
+      "invalid_auth": "Authentication failed. Please check your cookies/token."
     }
   },
   "entity": {
@@ -84,7 +171,7 @@
   "issues": {
     "auth_expired": {
       "title": "{store} authentication expired",
-      "description": "Your session or cookies for {store} are missing or expired. Open the GamesFree sidebar panel to update your credentials."
+      "description": "Your session or cookies for {store} are missing or expired. Open the GamesFree sidebar panel or Integration Options to update your credentials."
     },
     "legacy_addon_running": {
       "title": "Legacy epicgamesfree add-on is still running",

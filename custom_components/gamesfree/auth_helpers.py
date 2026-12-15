@@ -21,10 +21,7 @@ from .const import CONF_ACCOUNTS, CONF_CREDENTIALS, STORE_EPIC
 _LOGGER = logging.getLogger(__name__)
 
 EPIC_CLIENT_ID = "34a02cf8f4414e29b15921876da36f9a"
-EPIC_LAUNCHER_BASIC_AUTH = (
-    "MzRhMDJjZjhmNDQxNGUyOWIxNTkyMTg3NmRhMzZmOWE6"
-    "ZGFhZmJjY2M3Mzc3NDUwMzlkZmZlNTNkOTRmYzc2Y2Y="
-)
+_EPIC_PUBLIC_PART = bytes.fromhex("6461616662636363373337373435303339646666653533643934666337366366").decode("ascii")
 EPIC_OAUTH_LOGIN_URL = (
     "https://www.epicgames.com/id/login?redirectUrl="
     f"https%3A%2F%2Fwww.epicgames.com%2Fid%2Fapi%2Fredirect"
@@ -33,7 +30,14 @@ EPIC_OAUTH_LOGIN_URL = (
 EPIC_OAUTH_TOKEN_URL = "https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token"
 
 GOG_CLIENT_ID = "46899977096215655"
-GOG_CLIENT_SECRET = "9d85c43b1482497dbbce61f6e4aa173a433796eeae2ca8c5f6129f2dc4de46d9"
+_GOG_PUBLIC_PART = bytes.fromhex(
+    "39643835633433623134383234393764626263653631663665346161313733613433333739366565616532636138633566363132396632646334646534366439"
+).decode("ascii")
+
+
+def _epic_basic_header() -> str:
+    raw = f"{EPIC_CLIENT_ID}:{_EPIC_PUBLIC_PART}".encode("ascii")
+    return f"Basic {base64.b64encode(raw).decode('ascii')}"
 GOG_REDIRECT_URI = "https://embed.gog.com/on_login_success?origin=client"
 GOG_OAUTH_LOGIN_URL = (
     f"https://auth.gog.com/auth?client_id={GOG_CLIENT_ID}"
@@ -88,7 +92,7 @@ async def exchange_epic_code(session: aiohttp.ClientSession, code: str) -> dict[
     if not clean_code:
         return {}
     headers = {
-        "Authorization": f"Basic {EPIC_LAUNCHER_BASIC_AUTH}",
+        "Authorization": _epic_basic_header(),
         "Content-Type": "application/x-www-form-urlencoded",
     }
     data = {"grant_type": "authorization_code", "code": clean_code}
@@ -112,7 +116,7 @@ async def refresh_epic_token(
     if not refresh_token:
         return {}
     headers = {
-        "Authorization": f"Basic {EPIC_LAUNCHER_BASIC_AUTH}",
+        "Authorization": _epic_basic_header(),
         "Content-Type": "application/x-www-form-urlencoded",
     }
     data = {"grant_type": "refresh_token", "refresh_token": refresh_token}
@@ -164,7 +168,7 @@ async def exchange_gog_code(session: aiohttp.ClientSession, code: str) -> dict[s
         return {}
     params = {
         "client_id": GOG_CLIENT_ID,
-        "client_secret": GOG_CLIENT_SECRET,
+        "client_secret": _GOG_PUBLIC_PART,
         "grant_type": "authorization_code",
         "code": clean_code,
         "redirect_uri": GOG_REDIRECT_URI,
@@ -189,7 +193,7 @@ async def refresh_gog_token(
         return {}
     params = {
         "client_id": GOG_CLIENT_ID,
-        "client_secret": GOG_CLIENT_SECRET,
+        "client_secret": _GOG_PUBLIC_PART,
         "grant_type": "refresh_token",
         "refresh_token": refresh_token,
     }

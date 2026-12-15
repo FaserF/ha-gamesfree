@@ -5,10 +5,16 @@
     "hassio",
     "repairs"
   ],
+  "categories": [
+    "media_entertainment.gaming"
+  ],
   "codeowners": [
     "@FaserF"
   ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
   "dependencies": [
     "frontend",
     "http"

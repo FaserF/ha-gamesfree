@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -28,6 +29,9 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
         if store_id and account_id:
             store_name = STORE_LABELS.get(store_id, store_id)
             acct_name = account_label or account_id
+            parent = dr.async_get(coordinator.hass).async_get_device(
+                identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}")}
+            )
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}_{account_id}")},
                 name=f"{store_name} ({acct_name})",
@@ -35,10 +39,13 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
                 model=f"{store_name} Account",
                 sw_version=VERSION,
                 configuration_url=STORE_URLS.get(store_id),
-                via_device=(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}"),
+                via_device_id=parent.id if parent else None,
                 entry_type=DeviceEntryType.SERVICE,
             )
         elif store_id:
+            parent = dr.async_get(coordinator.hass).async_get_device(
+                identifiers={(DOMAIN, coordinator.entry.entry_id)}
+            )
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}")},
                 name=f"{NAME} - {STORE_LABELS.get(store_id, store_id)}",
@@ -46,7 +53,7 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
                 model=STORE_LABELS.get(store_id, store_id),
                 sw_version=VERSION,
                 configuration_url=STORE_URLS.get(store_id),
-                via_device=(DOMAIN, coordinator.entry.entry_id),
+                via_device_id=parent.id if parent else None,
                 entry_type=DeviceEntryType.SERVICE,
             )
         else:

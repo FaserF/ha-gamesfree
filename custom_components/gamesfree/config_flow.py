@@ -19,6 +19,17 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from .auth_helpers import (
+    EPIC_OAUTH_LOGIN_URL,
+    GOG_OAUTH_LOGIN_URL,
+    exchange_epic_code,
+    exchange_gog_code,
+    get_epic_fallback_credentials,
+    steam_credentials_start,
+    steam_poll_and_finalize,
+    steam_qr_start,
+    steam_submit_guard_code,
+)
 from .const import (
     ALL_STORES,
     CONF_ACCOUNTS,
@@ -50,113 +61,198 @@ def _store_options() -> list[SelectOptionDict]:
     ]
 
 
-def _auth_method_options(store_id: str) -> list[SelectOptionDict]:
+def _auth_method_options(store_id: str, browserless_url: str = "") -> list[SelectOptionDict]:
     if store_id == STORE_STEAM:
-        return [
-            SelectOptionDict(value="steam_online", label="Official HA Steam Integration (auto-import)"),
-            SelectOptionDict(value="api_key", label="Steam Web API Key + Steam64 ID"),
-            SelectOptionDict(value="cookie", label="Cookie Header (steamLoginSecure + sessionid)"),
+        opts = [
+            ("qr", "QR Code (Scan with Steam Mobile App)"),
+            ("credentials", "Steam Username + Password + Steam Guard"),
+            ("steam_online", "Official HA Steam Integration (auto-import)"),
         ]
+    elif store_id == STORE_EPIC:
+        opts = [("oauth", "Epic Games Login (OAuth Code — Recommended)")]
+    elif store_id == STORE_UNREAL:
+        opts = [
+            ("epic_link", "Use Epic Games Account (1-Click)"),
+            ("oauth", "Separate Epic Games Login (OAuth Code)"),
+        ]
+    elif store_id == STORE_GOG:
+        opts = [("oauth", "GOG Login (OAuth Redirect URL / Code)")]
+    elif browserless_url:
+        opts = [("credentials", "Email + Password + 2FA (Browserless)")]
+    else:
+        opts = [("disabled", "Requires Browserless URL in Options")]
+    opts.append(("cookie", "Advanced: Manual Cookie Header"))
+    return [SelectOptionDict(value=v, label=lbl) for v, lbl in opts]
+
+
+def _default_auth_method(store_id: str, browserless_url: str = "") -> str:
+    return {
+        STORE_STEAM: "qr",
+        STORE_EPIC: "oauth",
+        STORE_UNREAL: "epic_link",
+        STORE_GOG: "oauth",
+        STORE_PRIME: "credentials" if browserless_url else "disabled",
+    }.get(store_id, "cookie")
+
+
+def _auth_guide_text(
+    store_id: str, browserless_url: str = "", qr_uri: str = ""
+) -> str:
+    if store_id == STORE_STEAM:
+        qr_block = f"\n\n![Steam QR Code]({qr_uri})\n" if qr_uri else ""
+        return (
+            "Scan the QR code with your Steam Mobile App and click Submit, "
+            "or switch to Username + Password + Steam Guard below." + qr_block
+        )
     if store_id == STORE_EPIC:
-        return [
-            SelectOptionDict(value="cookie", label="Cookie Header (EPIC_SSO=...)"),
-            SelectOptionDict(value="token", label="EPIC_SSO / Bearer Token"),
-            SelectOptionDict(value="credentials", label="Email + Password + 2FA (Browserless)"),
-        ]
-    return [
-        SelectOptionDict(value="cookie", label="Cookie Header"),
-        SelectOptionDict(value="token", label="Session / Auth Token (gog-al / session-id)"),
-        SelectOptionDict(value="credentials", label="Email + Password + 2FA (Browserless)"),
-    ]
-
-
-def _normalize_auth_input(
-    hass: HomeAssistant, store_id: str, user_input: dict[str, Any]
-) -> dict[str, Any]:
-    """Build normalized credentials dict from any selected auth method."""
-    method = str(user_input.get("auth_method") or "").strip()
-    cookie = str(user_input.get("cookie", "")).strip()
-    token = str(user_input.get("token", "")).strip()
-    api_key = str(user_input.get("api_key", "")).strip()
-    steam_id = str(user_input.get("steam_id", "")).strip()
-    email = str(user_input.get("email", "")).strip()
-    password = str(user_input.get("password", "")).strip()
-    otp = str(user_input.get("otp", "")).strip()
-
-    if store_id == STORE_STEAM and method == "steam_online":
-        for se in hass.config_entries.async_entries("steam_online"):
-            se_data = {**se.data, **se.options}
-            se_key = str(se_data.get("api_key", "")).strip()
-            accts = se_data.get("accounts") or {}
-            se_id = (
-                next(iter(accts.keys()), "")
-                if isinstance(accts, dict)
-                else (str(accts[0]) if isinstance(accts, list) and accts else "")
-            )
-            if se_key and se_id:
-                api_key, steam_id = se_key, str(se_id)
-                break
-
-    if token and not cookie and store_id != STORE_EPIC:
-        if store_id == STORE_GOG and "=" not in token:
-            cookie = f"gog-al={token}"
-        elif store_id == STORE_PRIME and "=" not in token:
-            cookie = f"session-id={token}"
-        elif store_id == STORE_STEAM and "=" not in token:
-            cookie = f"steamLoginSecure={token}"
-        else:
-            cookie = token
-
-    creds: dict[str, Any] = {}
-    if cookie:
-        creds["cookie"] = cookie
-    if token:
-        creds["token"] = token
-    if api_key:
-        creds["api_key"] = api_key
-    if steam_id:
-        creds["steam_id"] = steam_id
-    if email:
-        creds["email"] = email
-        creds["username"] = email
-    if password:
-        creds["password"] = password
-    if otp:
-        creds["otp"] = otp
-    return creds
-
-
-def _auth_schema(store_id: str, existing: dict[str, Any]) -> vol.Schema:
-    default_method = (
-        "api_key"
-        if store_id == STORE_STEAM and existing.get("api_key")
-        else ("token" if existing.get("token") and not existing.get("cookie") else "cookie")
+        return (
+            f"1. Open [Epic Games Login]({EPIC_OAUTH_LOGIN_URL}) and sign in.\n"
+            "2. Copy the shown `authorizationCode` (or the entire JSON text) and paste it below."
+        )
+    if store_id == STORE_UNREAL:
+        return (
+            "Fab / Unreal Engine uses your Epic Games account. Keep **Use Epic Games Account** "
+            f"selected, or sign in separately via [Epic Games Login]({EPIC_OAUTH_LOGIN_URL})."
+        )
+    if store_id == STORE_GOG:
+        return (
+            f"1. Open [GOG Login]({GOG_OAUTH_LOGIN_URL}) and sign in.\n"
+            "2. After redirect to a blank `embed.gog.com` page, copy the full URL from your browser address bar and paste it below."
+        )
+    if browserless_url:
+        return "Sign in with your Amazon Prime email, password, and optional 2FA code via Browserless."
+    return (
+        "Amazon Prime Gaming does not provide a public OAuth/QR login. "
+        "Configure a **Browserless URL** in General Options to enable Prime login, or use the Advanced Cookie fallback."
     )
+
+
+def _auth_schema(
+    store_id: str, existing: dict[str, Any], browserless_url: str = ""
+) -> vol.Schema:
+    default_method = _default_auth_method(store_id, browserless_url)
     fields: dict[Any, Any] = {
         vol.Required("auth_method", default=default_method): SelectSelector(
             SelectSelectorConfig(
-                options=_auth_method_options(store_id),
+                options=_auth_method_options(store_id, browserless_url),
                 mode=SelectSelectorMode.DROPDOWN,
             )
         ),
-        vol.Optional("cookie", default=str(existing.get("cookie", ""))): TextSelector(
-            TextSelectorConfig(multiline=True)
-        ),
-        vol.Optional("token", default=str(existing.get("token", ""))): TextSelector(
-            TextSelectorConfig(type=TextSelectorType.PASSWORD)
-        ),
     }
+    if store_id in (STORE_EPIC, STORE_UNREAL, STORE_GOG):
+        fields[vol.Optional("oauth_code", default="")] = str
     if store_id == STORE_STEAM:
-        fields[vol.Optional("api_key", default=str(existing.get("api_key", "")))] = (
-            TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+        fields[vol.Optional("username", default=str(existing.get("username", "")))] = str
+        fields[vol.Optional("password", default="")] = TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
         )
-        fields[vol.Optional("steam_id", default=str(existing.get("steam_id", "")))] = str
-    fields[vol.Optional("email", default=str(existing.get("email", "")))] = str
-    fields[vol.Optional("password", default="")] = TextSelector(
-        TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        fields[vol.Optional("guard_code", default="")] = str
+    if store_id == STORE_PRIME and browserless_url:
+        fields[vol.Optional("email", default=str(existing.get("email", "")))] = str
+        fields[vol.Optional("password", default="")] = TextSelector(
+            TextSelectorConfig(type=TextSelectorType.PASSWORD)
+        )
+        fields[vol.Optional("otp", default="")] = str
+    fields[vol.Optional("cookie", default=str(existing.get("cookie", "")))] = TextSelector(
+        TextSelectorConfig(multiline=True)
     )
-    fields[vol.Optional("otp", default="")] = str
     return vol.Schema(fields)
+
+
+def _extract_steam_online(hass: HomeAssistant) -> dict[str, str]:
+    for se in hass.config_entries.async_entries("steam_online"):
+        se_data = {**se.data, **se.options}
+        api_key = str(se_data.get("api_key", "")).strip()
+        accts = se_data.get("accounts") or {}
+        steam_id = (
+            next(iter(accts.keys()), "")
+            if isinstance(accts, dict)
+            else (str(accts[0]) if isinstance(accts, list) and accts else "")
+        )
+        if api_key and steam_id:
+            return {"api_key": api_key, "steam_id": str(steam_id)}
+    return {}
+
+
+async def _resolve_native_auth(
+    hass: HomeAssistant,
+    store_id: str,
+    user_input: dict[str, Any],
+    flow_state: dict[str, Any],
+    epic_fallback: dict[str, Any],
+) -> tuple[dict[str, Any], str | None]:
+    """Resolve native auth input into normalized credentials or an error key."""
+    method = str(user_input.get("auth_method") or "").strip()
+    cookie = str(user_input.get("cookie", "")).strip()
+    session = async_get_clientsession(hass)
+
+    if method == "disabled":
+        return {}, "browserless_required"
+    if method == "cookie" or (cookie and method not in ("qr", "oauth", "epic_link", "steam_online")):
+        return ({"cookie": cookie} if cookie else {}), None
+
+    if store_id == STORE_STEAM:
+        if method == "steam_online":
+            creds = _extract_steam_online(hass)
+            return (creds, None) if creds else ({}, "invalid_auth")
+        if method == "qr":
+            qr = flow_state.get("steam_qr") or {}
+            if not qr.get("client_id") or not qr.get("request_id"):
+                return {}, "qr_pending"
+            res = await steam_poll_and_finalize(session, qr["client_id"], qr["request_id"])
+            if res["status"] == "complete":
+                return res["credentials"], None
+            return {}, ("qr_expired" if res["status"] == "expired" else "qr_pending")
+        if method == "credentials":
+            guard = str(user_input.get("guard_code", "")).strip()
+            cred_sess = flow_state.get("steam_cred")
+            if cred_sess and guard:
+                await steam_submit_guard_code(
+                    session, cred_sess["client_id"], cred_sess["steam_id"], guard
+                )
+                res = await steam_poll_and_finalize(
+                    session, cred_sess["client_id"], cred_sess["request_id"]
+                )
+                return (res["credentials"], None) if res["status"] == "complete" else ({}, "steam_guard_required")
+            uname = str(user_input.get("username", "")).strip()
+            pw = str(user_input.get("password", ""))
+            if not uname or not pw:
+                return {}, None
+            started = await steam_credentials_start(session, uname, pw)
+            flow_state["steam_cred"] = started
+            res = await steam_poll_and_finalize(
+                session, started["client_id"], started["request_id"]
+            )
+            if res["status"] == "complete":
+                return res["credentials"], None
+            return {}, "steam_guard_required"
+
+    if store_id in (STORE_EPIC, STORE_UNREAL):
+        if method == "epic_link":
+            return (dict(epic_fallback), None) if epic_fallback else ({}, "epic_not_configured")
+        if method == "oauth":
+            code = str(user_input.get("oauth_code", "")).strip()
+            if not code:
+                return {}, None
+            creds = await exchange_epic_code(session, code)
+            return (creds, None) if creds else ({}, "invalid_auth")
+
+    if store_id == STORE_GOG and method == "oauth":
+        code = str(user_input.get("oauth_code", "")).strip()
+        if not code:
+            return {}, None
+        creds = await exchange_gog_code(session, code)
+        return (creds, None) if creds else ({}, "invalid_auth")
+
+    if store_id == STORE_PRIME and method == "credentials":
+        email = str(user_input.get("email", "")).strip()
+        pw = str(user_input.get("password", ""))
+        otp = str(user_input.get("otp", "")).strip()
+        if not email or not pw:
+            return {}, None
+        return {"email": email, "username": email, "password": pw, "otp": otp}, None
+
+    return ({"cookie": cookie} if cookie else {}), None
 
 
 class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -168,6 +264,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
         """Initialize flow state."""
         self._pending_data: dict[str, Any] = {}
         self._auth_queue: list[str] = []
+        self._flow_state: dict[str, Any] = {}
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -241,7 +338,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                 "migration_status": (
                     f"Detected legacy add-on ({addon_data.slug}). Settings & session will be migrated automatically."
                     if addon_data.found
-                    else "Select stores and schedule. You can enter store cookies/tokens now or anytime later in Options / the GamesFree panel."
+                    else "Select stores and schedule. You can sign in natively now or anytime later in Options / the GamesFree panel."
                 )
             },
         )
@@ -252,26 +349,37 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
         """Configure authentication for each selected store sequentially."""
         if not self._auth_queue:
             return self.async_create_entry(title="GamesFree", data=self._pending_data)
-
         store_id = self._auth_queue[0]
         errors: dict[str, str] = {}
+        browserless_url = str(self._pending_data.get(CONF_BROWSERLESS_URL, ""))
         existing = self._pending_data.get(CONF_CREDENTIALS, {}).get(store_id, {})
+        session = async_get_clientsession(self.hass)
+        if store_id == STORE_STEAM and (not self._flow_state.get("steam_qr") or user_input is None):
+            try:
+                self._flow_state["steam_qr"] = await steam_qr_start(session)
+            except Exception:
+                self._flow_state["steam_qr"] = {}
 
         if user_input is not None:
-            creds = _normalize_auth_input(self.hass, store_id, user_input)
-            if creds:
-                session = async_get_clientsession(self.hass)
+            epic_fb = self._pending_data.get(CONF_CREDENTIALS, {}).get(STORE_EPIC, {})
+            creds, err_key = await _resolve_native_auth(
+                self.hass, store_id, user_input, self._flow_state, epic_fb
+            )
+            if err_key:
+                errors["base"] = err_key
+            elif creds:
                 client = create_store_client(
                     store_id=store_id,
                     session=session,
                     credentials=creds,
-                    browserless_url=self._pending_data.get(CONF_BROWSERLESS_URL, ""),
+                    browserless_url=browserless_url,
                 )
                 if not await client.validate_auth():
                     errors["base"] = "invalid_auth"
                 else:
                     self._pending_data.setdefault(CONF_CREDENTIALS, {})[store_id] = creds
             if not errors:
+                self._flow_state.clear()
                 self._auth_queue.pop(0)
                 if not self._auth_queue:
                     return self.async_create_entry(
@@ -279,10 +387,14 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                     )
                 return await self.async_step_store_auth()
 
+        qr_uri = (self._flow_state.get("steam_qr") or {}).get("qr_svg_data_uri", "")
         return self.async_show_form(
             step_id=f"auth_{store_id}",
-            data_schema=_auth_schema(store_id, existing),
+            data_schema=_auth_schema(store_id, existing, browserless_url),
             errors=errors,
+            description_placeholders={
+                "auth_guide": _auth_guide_text(store_id, browserless_url, qr_uri)
+            },
         )
 
     async def async_step_auth_epic(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -314,6 +426,10 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class GamesFreeOptionsFlow(OptionsFlow):
     """Handle GamesFree options with menu for general settings and store logins."""
+
+    def __init__(self) -> None:
+        """Initialize options flow state."""
+        self._flow_state: dict[str, Any] = {}
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
@@ -388,23 +504,38 @@ class GamesFreeOptionsFlow(OptionsFlow):
         existing = dict(all_creds.get(store_id) or {})
         raw_accounts = dict(current.get(CONF_ACCOUNTS) or {})
         store_accounts = list(raw_accounts.get(store_id) or [])
+        browserless_url = str(current.get(CONF_BROWSERLESS_URL, ""))
+        session = async_get_clientsession(self.hass)
+
+        if store_id == STORE_STEAM and (
+            not self._flow_state.get("steam_qr") or user_input is None
+        ):
+            try:
+                self._flow_state["steam_qr"] = await steam_qr_start(session)
+            except Exception:
+                self._flow_state["steam_qr"] = {}
 
         if user_input is not None:
             account_id = str(user_input.get("account_id") or "default").strip() or "default"
             account_label = str(user_input.get("account_label") or account_id).strip()
             auto_claim = bool(user_input.get("auto_claim", False))
-            creds = _normalize_auth_input(self.hass, store_id, user_input)
-            if creds:
-                session = async_get_clientsession(self.hass)
+            epic_fb = get_epic_fallback_credentials(self.config_entry)
+            creds, err_key = await _resolve_native_auth(
+                self.hass, store_id, user_input, self._flow_state, epic_fb
+            )
+            if err_key:
+                errors["base"] = err_key
+            elif creds:
                 client = create_store_client(
                     store_id=store_id,
                     session=session,
                     credentials=creds,
-                    browserless_url=str(current.get(CONF_BROWSERLESS_URL, "")),
+                    browserless_url=browserless_url,
                 )
                 if not await client.validate_auth():
                     errors["base"] = "invalid_auth"
             if not errors:
+                self._flow_state.clear()
                 if account_id == "default" or store_id not in all_creds:
                     all_creds[store_id] = creds
                 new_acct = {
@@ -426,7 +557,7 @@ class GamesFreeOptionsFlow(OptionsFlow):
                 }
                 return self.async_create_entry(title="", data=merged)
 
-        base_schema = _auth_schema(store_id, existing)
+        base_schema = _auth_schema(store_id, existing, browserless_url)
         schema = vol.Schema(
             {
                 vol.Optional("account_id", default="default"): str,
@@ -435,10 +566,14 @@ class GamesFreeOptionsFlow(OptionsFlow):
                 **base_schema.schema,
             }
         )
+        qr_uri = (self._flow_state.get("steam_qr") or {}).get("qr_svg_data_uri", "")
         return self.async_show_form(
             step_id=f"auth_{store_id}",
             data_schema=schema,
             errors=errors,
+            description_placeholders={
+                "auth_guide": _auth_guide_text(store_id, browserless_url, qr_uri)
+            },
         )
 
     async def async_step_auth_epic(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

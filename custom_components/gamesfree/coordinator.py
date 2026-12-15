@@ -13,6 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+from .auth_helpers import persist_refreshed_credentials
 from .const import (
     ALL_STORES,
     CONF_ACCOUNTS,
@@ -233,6 +234,8 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 steam_creds = creds.setdefault("steam", {})
                 steam_creds.setdefault("api_key", api_key)
                 steam_creds.setdefault("steam_id", str(steam_id))
+        if not creds.get("unreal") and creds.get("epic"):
+            creds["unreal"] = dict(creds["epic"])
         return creds
 
     @property
@@ -311,6 +314,10 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if acct_client.has_credentials:
                     store_has_creds = True
                     acct_auth = await acct_client.validate_auth()
+                    if acct["credentials"].pop("_refreshed", False):
+                        persist_refreshed_credentials(
+                            self.hass, self.entry, store_id, acct_id, acct["credentials"]
+                        )
                     if acct_auth:
                         store_authenticated = True
                 acct_hist = (self._history.get("accounts") or {}).get(
@@ -548,15 +555,16 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             store_id=store_id, session=async_get_clientsession(self.hass),
             credentials=credentials, browserless_url=self.browserless_url,
         )
-        return await client.validate_auth()
+        valid = await client.validate_auth()
+        if credentials.pop("_refreshed", False):
+            persist_refreshed_credentials(self.hass, self.entry, store_id, account_id, credentials)
+        return valid
 
     async def async_set_store_credentials(
         self, store_id: str, credentials: dict[str, Any]
     ) -> bool:
         """Update primary credentials for a store in config entry options and validate."""
-        label = str(
-            credentials.get("username") or credentials.get("steam_id") or "Primary"
-        ).strip()
+        label = str(credentials.get("username") or credentials.get("steam_id") or "Primary").strip()
         return await self.async_upsert_account(store_id, "default", label, credentials)
 
     async def async_import_legacy_addon(self, stop_addon: bool = True) -> dict[str, Any]:
@@ -565,7 +573,6 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         addon_data = await detect_legacy_addon(session)
         if not addon_data.found:
             return {"found": False, "imported": False}
-
         new_creds = dict(self.credentials)
         if addon_data.epic_token or addon_data.epic_username:
             epic_creds = dict(new_creds.get("epic", {}))
@@ -574,26 +581,17 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if addon_data.epic_username:
                 epic_creds["username"] = addon_data.epic_username
             new_creds["epic"] = epic_creds
-
-        new_options = {
-            **self.entry.options,
-            CONF_AUTO_CLAIM: addon_data.auto_claim,
-            CONF_CRON_SCHEDULE: addon_data.cron_schedule,
-            CONF_CREDENTIALS: new_creds,
-        }
-        self.hass.config_entries.async_update_entry(self.entry, options=new_options)
-
-        stopped = False
-        if stop_addon and addon_data.running and addon_data.slug:
-            stopped = await stop_legacy_addon(session, addon_data.slug)
-            if stopped:
-                clear_legacy_addon_issue(self.hass, self.entry.entry_id)
-
+        self.hass.config_entries.async_update_entry(
+            self.entry,
+            options={
+                **self.entry.options,
+                CONF_AUTO_CLAIM: addon_data.auto_claim,
+                CONF_CRON_SCHEDULE: addon_data.cron_schedule,
+                CONF_CREDENTIALS: new_creds,
+            },
+        )
+        stopped = bool(stop_addon and addon_data.running and addon_data.slug and await stop_legacy_addon(session, addon_data.slug))
+        if stopped:
+            clear_legacy_addon_issue(self.hass, self.entry.entry_id)
         await self.async_request_refresh()
-        return {
-            "found": True,
-            "imported": True,
-            "slug": addon_data.slug,
-            "stopped": stopped,
-            "details": addon_data.details,
-        }
+        return {"found": True, "imported": True, "slug": addon_data.slug, "stopped": stopped, "details": addon_data.details}

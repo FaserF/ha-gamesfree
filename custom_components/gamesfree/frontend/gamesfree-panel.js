@@ -1,55 +1,4 @@
-const STORE_GUIDES = {
-  epic: {
-    loginUrl: "https://store.epicgames.com/en-US/login",
-    steps: [
-      "Open the Epic Games login page and sign in to your account.",
-      "Press F12 → Application → Cookies → https://www.epicgames.com (or Network → copy 'Cookie' request header).",
-      "Paste the Cookie header (must include EPIC_SSO) or your EPIC_SSO / Bearer token below."
-    ],
-    cookiePlaceholder: "EPIC_SSO=...; ...",
-    showToken: true
-  },
-  prime: {
-    loginUrl: "https://gaming.amazon.com",
-    steps: [
-      "Open Amazon Prime Gaming and sign in with your Prime account.",
-      "Press F12 → Network → click any request to gaming.amazon.com → copy the full 'Cookie' request header.",
-      "Must include session-id, ubid-main, at-main, and x-main."
-    ],
-    cookiePlaceholder: "session-id=...; ubid-main=...; at-main=...; x-main=...",
-    showToken: false
-  },
-  gog: {
-    loginUrl: "https://www.gog.com",
-    steps: [
-      "Open GOG.com and sign in.",
-      "Press F12 → Application → Cookies → https://www.gog.com.",
-      "Copy the 'gog-al' cookie (format: gog-al=...) or the full Cookie header."
-    ],
-    cookiePlaceholder: "gog-al=...",
-    showToken: false
-  },
-  steam: {
-    loginUrl: "https://store.steampowered.com/login/",
-    steps: [
-      "Open Steam Store and sign in.",
-      "Press F12 → Application → Cookies → https://store.steampowered.com.",
-      "Copy both 'steamLoginSecure' and 'sessionid' separated by '; '."
-    ],
-    cookiePlaceholder: "steamLoginSecure=...; sessionid=...",
-    showToken: false
-  },
-  unreal: {
-    loginUrl: "https://www.fab.com",
-    steps: [
-      "Open Fab.com and sign in with your Epic Games account.",
-      "Press F12 → Network → copy the full 'Cookie' request header from fab.com.",
-      "Paste the Cookie header below."
-    ],
-    cookiePlaceholder: "EPIC_SSO=...; ...",
-    showToken: false
-  }
-};
+import { bindAuthModalEvents, renderAuthModal } from "./gamesfree-auth-modal.js";
 
 class GamesFreePanel extends HTMLElement {
   constructor() {
@@ -61,6 +10,10 @@ class GamesFreePanel extends HTMLElement {
     this._busy = false;
     this._message = "";
     this._authModalStore = null;
+    this._steamTab = "qr";
+    this._steamQrState = {};
+    this._steamCredState = {};
+    this._steamPollTimer = null;
   }
 
   set hass(hass) {
@@ -133,7 +86,7 @@ class GamesFreePanel extends HTMLElement {
     }
   }
 
-  async _saveAuth(store, credentials, accountId = "default", accountLabel = "Primary", autoClaim = false) {
+  async _saveAuth(store, credentials, accountId = "default", accountLabel = "Primary", autoClaim = false, extra = {}) {
     this._busy = true;
     this._render();
     try {
@@ -143,15 +96,120 @@ class GamesFreePanel extends HTMLElement {
         account_label: accountLabel,
         auto_claim: autoClaim,
         credentials,
+        ...extra,
       });
-      this._authModalStore = null;
+      if (res?.error) {
+        this._message = res.error;
+        this._busy = false;
+        this._render();
+        return;
+      }
+      this._closeAuthModal();
       this._message = res?.authenticated
-        ? `${store} (${accountLabel}) authenticated successfully.`
-        : `Saved ${store} (${accountLabel}) credentials (validation returned false; check auth inputs).`;
+        ? `${store} (${accountLabel}) connected successfully.`
+        : `Saved ${store} (${accountLabel}) credentials (validation returned false; please check inputs).`;
       await this._loadStatus();
     } catch (err) {
       this._message = `Failed to save auth: ${err.message || err}`;
       this._busy = false;
+      this._render();
+    }
+  }
+
+  _openAuthModal(store) {
+    this._authModalStore = store;
+    this._steamTab = "qr";
+    this._steamQrState = {};
+    this._steamCredState = {};
+    if (store === "steam") this._startSteamQr();
+    this._render();
+  }
+
+  _closeAuthModal() {
+    this._stopSteamQrPoll();
+    this._authModalStore = null;
+    this._render();
+  }
+
+  _stopSteamQrPoll() {
+    if (this._steamPollTimer) {
+      clearInterval(this._steamPollTimer);
+      this._steamPollTimer = null;
+    }
+  }
+
+  async _startSteamQr() {
+    this._stopSteamQrPoll();
+    this._steamQrState = { statusText: "Generating QR code..." };
+    this._render();
+    try {
+      const res = await this._api("/api/gamesfree/auth/steam/qr", "POST", {});
+      this._steamQrState = { ...res, statusText: "Waiting for Steam Mobile App scan..." };
+      this._render();
+      this._steamPollTimer = setInterval(() => this._pollSteamAuth(res.client_id, res.request_id), 2500);
+    } catch (err) {
+      this._steamQrState = { statusText: `QR error: ${err.message || err}` };
+      this._render();
+    }
+  }
+
+  async _pollSteamAuth(clientId, requestId) {
+    if (!clientId || !requestId) return;
+    try {
+      const accountId = this.shadowRoot.getElementById("auth-account-id")?.value?.trim() || "default";
+      const accountLabel = this.shadowRoot.getElementById("auth-account-label")?.value?.trim() || "Primary";
+      const autoClaim = Boolean(this.shadowRoot.getElementById("auth-auto-claim")?.checked);
+      const res = await this._api("/api/gamesfree/auth/steam/poll", "POST", {
+        client_id: clientId,
+        request_id: requestId,
+        account_id: accountId,
+        account_label: accountLabel,
+        auto_claim: autoClaim,
+      });
+      if (res?.status === "complete") {
+        this._closeAuthModal();
+        this._message = `Steam (${res.username || accountLabel}) connected successfully.`;
+        await this._loadStatus();
+      } else if (res?.status === "expired") {
+        this._stopSteamQrPoll();
+        this._steamQrState = { ...this._steamQrState, statusText: "QR code expired. Click 'New QR Code'." };
+        this._render();
+      }
+    } catch { /* ignore transient poll error */ }
+  }
+
+  async _submitSteamCredentials(username, password, guardCode, accountId, accountLabel, autoClaim) {
+    try {
+      const payload = this._steamCredState.requiresGuard && guardCode
+        ? { client_id: this._steamCredState.client_id, steam_id: this._steamCredState.steam_id, guard_code: guardCode }
+        : { username, password };
+      const res = await this._api("/api/gamesfree/auth/steam/credentials", "POST", payload);
+      if (res?.error) {
+        this._message = res.error;
+        this._render();
+        return;
+      }
+      if (res?.client_id) {
+        this._steamCredState = { ...res, username, requiresGuard: true };
+        this._stopSteamQrPoll();
+        this._steamPollTimer = setInterval(() => this._pollSteamAuth(res.client_id, res.request_id), 2500);
+        this._render();
+      } else if (res?.submitted) {
+        await this._pollSteamAuth(this._steamCredState.client_id, this._steamCredState.request_id);
+      }
+    } catch (err) {
+      this._message = `Steam login failed: ${err.message || err}`;
+      this._render();
+    }
+  }
+
+  async _toggleStoreAutoClaim(store, enabled) {
+    try {
+      await this._api("/api/gamesfree/auto_claim", "POST", { store, enabled });
+      this._message = `${store} Auto-Claim ${enabled ? "enabled" : "disabled"}.`;
+      await this._loadStatus();
+    } catch (err) {
+      this._message = `Failed to update Auto-Claim: ${err.message || err}`;
       this._render();
     }
   }
@@ -199,12 +257,12 @@ class GamesFreePanel extends HTMLElement {
       }
     }
 
-    const guide = this._authModalStore ? (STORE_GUIDES[this._authModalStore] || {
-      loginUrl: "#",
-      steps: ["Sign in to the store and paste your Cookie header below."],
-      cookiePlaceholder: "cookie=...",
-      showToken: false
-    }) : null;
+    const totalGames = storeKeys.reduce((acc, k) => acc + (stores[k]?.games?.length || 0), 0);
+    const connectedCount = storeKeys.filter((k) => stores[k]?.authenticated).length;
+    const accountsMap = data.accounts || {};
+    const activeAutoClaim = this._activeStore !== "all"
+      ? Object.values(accountsMap).some((a) => a.store === this._activeStore && a.auto_claim)
+      : Boolean(this._status?.auto_claim);
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -239,10 +297,41 @@ class GamesFreePanel extends HTMLElement {
         .ha-icon-btn:hover:not(:disabled) { background: var(--secondary-background-color, rgba(127, 127, 127, 0.12)); }
         @keyframes ha-spin { to { transform: rotate(360deg); } }
         .ha-spin { animation: ha-spin 0.9s linear infinite; }
-        .ha-toast { position: fixed; left: 12px; right: 12px; bottom: 16px; z-index: 40; padding: 10px 14px; border-radius: 10px; background: var(--ha-card-background, var(--card-background-color, #1c1c1c)); color: var(--primary-text-color); border: 1px solid var(--divider-color, rgba(127,127,127,.22)); border-left: 4px solid var(--primary-color, #03a9f4); box-shadow: 0 6px 20px rgba(0,0,0,.22); font-size: 13px; }
+        .ha-toast { position: fixed; left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 40; padding: 10px 14px; border-radius: 10px; background: var(--ha-card-background, var(--card-background-color, #1c1c1c)); color: var(--primary-text-color); border: 1px solid var(--divider-color, rgba(127,127,127,.22)); border-left: 4px solid var(--primary-color, #03a9f4); box-shadow: 0 6px 20px rgba(0,0,0,.22); font-size: 13px; }
         @media (min-width: 640px) { .ha-toast { left: auto; right: 20px; bottom: 20px; max-width: 420px; } }
-        .ha-content { max-width: 1120px; margin: 0 auto; padding: 14px 12px 48px; }
-        @media (min-width: 720px) { .ha-content { padding: 18px 20px 48px; } }
+        .ha-content { max-width: 1240px; margin: 0 auto; padding: 14px 12px calc(82px + env(safe-area-inset-bottom, 0px)); }
+        @media (min-width: 640px) { .ha-content { padding: 18px 20px 48px; } }
+        .ha-nav-strip {
+          position: fixed; left: 0; right: 0; bottom: 0; z-index: 35;
+          display: flex; align-items: stretch; justify-content: space-around; gap: 4px;
+          padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
+          background: var(--ha-card-background, var(--card-background-color, #1c1c1c));
+          border-top: 1px solid var(--divider-color, rgba(127,127,127,.22));
+          box-shadow: 0 -2px 10px rgba(0,0,0,.12);
+        }
+        @media (min-width: 640px) {
+          .ha-nav-strip {
+            position: sticky; top: 56px; bottom: auto; border-top: none;
+            border-bottom: 1px solid var(--divider-color, rgba(127,127,127,.22));
+            box-shadow: none; justify-content: flex-start; padding: 6px 16px;
+          }
+        }
+        .ha-nav-strip button {
+          flex: 1 1 0; min-width: 0; border: none; border-radius: 10px; padding: 6px 8px;
+          background: transparent; color: var(--secondary-text-color, #9ca3af);
+          font: inherit; font-size: 0.76rem; font-weight: 500;
+          display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+        }
+        @media (min-width: 640px) { .ha-nav-strip button { flex: 0 0 auto; padding: 6px 12px; font-size: 0.82rem; } }
+        .ha-nav-strip button.active {
+          background: color-mix(in srgb, var(--primary-color, #03a9f4) 16%, transparent);
+          color: var(--primary-color, #03a9f4); font-weight: 600;
+        }
+        .ha-kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+        @media (min-width: 640px) { .ha-kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+        .kpi { background: var(--ha-card-background, var(--card-background-color, #1c1c1c)); border: 1px solid var(--divider-color, rgba(127,127,127,.22)); border-radius: 14px; padding: 12px 14px; }
+        .kpi-k { font-size: 0.72rem; color: var(--secondary-text-color, #9ca3af); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+        .kpi-v { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
         button {
           background: var(--primary-color, #03a9f4);
           color: var(--text-primary-color, #fff);
@@ -335,44 +424,11 @@ class GamesFreePanel extends HTMLElement {
           justify-content: space-between;
           align-items: center;
         }
-        .modal-backdrop {
-          position: fixed;
-          inset: 0;
-          background: rgba(0, 0, 0, 0.7);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          z-index: 999;
-        }
-        .modal {
-          background: var(--card-background-color, #1c1c1c);
-          padding: 22px;
-          border-radius: 12px;
-          width: min(540px, 94vw);
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          border: 1px solid var(--divider-color, #333);
-        }
-        .guide-box {
-          background: rgba(3, 169, 244, 0.08);
-          border: 1px solid rgba(3, 169, 244, 0.3);
-          border-radius: 8px;
-          padding: 10px 14px;
-          font-size: 13px;
-          line-height: 1.5;
-        }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 999; }
+        .modal { background: var(--card-background-color, #1c1c1c); padding: 22px; border-radius: 12px; width: min(540px, 94vw); display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--divider-color, #333); }
+        .guide-box { background: rgba(3,169,244,0.08); border: 1px solid rgba(3,169,244,0.3); border-radius: 8px; padding: 10px 14px; font-size: 13px; line-height: 1.5; }
         .guide-box ol { margin: 6px 0 0 18px; padding: 0; }
-        textarea, input {
-          width: 100%;
-          box-sizing: border-box;
-          background: var(--primary-background-color, #111);
-          color: var(--primary-text-color, #fff);
-          border: 1px solid var(--divider-color, #444);
-          border-radius: 6px;
-          padding: 8px;
-          font-family: monospace;
-        }
+        textarea, input { width: 100%; box-sizing: border-box; background: var(--primary-background-color, #111); color: var(--primary-text-color, #fff); border: 1px solid var(--divider-color, #444); border-radius: 6px; padding: 8px; font-family: monospace; }
       </style>
 
       <header class="ha-topbar">
@@ -395,7 +451,25 @@ class GamesFreePanel extends HTMLElement {
           </button>
         </div>
       </header>
+      <nav class="ha-nav-strip" aria-label="Stores">
+        <button class="tab ${this._activeStore === "all" ? "active" : ""}" data-store="all">
+          <span>All (${totalGames})</span>
+        </button>
+        ${storeKeys.map((k) => `
+          <button class="tab ${this._activeStore === k ? "active" : ""}" data-store="${k}">
+            <span class="dot ${stores[k]?.authenticated ? "ok" : "warn"}"></span>
+            <span>${this._escape((labels[k] || k).split(" ")[0])} (${stores[k]?.games?.length || 0})</span>
+          </button>
+        `).join("")}
+      </nav>
       <div class="ha-content">
+
+      <div class="ha-kpi-grid">
+        <div class="kpi"><div class="kpi-k">Connected Stores</div><div class="kpi-v">${connectedCount} / ${storeKeys.length}</div></div>
+        <div class="kpi"><div class="kpi-k">Active Freebies</div><div class="kpi-v">${totalGames}</div></div>
+        <div class="kpi"><div class="kpi-k">Claimed Total</div><div class="kpi-v">${history.claimed_count || 0}</div></div>
+        <div class="kpi"><div class="kpi-k">Auto-Claim</div><div class="kpi-v">${this._status?.auto_claim ? "On" : "Per-Store"}</div></div>
+      </div>
 
       ${legacy.found ? `
         <div class="banner">
@@ -419,22 +493,16 @@ class GamesFreePanel extends HTMLElement {
         `).join("")}
       </div>
 
-      <div class="tabs">
-        <div class="tab ${this._activeStore === "all" ? "active" : ""}" data-store="all">
-          All (${storeKeys.reduce((acc, k) => acc + (stores[k]?.games?.length || 0), 0)})
-        </div>
-        ${storeKeys.map((k) => `
-          <div class="tab ${this._activeStore === k ? "active" : ""}" data-store="${k}">
-            <span class="dot ${stores[k]?.authenticated ? "ok" : "warn"}"></span>
-            ${this._escape(labels[k] || k)} (${stores[k]?.games?.length || 0})
-          </div>
-        `).join("")}
-      </div>
-
       ${this._activeStore !== "all" ? `
-        <div style="margin-bottom: 16px; display: flex; gap: 8px; align-items: center;">
-          <button id="btn-auth-store" class="secondary">Configure ${this._escape(labels[this._activeStore] || this._activeStore)} Auth</button>
-          <button id="btn-claim-store" ${this._busy ? "disabled" : ""}>Claim ${this._escape(labels[this._activeStore] || this._activeStore)}</button>
+        <div class="accounts-bar" style="justify-content:space-between;">
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <button id="btn-auth-store" class="secondary">${stores[this._activeStore]?.authenticated ? "Manage" : "Sign In"} ${this._escape(labels[this._activeStore] || this._activeStore)}</button>
+            <button id="btn-claim-store" ${this._busy ? "disabled" : ""}>Claim ${this._escape(labels[this._activeStore] || this._activeStore)}</button>
+          </div>
+          <label style="display:flex; align-items:center; gap:6px; font-size:13px; cursor:pointer;">
+            <input id="chk-store-autoclaim" type="checkbox" style="width:auto;" ${activeAutoClaim ? "checked" : ""} />
+            <span>Auto-Claim</span>
+          </label>
         </div>
       ` : ""}
 
@@ -473,71 +541,7 @@ class GamesFreePanel extends HTMLElement {
         </div>
       </div>
 
-      ${this._authModalStore && guide ? `
-        <div class="modal-backdrop">
-          <div class="modal">
-            <h3 style="margin:0;">Login: ${this._escape(labels[this._authModalStore] || this._authModalStore)}</h3>
-            <div class="guide-box">
-              <strong>How to connect your account:</strong>
-              <ol>
-                ${guide.steps.map((s) => `<li>${this._escape(s)}</li>`).join("")}
-              </ol>
-              <div style="margin-top:8px;">
-                <a href="${this._escape(guide.loginUrl)}" target="_blank" rel="noopener">Open ${this._escape(labels[this._authModalStore] || this._authModalStore)} Login Page ↗</a>
-              </div>
-            </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-              <div>
-                <label>Account ID</label>
-                <input id="auth-account-id" type="text" value="default" placeholder="default" />
-              </div>
-              <div>
-                <label>Account Label</label>
-                <input id="auth-account-label" type="text" value="Primary" placeholder="Primary" />
-              </div>
-            </div>
-            <label style="display:flex; align-items:center; gap:8px; margin:6px 0;">
-              <input id="auth-auto-claim" type="checkbox" style="width:auto;" />
-              <span>Enable Auto-Claim (opt-in) for this account</span>
-            </label>
-            <label>Authentication Method</label>
-            <select id="auth-method">
-              <option value="cookie">Cookie Header</option>
-              <option value="token">Session / Auth Token</option>
-              ${this._authModalStore === "steam" ? `<option value="api_key">Steam Web API Key + Steam64 ID</option>` : ""}
-              <option value="credentials">Email + Password + 2FA (Browserless)</option>
-            </select>
-            <div id="auth-sec-cookie">
-              <label>Cookie Header</label>
-              <textarea id="auth-cookie" rows="3" placeholder="${this._escape(guide.cookiePlaceholder)}"></textarea>
-            </div>
-            <div id="auth-sec-token" style="display:none;">
-              <label>Token (EPIC_SSO / Bearer / gog-al / session-id)</label>
-              <input id="auth-token" type="password" placeholder="Paste session or bearer token" />
-            </div>
-            ${this._authModalStore === "steam" ? `
-              <div id="auth-sec-api_key" style="display:none;">
-                <label>Steam Web API Key</label>
-                <input id="auth-api-key" type="password" placeholder="Steam Web API Key" />
-                <label>Steam64 ID</label>
-                <input id="auth-steam-id" type="text" placeholder="7656119..." />
-              </div>
-            ` : ""}
-            <div id="auth-sec-credentials" style="display:none;">
-              <label>Email / Username</label>
-              <input id="auth-email" type="email" placeholder="user@example.com" />
-              <label>Password</label>
-              <input id="auth-password" type="password" placeholder="Password" />
-              <label>2FA / OTP Code (optional)</label>
-              <input id="auth-otp" type="text" placeholder="123456" />
-            </div>
-            <div style="display:flex; justify-content:flex-end; gap:8px;">
-              <button id="btn-auth-cancel" class="secondary">Cancel</button>
-              <button id="btn-auth-save">Save & Validate</button>
-            </div>
-          </div>
-        </div>
-      ` : ""}
+      ${this._authModalStore ? renderAuthModal(this, this._authModalStore, labels, this._status) : ""}
       </div>
     `;
 
@@ -547,43 +551,20 @@ class GamesFreePanel extends HTMLElement {
     this.shadowRoot.getElementById("btn-refresh")?.addEventListener("click", () => this._loadStatus());
     this.shadowRoot.getElementById("btn-migrate")?.addEventListener("click", () => this._migrateAddon());
     this.shadowRoot.getElementById("btn-claim-store")?.addEventListener("click", () => this._claim(this._activeStore));
+    this.shadowRoot.getElementById("chk-store-autoclaim")?.addEventListener("change", (ev) => {
+      this._toggleStoreAutoClaim(this._activeStore, Boolean(ev.target?.checked));
+    });
     this.shadowRoot.getElementById("btn-auth-store")?.addEventListener("click", () => {
-      this._authModalStore = this._activeStore;
-      this._render();
+      this._openAuthModal(this._activeStore);
     });
     this.shadowRoot.querySelectorAll(".btn-quick-auth").forEach((el) => {
       el.addEventListener("click", () => {
-        this._authModalStore = el.getAttribute("data-auth-store");
-        this._render();
+        this._openAuthModal(el.getAttribute("data-auth-store"));
       });
     });
-    this.shadowRoot.getElementById("btn-auth-cancel")?.addEventListener("click", () => {
-      this._authModalStore = null;
-      this._render();
-    });
-    this.shadowRoot.getElementById("auth-method")?.addEventListener("change", (ev) => {
-      const m = ev.target?.value || "cookie";
-      ["cookie", "token", "api_key", "credentials"].forEach((k) => {
-        const el = this.shadowRoot.getElementById(`auth-sec-${k}`);
-        if (el) el.style.display = k === m ? "block" : "none";
-      });
-    });
-    this.shadowRoot.getElementById("btn-auth-save")?.addEventListener("click", () => {
-      const accountId = this.shadowRoot.getElementById("auth-account-id")?.value?.trim() || "default";
-      const accountLabel = this.shadowRoot.getElementById("auth-account-label")?.value?.trim() || "Primary";
-      const autoClaim = Boolean(this.shadowRoot.getElementById("auth-auto-claim")?.checked);
-      const creds = {
-        cookie: this.shadowRoot.getElementById("auth-cookie")?.value?.trim() || "",
-        token: this.shadowRoot.getElementById("auth-token")?.value?.trim() || "",
-        api_key: this.shadowRoot.getElementById("auth-api-key")?.value?.trim() || "",
-        steam_id: this.shadowRoot.getElementById("auth-steam-id")?.value?.trim() || "",
-        email: this.shadowRoot.getElementById("auth-email")?.value?.trim() || "",
-        password: this.shadowRoot.getElementById("auth-password")?.value || "",
-        otp: this.shadowRoot.getElementById("auth-otp")?.value?.trim() || "",
-      };
-      if (creds.email) creds.username = creds.email;
-      this._saveAuth(this._authModalStore, creds, accountId, accountLabel, autoClaim);
-    });
+    if (this._authModalStore) {
+      bindAuthModalEvents(this, this._authModalStore);
+    }
     this.shadowRoot.querySelectorAll(".tab").forEach((el) => {
       el.addEventListener("click", () => {
         this._activeStore = el.getAttribute("data-store") || "all";

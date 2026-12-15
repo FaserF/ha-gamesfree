@@ -7,6 +7,7 @@ from typing import Any
 
 import aiohttp
 
+from ..auth_helpers import refresh_epic_token
 from ..const import STORE_EPIC
 from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_cookie_header
 
@@ -108,7 +109,19 @@ class EpicStoreClient(StoreClient):
         return games
 
     async def validate_auth(self) -> bool:
-        """Check whether Epic Games credentials/session are valid."""
+        """Check whether Epic Games credentials/session are valid (auto-refreshing if needed)."""
+        if await self._check_session():
+            return True
+        refresh_token = str(self._credentials.get("refresh_token", "")).strip()
+        if refresh_token:
+            refreshed = await refresh_epic_token(self._session, refresh_token)
+            if refreshed:
+                self._credentials.update(refreshed)
+                self._credentials["_refreshed"] = True
+                return await self._check_session()
+        return False
+
+    async def _check_session(self) -> bool:
         cookies = self._cookies()
         headers = self._headers()
         if not cookies and "Authorization" not in headers:

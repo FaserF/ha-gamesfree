@@ -12,6 +12,7 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .api import async_register_api_views
@@ -20,9 +21,12 @@ from .const import (
     CONF_SHOW_PANEL,
     DOMAIN,
     FRONTEND_STATIC_PATH,
+    NAME,
     PANEL_ICON,
     PANEL_TITLE,
     PANEL_URL_PATH,
+    STORE_LABELS,
+    VERSION,
 )
 from .coordinator import GamesFreeCoordinator
 
@@ -218,6 +222,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     await _async_register_frontend(hass, show_panel)
     _async_register_services(hass)
+
+    dev_reg = dr.async_get(hass)
+    hub_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.entry_id)},
+        name=NAME,
+        manufacturer="FaserF",
+        model="Free Games Claimer",
+        sw_version=VERSION,
+        entry_type=dr.DeviceEntryType.SERVICE,
+    )
+    for store_id in coordinator.enabled_stores:
+        dev_reg.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, f"{entry.entry_id}_{store_id}")},
+            name=f"{NAME} - {STORE_LABELS.get(store_id, store_id)}",
+            manufacturer="FaserF",
+            model=STORE_LABELS.get(store_id, store_id),
+            sw_version=VERSION,
+            via_device_id=hub_dev.id,
+            entry_type=dr.DeviceEntryType.SERVICE,
+        )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _async_cleanup_duplicate_store_entities(hass, entry)

@@ -8,6 +8,7 @@ from typing import Any
 
 import aiohttp
 
+from ..auth_helpers import steam_refresh_cookies
 from ..const import STORE_STEAM
 from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_cookie_header
 
@@ -101,22 +102,38 @@ class SteamStoreClient(StoreClient):
             )
         return games
 
+    async def _check_cookies(self, cookies: dict[str, str]) -> bool:
+        if "steamLoginSecure" not in cookies or "sessionid" not in cookies:
+            return False
+        try:
+            async with self._session.get(
+                STEAM_ACCOUNT_URL,
+                headers={"User-Agent": DEFAULT_USER_AGENT},
+                cookies=cookies,
+                allow_redirects=False,
+                timeout=aiohttp.ClientTimeout(total=15),
+            ) as resp:
+                return resp.status == 200
+        except aiohttp.ClientError:
+            return False
+
     async def validate_auth(self) -> bool:
-        """Check whether Steam cookies or official steam_online API key are valid."""
-        cookies = self._cookies()
-        if "steamLoginSecure" in cookies and "sessionid" in cookies:
-            try:
-                async with self._session.get(
-                    STEAM_ACCOUNT_URL,
-                    headers={"User-Agent": DEFAULT_USER_AGENT},
-                    cookies=cookies,
-                    allow_redirects=False,
-                    timeout=aiohttp.ClientTimeout(total=15),
-                ) as resp:
-                    if resp.status == 200:
-                        return True
-            except aiohttp.ClientError:
-                pass
+        """Check whether Steam cookies, refresh token, or steam_online API key are valid."""
+        if await self._check_cookies(self._cookies()):
+            return True
+
+        refresh_token = str(self._credentials.get("refresh_token", "")).strip()
+        if refresh_token:
+            refreshed = await steam_refresh_cookies(
+                self._session,
+                refresh_token,
+                account_name=str(self._credentials.get("username", "")),
+            )
+            if refreshed:
+                self._credentials.update(refreshed)
+                self._credentials["_refreshed"] = True
+                if await self._check_cookies(self._cookies()):
+                    return True
 
         api_key = self._api_key()
         steam_id = self._steam_id()

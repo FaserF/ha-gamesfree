@@ -14,8 +14,7 @@ from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_
 _LOGGER = logging.getLogger(__name__)
 
 FAB_FREE_LISTINGS_URL = (
-    "https://www.fab.com/i/listings/search"
-    "?is_free=1&sort_by=-publishedAt&count=24"
+    "https://www.fab.com/i/listings/search?is_free=1&sort_by=-publishedAt&count=24"
 )
 FAB_USER_URL = "https://www.fab.com/i/users/me"
 FAB_CLAIM_URL = "https://www.fab.com/i/listings/{uid}/add-to-library"

@@ -34,14 +34,10 @@ async def async_setup_entry(
         entities.append(GamesFreeStoreCountSensor(coordinator, store_id))
         for acct in coordinator.get_store_accounts(store_id):
             entities.append(
-                GamesFreeAccountAuthSensor(
-                    coordinator, store_id, acct["id"], acct["label"]
-                )
+                GamesFreeAccountAuthSensor(coordinator, store_id, acct["id"], acct["label"])
             )
             entities.append(
-                GamesFreeAccountClaimedSensor(
-                    coordinator, store_id, acct["id"], acct["label"]
-                )
+                GamesFreeAccountClaimedSensor(coordinator, store_id, acct["id"], acct["label"])
             )
     async_add_entities(entities)
 
@@ -103,9 +99,7 @@ class GamesFreeStoreCountSensor(GamesFreeEntity, SensorEntity):
         """Initialize the store sensor."""
         super().__init__(coordinator, store_id=store_id)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{store_id}_free_games"
-        self._attr_translation_placeholders = {
-            "store": STORE_LABELS.get(store_id, store_id)
-        }
+        self._attr_translation_placeholders = {"store": STORE_LABELS.get(store_id, store_id)}
 
     @property
     def native_value(self) -> int:
@@ -156,9 +150,7 @@ class GamesFreeAccountAuthSensor(GamesFreeEntity, SensorEntity):
             account_id=account_id,
             account_label=account_label,
         )
-        self._attr_unique_id = (
-            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_auth_status"
-        )
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{store_id}_{account_id}_auth_status"
 
     @property
     def native_value(self) -> str:
@@ -192,9 +184,7 @@ class GamesFreeAccountClaimedSensor(GamesFreeEntity, SensorEntity):
             account_id=account_id,
             account_label=account_label,
         )
-        self._attr_unique_id = (
-            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_claimed_count"
-        )
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{store_id}_{account_id}_claimed_count"
 
     @property
     def native_value(self) -> int:

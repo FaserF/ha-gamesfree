@@ -91,9 +91,7 @@ async def async_ensure_marketplace_repo(
     for domain, manager in _get_marketplace_managers(hass):
         domain_registered = False
         for repo_obj in _iter_marketplace_repos(getattr(manager, "repositories", None)):
-            full_name = (
-                getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
-            )
+            full_name = getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
             if full_name.lower() == repo_full_name.lower():
                 domain_registered = True
                 registered = True
@@ -217,9 +215,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
-    show_panel = bool(
-        entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True))
-    )
+    show_panel = bool(entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True)))
     await _async_register_frontend(hass, show_panel)
     _async_register_services(hass)
 
@@ -269,9 +265,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return unload_ok
 
 
-def _async_cleanup_duplicate_store_entities(
-    hass: HomeAssistant, entry: ConfigEntry
-) -> None:
+def _async_cleanup_duplicate_store_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove superseded per-store switches/buttons moved to Account sub-devices."""
     ent_reg = er.async_get(hass)
     for store_id in ALL_STORES:

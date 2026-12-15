@@ -19,7 +19,9 @@ from custom_components.gamesfree.stores.steam import SteamStoreClient
 from custom_components.gamesfree.stores.unreal import UnrealStoreClient
 
 
-def _mock_resp(status: int = 200, json_data: Any = None, cookies: dict[str, str] | None = None) -> MagicMock:
+def _mock_resp(
+    status: int = 200, json_data: Any = None, cookies: dict[str, str] | None = None
+) -> MagicMock:
     resp = MagicMock()
     resp.status = status
     resp.json = AsyncMock(return_value=json_data or {})
@@ -46,7 +48,10 @@ def test_extract_epic_auth_code() -> None:
 
 def test_extract_gog_auth_code() -> None:
     """Test GOG authorization code extraction from redirect URL and raw string."""
-    assert extract_gog_auth_code("https://embed.gog.com/on_login_success?origin=client&code=xyz123") == "xyz123"
+    assert (
+        extract_gog_auth_code("https://embed.gog.com/on_login_success?origin=client&code=xyz123")
+        == "xyz123"
+    )
     assert extract_gog_auth_code("raw_code_456") == "raw_code_456"
 
 
@@ -61,7 +66,9 @@ async def test_epic_auto_refresh() -> None:
     session = MagicMock()
     session.get = MagicMock(side_effect=[_mock_resp(401), _mock_resp(200)])
     session.post = MagicMock(
-        return_value=_mock_resp(200, {"access_token": "new_tok", "refresh_token": "new_ref", "displayName": "Fabian"})
+        return_value=_mock_resp(
+            200, {"access_token": "new_tok", "refresh_token": "new_ref", "displayName": "Fabian"}
+        )
     )
     creds = {"token": "old_tok", "refresh_token": "old_ref"}
     client = EpicStoreClient(session=session, credentials=creds)
@@ -77,7 +84,9 @@ async def test_gog_bearer_and_refresh() -> None:
     session.get = MagicMock(
         side_effect=[
             _mock_resp(401),
-            _mock_resp(200, {"access_token": "gog_new", "refresh_token": "gog_ref2", "user_id": "99"}),
+            _mock_resp(
+                200, {"access_token": "gog_new", "refresh_token": "gog_ref2", "user_id": "99"}
+            ),
             _mock_resp(200, {"isLoggedIn": True}),
         ]
     )
@@ -107,7 +116,12 @@ async def test_steam_refresh_token_mints_cookies() -> None:
                 200,
                 {
                     "steamID": "76561198000000000",
-                    "transfer_info": [{"url": "https://store.steampowered.com/login/settoken", "params": {"nonce": "1"}}],
+                    "transfer_info": [
+                        {
+                            "url": "https://store.steampowered.com/login/settoken",
+                            "params": {"nonce": "1"},
+                        }
+                    ],
                 },
             ),
             _mock_resp(200, cookies={"steamLoginSecure": "76561198000000000%7C%7Cabc"}),
@@ -123,10 +137,14 @@ async def test_steam_refresh_token_mints_cookies() -> None:
 async def test_prime_browserless_gate_and_login() -> None:
     """Test PrimeGamingClient requires Browserless when no cookies exist."""
     session = MagicMock()
-    client_no_bl = PrimeGamingClient(session=session, credentials={"email": "a@b.de", "password": "pw"})
+    client_no_bl = PrimeGamingClient(
+        session=session, credentials={"email": "a@b.de", "password": "pw"}
+    )
     assert await client_no_bl.validate_auth() is False
 
-    session.post = MagicMock(return_value=_mock_resp(200, {"data": {"currentUser": {"id": "amzn1"}}}))
+    session.post = MagicMock(
+        return_value=_mock_resp(200, {"data": {"currentUser": {"id": "amzn1"}}})
+    )
     client_bl = PrimeGamingClient(
         session=session,
         credentials={"email": "a@b.de", "password": "pw"},
@@ -144,7 +162,9 @@ async def test_prime_browserless_gate_and_login() -> None:
 async def test_resolve_native_auth_paths() -> None:
     """Test _resolve_native_auth for Unreal epic_link, Prime disabled, and Steam QR pending."""
     fake_hass = MagicMock()
-    with patch("custom_components.gamesfree.config_flow.async_get_clientsession", return_value=MagicMock()):
+    with patch(
+        "custom_components.gamesfree.config_flow.async_get_clientsession", return_value=MagicMock()
+    ):
         creds, err = await _resolve_native_auth(
             fake_hass, STORE_UNREAL, {"auth_method": "epic_link"}, {}, {"token": "epic_tok"}
         )

@@ -167,28 +167,62 @@ class GamesFreeAuthView(HomeAssistantView):
         if store in (STORE_EPIC, STORE_UNREAL) and body.get("use_epic_account"):
             epic_creds = get_epic_fallback_credentials(coord.entry)
             if not epic_creds:
-                return self.json({"store": store, "authenticated": False, "error": "Epic Games account not connected yet."})
+                return self.json(
+                    {
+                        "store": store,
+                        "authenticated": False,
+                        "error": "Epic Games account not connected yet.",
+                    }
+                )
             credentials = epic_creds
         elif store in (STORE_EPIC, STORE_UNREAL) and oauth_code:
             exchanged = await exchange_epic_code(session, oauth_code)
             if not exchanged:
-                return self.json({"store": store, "authenticated": False, "error": "Invalid or expired Epic authorization code."})
+                return self.json(
+                    {
+                        "store": store,
+                        "authenticated": False,
+                        "error": "Invalid or expired Epic authorization code.",
+                    }
+                )
             credentials = exchanged
         elif store == STORE_GOG and oauth_code:
             exchanged = await exchange_gog_code(session, oauth_code)
             if not exchanged:
-                return self.json({"store": store, "authenticated": False, "error": "Invalid or expired GOG authorization code."})
+                return self.json(
+                    {
+                        "store": store,
+                        "authenticated": False,
+                        "error": "Invalid or expired GOG authorization code.",
+                    }
+                )
             credentials = exchanged
         elif store == STORE_STEAM and body.get("steam_online"):
             steam_creds = _extract_steam_online(hass)
             if not steam_creds:
-                return self.json({"store": store, "authenticated": False, "error": "Official Steam integration not found."})
+                return self.json(
+                    {
+                        "store": store,
+                        "authenticated": False,
+                        "error": "Official Steam integration not found.",
+                    }
+                )
             credentials = steam_creds
         elif store == STORE_PRIME and not credentials.get("cookie") and not coord.browserless_url:
-            return self.json({"store": store, "authenticated": False, "error": "Prime Gaming requires a Browserless URL in Integration Options."})
+            return self.json(
+                {
+                    "store": store,
+                    "authenticated": False,
+                    "error": "Prime Gaming requires a Browserless URL in Integration Options.",
+                }
+            )
 
         token = str(credentials.get("token", "")).strip()
-        if token and not credentials.get("cookie") and store not in (STORE_EPIC, STORE_UNREAL, STORE_GOG):
+        if (
+            token
+            and not credentials.get("cookie")
+            and store not in (STORE_EPIC, STORE_UNREAL, STORE_GOG)
+        ):
             if store == STORE_PRIME and "=" not in token:
                 credentials["cookie"] = f"session-id={token}"
             elif store == STORE_STEAM and "=" not in token:

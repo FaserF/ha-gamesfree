@@ -55,10 +55,7 @@ class EpicStoreClient(StoreClient):
             payload: dict[str, Any] = await resp.json()
 
         elements = (
-            payload.get("data", {})
-            .get("Catalog", {})
-            .get("searchStore", {})
-            .get("elements", [])
+            payload.get("data", {}).get("Catalog", {}).get("searchStore", {}).get("elements", [])
         )
         for item in elements:
             promotions = item.get("promotions") or {}
@@ -68,9 +65,7 @@ class EpicStoreClient(StoreClient):
             offers = promotional_offers[0].get("promotionalOffers") or []
             if not offers:
                 continue
-            discount_pct = (
-                offers[0].get("discountSetting", {}).get("discountPercentage", 100)
-            )
+            discount_pct = offers[0].get("discountSetting", {}).get("discountPercentage", 100)
             if discount_pct != 0:
                 continue
 

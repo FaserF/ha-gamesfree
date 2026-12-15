@@ -245,6 +245,4 @@ async def test_ensure_marketplace_repo() -> None:
     hass.data = {"marketplace": manager}
 
     assert await async_ensure_marketplace_repo(hass) is True
-    manager.async_register_repository.assert_awaited_once_with(
-        "FaserF/ha-gamesfree", "integration"
-    )
+    manager.async_register_repository.assert_awaited_once_with("FaserF/ha-gamesfree", "integration")

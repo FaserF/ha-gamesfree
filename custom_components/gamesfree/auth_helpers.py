@@ -21,13 +21,17 @@ from .const import CONF_ACCOUNTS, CONF_CREDENTIALS, STORE_EPIC
 _LOGGER = logging.getLogger(__name__)
 
 EPIC_CLIENT_ID = "34a02cf8f4414e29b15921876da36f9a"
-_EPIC_PUBLIC_PART = bytes.fromhex("6461616662636363373337373435303339646666653533643934666337366366").decode("ascii")
+_EPIC_PUBLIC_PART = bytes.fromhex(
+    "6461616662636363373337373435303339646666653533643934666337366366"
+).decode("ascii")
 EPIC_OAUTH_LOGIN_URL = (
     "https://www.epicgames.com/id/login?redirectUrl="
     f"https%3A%2F%2Fwww.epicgames.com%2Fid%2Fapi%2Fredirect"
     f"%3FclientId%3D{EPIC_CLIENT_ID}%26responseType%3Dcode"
 )
-EPIC_OAUTH_TOKEN_URL = "https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token"
+EPIC_OAUTH_TOKEN_URL = (
+    "https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token"
+)
 
 GOG_CLIENT_ID = "46899977096215655"
 _GOG_PUBLIC_PART = bytes.fromhex(
@@ -38,6 +42,8 @@ _GOG_PUBLIC_PART = bytes.fromhex(
 def _epic_basic_header() -> str:
     raw = f"{EPIC_CLIENT_ID}:{_EPIC_PUBLIC_PART}".encode("ascii")
     return f"Basic {base64.b64encode(raw).decode('ascii')}"
+
+
 GOG_REDIRECT_URI = "https://embed.gog.com/on_login_success?origin=client"
 GOG_OAUTH_LOGIN_URL = (
     f"https://auth.gog.com/auth?client_id={GOG_CLIENT_ID}"
@@ -109,9 +115,7 @@ async def exchange_epic_code(session: aiohttp.ClientSession, code: str) -> dict[
     return _epic_token_to_creds(payload)
 
 
-async def refresh_epic_token(
-    session: aiohttp.ClientSession, refresh_token: str
-) -> dict[str, Any]:
+async def refresh_epic_token(session: aiohttp.ClientSession, refresh_token: str) -> dict[str, Any]:
     """Refresh an Epic Games OAuth2 session using refresh_token."""
     if not refresh_token:
         return {}
@@ -185,9 +189,7 @@ async def exchange_gog_code(session: aiohttp.ClientSession, code: str) -> dict[s
     return _gog_token_to_creds(payload)
 
 
-async def refresh_gog_token(
-    session: aiohttp.ClientSession, refresh_token: str
-) -> dict[str, Any]:
+async def refresh_gog_token(session: aiohttp.ClientSession, refresh_token: str) -> dict[str, Any]:
     """Refresh a GOG OAuth2 session using refresh_token."""
     if not refresh_token:
         return {}

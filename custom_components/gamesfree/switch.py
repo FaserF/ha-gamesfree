@@ -25,9 +25,7 @@ async def async_setup_entry(
     for store_id in coordinator.enabled_stores:
         for acct in coordinator.get_store_accounts(store_id):
             entities.append(
-                GamesFreeAccountAutoClaimSwitch(
-                    coordinator, store_id, acct["id"], acct["label"]
-                )
+                GamesFreeAccountAutoClaimSwitch(coordinator, store_id, acct["id"], acct["label"])
             )
     async_add_entities(entities)
 
@@ -51,16 +49,12 @@ class GamesFreeAutoClaimSwitch(GamesFreeEntity, SwitchEntity):
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable global auto-claim."""
         new_options = {**self.coordinator.entry.options, CONF_AUTO_CLAIM: True}
-        self.hass.config_entries.async_update_entry(
-            self.coordinator.entry, options=new_options
-        )
+        self.hass.config_entries.async_update_entry(self.coordinator.entry, options=new_options)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         """Disable global auto-claim."""
         new_options = {**self.coordinator.entry.options, CONF_AUTO_CLAIM: False}
-        self.hass.config_entries.async_update_entry(
-            self.coordinator.entry, options=new_options
-        )
+        self.hass.config_entries.async_update_entry(self.coordinator.entry, options=new_options)
 
 
 class GamesFreeAccountAutoClaimSwitch(GamesFreeEntity, SwitchEntity):
@@ -83,16 +77,12 @@ class GamesFreeAccountAutoClaimSwitch(GamesFreeEntity, SwitchEntity):
             account_id=account_id,
             account_label=account_label,
         )
-        self._attr_unique_id = (
-            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_auto_claim"
-        )
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{store_id}_{account_id}_auto_claim"
 
     @property
     def is_on(self) -> bool:
         """Return True if opt-in auto-claim is enabled for this account."""
-        return self.coordinator.is_account_auto_claim(
-            self._store_id or "", self._account_id or ""
-        )
+        return self.coordinator.is_account_auto_claim(self._store_id or "", self._account_id or "")
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable auto-claim for this account."""

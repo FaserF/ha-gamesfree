@@ -121,7 +121,9 @@ class PrimeGamingClient(StoreClient):
 
     async def login_with_browserless(self) -> bool:
         """Sign in to Amazon Prime Gaming via Browserless using email, password, and optional 2FA."""
-        email = str(self._credentials.get("email") or self._credentials.get("username") or "").strip()
+        email = str(
+            self._credentials.get("email") or self._credentials.get("username") or ""
+        ).strip()
         password = str(self._credentials.get("password", ""))
         otp = str(self._credentials.get("otp", "")).strip()
         if not self._browserless_url or not email or not password:
@@ -129,7 +131,7 @@ class PrimeGamingClient(StoreClient):
         script = (
             "export default async ({ page, context }) => {"
             " await page.goto('https://gaming.amazon.com/home', { waitUntil: 'networkidle2' });"
-            " const signIn = await page.$('[data-a-target=\"sign-in-button\"], a[href*=\"signin\"]');"
+            ' const signIn = await page.$(\'[data-a-target="sign-in-button"], a[href*="signin"]\');'
             " if (signIn) { await signIn.click(); await page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {}); }"
             f" const emailInput = await page.$('#ap_email'); if (emailInput) {{ await emailInput.type({email!r}); const cont = await page.$('#continue'); if (cont) await cont.click(); await page.waitForTimeout(1500); }}"
             f" const pwInput = await page.$('#ap_password'); if (pwInput) {{ await pwInput.type({password!r}); const sub = await page.$('#signInSubmit'); if (sub) await sub.click(); await page.waitForTimeout(2500); }}"
@@ -207,17 +209,14 @@ class PrimeGamingClient(StoreClient):
                 data = await resp.json()
                 claimed_data = (data.get("data") or {}).get("claimOffer")
                 if claimed_data:
-                    code = str(
-                        (claimed_data.get("claimedOffer") or {}).get("claimCode", "")
-                    )
+                    code = str((claimed_data.get("claimedOffer") or {}).get("claimCode", ""))
                     return ClaimResult(
                         game_id=game.id,
                         store=STORE_PRIME,
                         title=game.title,
                         success=True,
                         redeem_code=code,
-                        message="Claimed Prime Gaming offer."
-                        + (f" Code: {code}" if code else ""),
+                        message="Claimed Prime Gaming offer." + (f" Code: {code}" if code else ""),
                     )
                 errors = data.get("errors") or []
                 return ClaimResult(

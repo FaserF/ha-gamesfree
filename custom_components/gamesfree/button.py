@@ -26,9 +26,7 @@ async def async_setup_entry(
     for store_id in coordinator.enabled_stores:
         for acct in coordinator.get_store_accounts(store_id):
             entities.append(
-                GamesFreeClaimAccountButton(
-                    coordinator, store_id, acct["id"], acct["label"]
-                )
+                GamesFreeClaimAccountButton(coordinator, store_id, acct["id"], acct["label"])
             )
     async_add_entities(entities)
 
@@ -86,9 +84,7 @@ class GamesFreeClaimAccountButton(GamesFreeEntity, ButtonEntity):
             account_id=account_id,
             account_label=account_label,
         )
-        self._attr_unique_id = (
-            f"{coordinator.entry.entry_id}_{store_id}_{account_id}_claim_all"
-        )
+        self._attr_unique_id = f"{coordinator.entry.entry_id}_{store_id}_{account_id}_claim_all"
 
     async def async_press(self) -> None:
         """Trigger claiming all free games for this specific account."""

@@ -39,9 +39,7 @@ class GamesFreeStoreAuthBinarySensor(GamesFreeEntity, BinarySensorEntity):
         """Initialize the binary sensor."""
         super().__init__(coordinator, store_id=store_id)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_{store_id}_authenticated"
-        self._attr_translation_placeholders = {
-            "store": STORE_LABELS.get(store_id, store_id)
-        }
+        self._attr_translation_placeholders = {"store": STORE_LABELS.get(store_id, store_id)}
 
     @property
     def is_on(self) -> bool:

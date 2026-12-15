@@ -96,9 +96,7 @@ async def detect_legacy_addon(
                     result.running = info.get("state") == "started"
                     options = info.get("options") or {}
                     result.auto_claim = bool(options.get("auto_claim", True))
-                    result.cron_schedule = str(
-                        options.get("cron_schedule", DEFAULT_CRON_SCHEDULE)
-                    )
+                    result.cron_schedule = str(options.get("cron_schedule", DEFAULT_CRON_SCHEDULE))
                     result.details.append(f"Detected add-on {slug} (state={info.get('state')})")
                     break
             except aiohttp.ClientError as err:

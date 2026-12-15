@@ -119,9 +119,43 @@ class PrimeGamingClient(StoreClient):
             )
         return games
 
+    async def login_with_browserless(self) -> bool:
+        """Sign in to Amazon Prime Gaming via Browserless using email, password, and optional 2FA."""
+        email = str(self._credentials.get("email") or self._credentials.get("username") or "").strip()
+        password = str(self._credentials.get("password", ""))
+        otp = str(self._credentials.get("otp", "")).strip()
+        if not self._browserless_url or not email or not password:
+            return False
+        script = (
+            "export default async ({ page, context }) => {"
+            " await page.goto('https://gaming.amazon.com/home', { waitUntil: 'networkidle2' });"
+            " const signIn = await page.$('[data-a-target=\"sign-in-button\"], a[href*=\"signin\"]');"
+            " if (signIn) { await signIn.click(); await page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {}); }"
+            f" const emailInput = await page.$('#ap_email'); if (emailInput) {{ await emailInput.type({email!r}); const cont = await page.$('#continue'); if (cont) await cont.click(); await page.waitForTimeout(1500); }}"
+            f" const pwInput = await page.$('#ap_password'); if (pwInput) {{ await pwInput.type({password!r}); const sub = await page.$('#signInSubmit'); if (sub) await sub.click(); await page.waitForTimeout(2500); }}"
+            + (
+                f" const otpInput = await page.$('#auth-mfa-otpcode'); if (otpInput) {{ await otpInput.type({otp!r}); const mfaBtn = await page.$('#auth-signin-button'); if (mfaBtn) await mfaBtn.click(); await page.waitForTimeout(2500); }}"
+                if otp
+                else ""
+            )
+            + " const cookies = await page.cookies('https://gaming.amazon.com');"
+            " return { cookie: cookies.map(c => `${c.name}=${c.value}`).join('; ') };"
+            "};"
+        )
+        res = await self.browserless_claim("https://gaming.amazon.com/home", script)
+        cookie_str = str((res or {}).get("cookie", "")).strip()
+        if cookie_str and "session-id=" in cookie_str:
+            self._credentials["cookie"] = cookie_str
+            self._credentials["_refreshed"] = True
+            return True
+        return False
+
     async def validate_auth(self) -> bool:
         """Check whether Amazon Prime session cookies are present and accepted."""
         cookies = self._cookies()
+        if (not cookies or "session-id" not in cookies) and self._browserless_url:
+            await self.login_with_browserless()
+            cookies = self._cookies()
         if not cookies or "session-id" not in cookies:
             return False
         try:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -9,8 +10,10 @@ import voluptuous as vol
 from homeassistant.components import frontend
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, Platform
 from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 
 from .api import async_register_api_views
 from .const import (
@@ -18,9 +21,12 @@ from .const import (
     CONF_SHOW_PANEL,
     DOMAIN,
     FRONTEND_STATIC_PATH,
+    NAME,
     PANEL_ICON,
     PANEL_TITLE,
     PANEL_URL_PATH,
+    STORE_LABELS,
+    VERSION,
 )
 from .coordinator import GamesFreeCoordinator
 
@@ -37,27 +43,71 @@ _FRONTEND_REGISTERED_KEY = f"{DOMAIN}_frontend_registered"
 _MARKETPLACE_CHECKED_KEY = f"{DOMAIN}_marketplace_checked"
 
 
+def _iter_marketplace_repos(repos: object) -> list[object]:
+    """Return repository objects from dict or MarketplaceRepositories manager."""
+    if isinstance(repos, dict):
+        return list(repos.values())
+    list_all = getattr(repos, "list_all", None)
+    if callable(list_all):
+        return list(list_all() or [])
+    if isinstance(list_all, (list, tuple, set)):
+        return list(list_all)
+    return []
+
+
+def _get_marketplace_managers(hass: HomeAssistant) -> list[tuple[str, object]]:
+    """Return active Marketplace/HACS manager objects from hass.data or runtime_data."""
+    managers: list[tuple[str, object]] = []
+    for domain in ("marketplace", "hacs"):
+        if (mgr := hass.data.get(domain)) is not None:
+            managers.append((domain, mgr))
+        for ce in hass.config_entries.async_entries(domain):
+            if (rd := getattr(ce, "runtime_data", None)) is not None:
+                managers.append((domain, rd))
+    return managers
+
+
+async def _async_wait_for_marketplace(hass: HomeAssistant) -> None:
+    """Wait for HA startup and Marketplace/HACS manager initialization."""
+    if not hass.is_running:
+        started = asyncio.Event()
+        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set())
+        try:
+            await asyncio.wait_for(started.wait(), timeout=180)
+        except TimeoutError:
+            return
+    for _ in range(12):
+        if _get_marketplace_managers(hass):
+            return
+        await asyncio.sleep(5)
+
+
 async def async_ensure_marketplace_repo(
     hass: HomeAssistant, repo_full_name: str = "FaserF/ha-gamesfree"
 ) -> bool:
     """Ensure the repository is registered in Home Assistant Marketplace (fka HACS)."""
-    for domain in ("marketplace", "hacs"):
-        manager = hass.data.get(domain)
-        if manager is None:
+    await _async_wait_for_marketplace(hass)
+    registered = False
+    for domain, manager in _get_marketplace_managers(hass):
+        domain_registered = False
+        for repo_obj in _iter_marketplace_repos(getattr(manager, "repositories", None)):
+            full_name = (
+                getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
+            )
+            if full_name.lower() == repo_full_name.lower():
+                domain_registered = True
+                registered = True
+                break
+        if domain_registered:
             continue
-        repos = getattr(manager, "repositories", None)
-        if isinstance(repos, dict):
-            for repo_obj in repos.values():
-                full_name = (
-                    getattr(getattr(repo_obj, "data", None), "full_name", "") or ""
-                )
-                if full_name.lower() == repo_full_name.lower():
-                    return True
         register_fn = getattr(manager, "async_register_repository", None)
         if callable(register_fn):
             try:
                 await register_fn(repo_full_name, "integration")
-                return True
+                registered = True
+                write_fn = getattr(getattr(manager, "data", None), "async_write", None)
+                if callable(write_fn):
+                    await write_fn()
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug(
                     "Could not register %s in %s: %s",
@@ -65,7 +115,7 @@ async def async_ensure_marketplace_repo(
                     domain,
                     err,
                 )
-    return False
+    return registered
 
 
 async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> None:
@@ -106,24 +156,49 @@ def _async_register_services(hass: HomeAssistant) -> None:
 
     async def handle_claim_games(call: ServiceCall) -> None:
         store = call.data.get("store")
-        for coord in hass.data.get(DOMAIN, {}).values():
-            await coord.async_claim_games(store_filter=store)
+        account = call.data.get("account")
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
+            await coord.async_claim_games(store_filter=store, account_filter=account)
             await coord.async_request_refresh()
 
+    async def handle_set_account_auto_claim(call: ServiceCall) -> None:
+        store = str(call.data["store"])
+        account = str(call.data.get("account") or "default")
+        enabled = bool(call.data["enabled"])
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
+            await coord.async_set_account_auto_claim(store, account, enabled)
+
     async def handle_refresh_games(call: ServiceCall) -> None:
-        for coord in hass.data.get(DOMAIN, {}).values():
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
             await coord.async_request_refresh()
 
     async def handle_import_addon_data(call: ServiceCall) -> None:
         stop_addon = bool(call.data.get("stop_addon", True))
-        for coord in hass.data.get(DOMAIN, {}).values():
+        for coord in list(hass.data.get(DOMAIN, {}).values()):
             await coord.async_import_legacy_addon(stop_addon=stop_addon)
 
     hass.services.async_register(
         DOMAIN,
         "claim_games",
         handle_claim_games,
-        schema=vol.Schema({vol.Optional("store"): vol.In(ALL_STORES)}),
+        schema=vol.Schema(
+            {
+                vol.Optional("store"): vol.In(ALL_STORES),
+                vol.Optional("account"): str,
+            }
+        ),
+    )
+    hass.services.async_register(
+        DOMAIN,
+        "set_account_auto_claim",
+        handle_set_account_auto_claim,
+        schema=vol.Schema(
+            {
+                vol.Required("store"): vol.In(ALL_STORES),
+                vol.Optional("account", default="default"): str,
+                vol.Required("enabled"): bool,
+            }
+        ),
     )
     hass.services.async_register(DOMAIN, "refresh_games", handle_refresh_games)
     hass.services.async_register(
@@ -148,7 +223,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await _async_register_frontend(hass, show_panel)
     _async_register_services(hass)
 
+    dev_reg = dr.async_get(hass)
+    hub_dev = dev_reg.async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, entry.entry_id)},
+        name=NAME,
+        manufacturer="FaserF",
+        model="Free Games Claimer",
+        sw_version=VERSION,
+        entry_type=dr.DeviceEntryType.SERVICE,
+    )
+    for store_id in coordinator.enabled_stores:
+        dev_reg.async_get_or_create(
+            config_entry_id=entry.entry_id,
+            identifiers={(DOMAIN, f"{entry.entry_id}_{store_id}")},
+            name=f"{NAME} - {STORE_LABELS.get(store_id, store_id)}",
+            manufacturer="FaserF",
+            model=STORE_LABELS.get(store_id, store_id),
+            sw_version=VERSION,
+            via_device_id=hub_dev.id,
+            entry_type=dr.DeviceEntryType.SERVICE,
+        )
+
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    _async_cleanup_duplicate_store_entities(hass, entry)
     if not hass.data.get(_MARKETPLACE_CHECKED_KEY):
         hass.data[_MARKETPLACE_CHECKED_KEY] = True
         hass.async_create_task(async_ensure_marketplace_repo(hass))
@@ -169,3 +267,15 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         if not hass.data[DOMAIN]:
             frontend.async_remove_panel(hass, PANEL_URL_PATH)
     return unload_ok
+
+
+def _async_cleanup_duplicate_store_entities(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> None:
+    """Remove superseded per-store switches/buttons moved to Account sub-devices."""
+    ent_reg = er.async_get(hass)
+    for store_id in ALL_STORES:
+        for platform, suffix in (("switch", "auto_claim"), ("button", "claim")):
+            uid = f"{entry.entry_id}_{store_id}_{suffix}"
+            if entity_id := ent_reg.async_get_entity_id(platform, DOMAIN, uid):
+                ent_reg.async_remove(entity_id)

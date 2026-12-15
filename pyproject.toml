@@ -9,6 +9,7 @@ packages = [{include = "custom_components"}]
 [tool.poetry.dependencies]
 python = ">=3.12,<3.16"
 croniter = ">=2.0.0"
+segno = ">=1.6.0"
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.0.0"

@@ -39,6 +39,22 @@ const GAMEPAD_ICON = html`
   </svg>
 `;
 
+function formatApiError(err: unknown): string {
+  if (!err) return "Unknown error";
+  if (typeof err === "string") return err;
+  const obj = err as Record<string, any>;
+  if (obj.body?.error) return String(obj.body.error);
+  if (obj.body?.message) return String(obj.body.message);
+  if (typeof obj.body === "string" && obj.body) return obj.body;
+  if (obj.message) return String(obj.message);
+  if (obj.error) return String(obj.error);
+  try {
+    return JSON.stringify(err);
+  } catch {
+    return String(err);
+  }
+}
+
 @customElement("gamesfree-panel")
 export class GamesFreePanel extends LitElement {
   @property({ attribute: false }) public hass: any;
@@ -250,8 +266,8 @@ export class GamesFreePanel extends LitElement {
     this._loading = !this._status;
     try {
       this._status = await this._api<GamesFreeStatus>("/api/gamesfree/status");
-    } catch (err: any) {
-      this._message = `Failed to load status: ${err?.message || err}`;
+    } catch (err: unknown) {
+      this._message = `Failed to load status: ${formatApiError(err)}`;
     } finally {
       this._loading = false;
     }
@@ -272,8 +288,8 @@ export class GamesFreePanel extends LitElement {
         ? `Processed ${results.length} offer(s): ${ok} claimed.`
         : "No unclaimed offers found.";
       await this._loadStatus();
-    } catch (err: any) {
-      this._message = `Claim failed: ${err?.message || err}`;
+    } catch (err: unknown) {
+      this._message = `Claim failed: ${formatApiError(err)}`;
     } finally {
       this._busy = false;
     }
@@ -288,8 +304,8 @@ export class GamesFreePanel extends LitElement {
         enabled,
       });
       await this._loadStatus();
-    } catch (err: any) {
-      this._message = `Update failed: ${err?.message || err}`;
+    } catch (err: unknown) {
+      this._message = `Update failed: ${formatApiError(err)}`;
     } finally {
       this._busy = false;
     }
@@ -304,8 +320,8 @@ export class GamesFreePanel extends LitElement {
       });
       this._message = `Disconnected account ${accountId} from ${store}.`;
       await this._loadStatus();
-    } catch (err: any) {
-      this._message = `Disconnect failed: ${err?.message || err}`;
+    } catch (err: unknown) {
+      this._message = `Disconnect failed: ${formatApiError(err)}`;
     } finally {
       this._busy = false;
     }
@@ -324,8 +340,8 @@ export class GamesFreePanel extends LitElement {
         ? `Migrated from ${res.slug || "legacy add-on"}.`
         : "No legacy add-on data found.";
       await this._loadStatus();
-    } catch (err: any) {
-      this._message = `Migration failed: ${err?.message || err}`;
+    } catch (err: unknown) {
+      this._message = `Migration failed: ${formatApiError(err)}`;
     } finally {
       this._busy = false;
     }
@@ -389,8 +405,8 @@ export class GamesFreePanel extends LitElement {
         busy: false,
         error: res?.error || "Authentication failed. Please check your credentials and try again.",
       };
-    } catch (err: any) {
-      this._auth = { ...this._auth, busy: false, error: err?.message || String(err) };
+    } catch (err: unknown) {
+      this._auth = { ...this._auth, busy: false, error: formatApiError(err) };
     }
   }
 
@@ -419,8 +435,8 @@ export class GamesFreePanel extends LitElement {
         steamQrImage: res.qr_svg_data_uri || "",
       };
       this._startSteamPoll();
-    } catch (err: any) {
-      this._auth = { ...this._auth, busy: false, info: "", error: `Steam QR failed: ${err?.message || err}` };
+    } catch (err: unknown) {
+      this._auth = { ...this._auth, busy: false, info: "", error: `Steam QR failed: ${formatApiError(err)}` };
     }
   }
 
@@ -490,8 +506,8 @@ export class GamesFreePanel extends LitElement {
         info: "Enter your Steam Guard / Email 2FA code or approve in the Steam Mobile App.",
       };
       this._startSteamPoll();
-    } catch (err: any) {
-      this._auth = { ...this._auth, busy: false, info: "", error: err?.message || String(err) };
+    } catch (err: unknown) {
+      this._auth = { ...this._auth, busy: false, info: "", error: formatApiError(err) };
     }
   }
 
@@ -513,8 +529,8 @@ export class GamesFreePanel extends LitElement {
       }
       this._auth = { ...this._auth, busy: false, info: "Code accepted, completing login..." };
       await this._pollSteamOnce();
-    } catch (err: any) {
-      this._auth = { ...this._auth, busy: false, info: "", error: err?.message || String(err) };
+    } catch (err: unknown) {
+      this._auth = { ...this._auth, busy: false, info: "", error: formatApiError(err) };
     }
   }
 

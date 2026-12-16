@@ -118,12 +118,13 @@ async def async_ensure_marketplace_repo(
 
 async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> None:
     """Register static frontend assets and optional sidebar panel."""
+    panel_dir = Path(__file__).parent / "static" / "panel"
+    bundle_file = panel_dir / "gamesfree-panel.js"
     if not hass.data.get(_FRONTEND_REGISTERED_KEY):
-        panel_dir = Path(__file__).parent / "static" / "panel"
-        if not (panel_dir / "gamesfree-panel.js").is_file():
+        if not bundle_file.is_file():
             _LOGGER.warning("GamesFree frontend bundle not found at %s", panel_dir)
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(FRONTEND_STATIC_PATH, str(panel_dir), cache_headers=True)]
+            [StaticPathConfig(FRONTEND_STATIC_PATH, str(panel_dir), cache_headers=False)]
         )
         async_register_api_views(hass)
         hass.data[_FRONTEND_REGISTERED_KEY] = True
@@ -131,6 +132,7 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
     if show_panel:
         if PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
             frontend.async_remove_panel(hass, PANEL_URL_PATH)
+        cache_bust = int(bundle_file.stat().st_mtime) if bundle_file.is_file() else VERSION
         frontend.async_register_built_in_panel(
             hass,
             component_name="custom",
@@ -142,7 +144,7 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
                     "name": "gamesfree-panel",
                     "embed_iframe": False,
                     "trust_external": False,
-                    "module_url": f"{FRONTEND_STATIC_PATH}/gamesfree-panel.js",
+                    "module_url": f"{FRONTEND_STATIC_PATH}/gamesfree-panel.js?v={cache_bust}",
                 }
             },
             require_admin=False,

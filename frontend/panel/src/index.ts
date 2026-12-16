@@ -47,6 +47,8 @@ export class GamesFreePanel extends LitElement {
   @state() private _tab: TabId = "overview";
   @state() private _status: GamesFreeStatus | null = null;
   @state() private _activeStore = "all";
+  @state() private _claimFilter: "unclaimed" | "all" | "claimed" = "unclaimed";
+  @state() private _connectedOnly: boolean | null = null;
   @state() private _busy = false;
   @state() private _loading = true;
   @state() private _message = "";
@@ -87,29 +89,6 @@ export class GamesFreePanel extends LitElement {
         margin: 0;
         font-size: 1rem;
         font-weight: 700;
-      }
-      .gf-pill-row {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-        margin-bottom: 12px;
-      }
-      .gf-pill {
-        padding: 6px 12px;
-        border-radius: 999px;
-        font: inherit;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: var(--muted);
-        background: var(--ha-ui-glass-bg, var(--surface-2));
-        border: 1px solid var(--ha-ui-glass-border, var(--border));
-        cursor: pointer;
-        transition: all 160ms var(--ha-ui-spring);
-      }
-      .gf-pill.active {
-        background: var(--accent);
-        color: var(--accent-fg, #fff);
-        border-color: transparent;
       }
       .gf-actions {
         display: flex;
@@ -604,30 +583,100 @@ export class GamesFreePanel extends LitElement {
   }
 
   private _renderOffers() {
-    const offers = this._status?.offers || [];
-    const stores = ["all", ...new Set(offers.map((o) => o.store))];
-    const list = offers.filter((o) => this._activeStore === "all" || o.store === this._activeStore);
+    const allOffers = this._status?.offers || [];
+    const storesList = this._status?.stores || [];
+    const connectedStores = new Set(storesList.filter((s) => s.authenticated).map((s) => s.store));
+    const hasConnected = connectedStores.size > 0;
+    const effectiveConnectedOnly = this._connectedOnly !== null ? this._connectedOnly : hasConnected;
+
+    const scopedOffers = effectiveConnectedOnly
+      ? allOffers.filter((o) => connectedStores.has(o.store))
+      : allOffers;
+
+    const unclaimedCount = scopedOffers.filter((o) => !o.claimed).length;
+    const claimedCount = scopedOffers.filter((o) => o.claimed).length;
+
+    const claimFiltered = scopedOffers.filter((o) => {
+      if (this._claimFilter === "unclaimed") return !o.claimed;
+      if (this._claimFilter === "claimed") return Boolean(o.claimed);
+      return true;
+    });
+
+    const storeTabs = ["all", ...new Set(scopedOffers.map((o) => o.store))];
+    const list = claimFiltered.filter(
+      (o) => this._activeStore === "all" || o.store === this._activeStore,
+    );
+
     return html`
-      <div class="gf-pill-row">
-        ${stores.map(
-          (s) => html`
+      <div class="ha-subtabs" aria-label="Offer claim status filter">
+        ${(
+          [
+            ["unclaimed", `Unclaimed (${unclaimedCount})`],
+            ["all", `All (${scopedOffers.length})`],
+            ["claimed", `Claimed (${claimedCount})`],
+          ] as const
+        ).map(
+          ([id, lbl]) => html`
             <button
-              class="gf-pill ${this._activeStore === s ? "active" : ""}"
+              class="ha-subtab ${this._claimFilter === id ? "active" : ""}"
               @click=${() => {
-                this._activeStore = s;
+                this._claimFilter = id;
               }}
             >
-              ${s === "all" ? "All Stores" : this._status?.store_labels?.[s] || s}
+              ${lbl}
             </button>
           `,
         )}
+        ${hasConnected
+          ? html`
+              <button
+                class="ha-subtab ${effectiveConnectedOnly ? "active" : ""}"
+                title="Show only stores with a connected account"
+                @click=${() => {
+                  this._connectedOnly = !effectiveConnectedOnly;
+                  this._activeStore = "all";
+                }}
+              >
+                Connected Accounts Only
+              </button>
+            `
+          : nothing}
       </div>
+      ${storeTabs.length > 2
+        ? html`
+            <div class="ha-subtabs" aria-label="Store filter">
+              ${storeTabs.map(
+                (s) => html`
+                  <button
+                    class="ha-subtab ${this._activeStore === s ? "active" : ""}"
+                    @click=${() => {
+                      this._activeStore = s;
+                    }}
+                  >
+                    ${s === "all" ? "All Stores" : this._status?.store_labels?.[s] || s}
+                  </button>
+                `,
+              )}
+            </div>
+          `
+        : nothing}
       ${list.length === 0
         ? renderEmptyState({
-            title: "No free offers currently tracked",
-            subtitle: "Press Refresh to fetch the latest free games across your enabled stores.",
-            actionLabel: "Refresh Offers",
-            onAction: () => void this._loadStatus(),
+            title: "No matching free offers",
+            subtitle:
+              allOffers.length > 0
+                ? "Adjust the active filters above to view claimed offers or unconnected stores."
+                : "Press Refresh to fetch the latest free games across your enabled stores.",
+            actionLabel: allOffers.length > 0 ? "Show All Offers" : "Refresh Offers",
+            onAction: () => {
+              if (allOffers.length > 0) {
+                this._claimFilter = "all";
+                this._connectedOnly = false;
+                this._activeStore = "all";
+              } else {
+                void this._loadStatus();
+              }
+            },
           })
         : html`
             <div class="gf-grid">
@@ -638,10 +687,17 @@ export class GamesFreePanel extends LitElement {
                       <strong>${o.title}</strong>
                       ${renderStatusPill(o.claimed ? "Claimed" : "Available", o.claimed ? "pos" : "accent")}
                     </div>
-                    <span class="ha-ui-muted">${this._status?.store_labels?.[o.store] || o.store}</span>
-                    ${o.url
-                      ? html`<a class="gf-link" href=${o.url} target="_blank" rel="noopener noreferrer">Open Store Page ↗</a>`
-                      : nothing}
+                    <span class="ha-ui-muted">
+                      ${this._status?.store_labels?.[o.store] || o.store}${o.expires_at ? ` · Ends ${o.expires_at.slice(0, 10)}` : ""}
+                    </span>
+                    <div class="gf-actions">
+                      ${!o.claimed && connectedStores.has(o.store)
+                        ? html`<button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => void this._claim(o.store)}>Claim</button>`
+                        : nothing}
+                      ${o.url
+                        ? html`<a class="gf-link" href=${o.url} target="_blank" rel="noopener noreferrer">Open Store Page ↗</a>`
+                        : nothing}
+                    </div>
                   </div>
                 `,
               )}

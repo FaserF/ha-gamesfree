@@ -47,10 +47,24 @@ const MOCK_STATUS = {
   offers: [
     {
       id: "epic-1",
-      title: "Test Free Game",
+      title: "Unclaimed Epic Game",
       store: "epic",
       claimed: false,
       url: "https://store.epicgames.com",
+    },
+    {
+      id: "epic-2",
+      title: "Claimed Epic Game",
+      store: "epic",
+      claimed: true,
+      url: "https://store.epicgames.com",
+    },
+    {
+      id: "steam-1",
+      title: "Unconnected Steam Game",
+      store: "steam",
+      claimed: false,
+      url: "https://store.steampowered.com",
     },
   ],
 };
@@ -83,9 +97,37 @@ describe("gamesfree-panel", () => {
     expect(el.shadowRoot?.querySelector(".ha-topbar")).not.toBeNull();
     expect(el.shadowRoot?.querySelector(".ha-nav-strip")).not.toBeNull();
     expect(el.shadowRoot?.querySelector(".ha-dock-action")).not.toBeNull();
-    expect(el.shadowRoot?.textContent).toContain("1 Free Game Available");
+    expect(el.shadowRoot?.textContent).toContain("2 Free Games Available");
 
-    // Open Steam Connect modal and verify QR image renders
+    // Switch to Offers tab and verify default filters (unclaimed + connected stores only)
+    const navBtns = Array.from(
+      el.shadowRoot?.querySelectorAll(".ha-nav-strip button") || [],
+    ) as HTMLButtonElement[];
+    navBtns.find((b) => b.textContent?.includes("Offers"))?.click();
+    await el.updateComplete;
+
+    expect(el.shadowRoot?.textContent).toContain("Unclaimed Epic Game");
+    expect(el.shadowRoot?.textContent).not.toContain("Claimed Epic Game");
+    expect(el.shadowRoot?.textContent).not.toContain("Unconnected Steam Game");
+
+    // Toggle off Connected Accounts Only & switch to All
+    const filterBtns = Array.from(
+      el.shadowRoot?.querySelectorAll(".ha-subtab") || [],
+    ) as HTMLButtonElement[];
+    filterBtns.find((b) => b.textContent?.includes("Connected Accounts Only"))?.click();
+    await el.updateComplete;
+    expect(el.shadowRoot?.textContent).toContain("Unconnected Steam Game");
+
+    const allBtn = Array.from(
+      el.shadowRoot?.querySelectorAll(".ha-subtab") || [],
+    ) as HTMLButtonElement[];
+    allBtn.find((b) => b.textContent?.trim().startsWith("All ("))?.click();
+    await el.updateComplete;
+    expect(el.shadowRoot?.textContent).toContain("Claimed Epic Game");
+
+    // Switch back to Overview, open Steam Connect modal, and verify QR image renders
+    navBtns.find((b) => b.textContent?.includes("Overview"))?.click();
+    await el.updateComplete;
     const connectBtns = Array.from(
       el.shadowRoot?.querySelectorAll("button") || [],
     ) as HTMLButtonElement[];

@@ -22,12 +22,12 @@ function renderMethodPills(
   onSelect: (id: string) => void,
 ): TemplateResult {
   return html`
-    <div class="gf-pill-row" role="tablist">
+    <div class="ha-subtabs" role="tablist">
       ${options.map(
         (opt) => html`
           <button
             type="button"
-            class="gf-pill ${active === opt.id ? "active" : ""}"
+            class="ha-subtab ${active === opt.id ? "active" : ""}"
             @click=${() => onSelect(opt.id)}
           >
             ${opt.label}

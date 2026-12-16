@@ -85,6 +85,9 @@
     },
     "abort": {
       "already_configured": "GamesFree ist bereits eingerichtet."
+    },
+    "progress": {
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
     }
   },
   "options": {

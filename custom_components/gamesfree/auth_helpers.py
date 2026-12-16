@@ -372,7 +372,13 @@ async def steam_refresh_cookies(
     for transfer in payload.get("transfer_info") or []:
         url = str(transfer.get("url", ""))
         params = transfer.get("params") or {}
-        if "store.steampowered.com" in url or "steampowered.com" in url:
+        from urllib.parse import urlparse
+
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme == "https" and (
+            host == "steampowered.com" or host.endswith(".steampowered.com")
+        ):
             try:
                 async with session.post(
                     url,

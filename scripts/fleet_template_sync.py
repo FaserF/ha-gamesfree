@@ -596,7 +596,10 @@ def apply_sync_to_clone(
     try:
         from scripts.render_readme import is_readme_managed, render_readme
     except ImportError:
-        from render_readme import is_readme_managed, render_readme  # type: ignore[import-not-found,no-redef]
+        from render_readme import (  # type: ignore[import-not-found,no-redef]
+            is_readme_managed,
+            render_readme,
+        )
 
     if is_readme_managed(clone_path):
         readme_path = clone_path / "README.md"

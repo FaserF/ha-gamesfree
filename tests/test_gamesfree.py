@@ -246,3 +246,41 @@ async def test_ensure_marketplace_repo() -> None:
 
     assert await async_ensure_marketplace_repo(hass) is True
     manager.async_register_repository.assert_awaited_once_with("FaserF/ha-gamesfree", "integration")
+
+
+def test_gamesfree_entity_device_hierarchy() -> None:
+    """Test GamesFreeEntity resolves parent devices via async_get_device."""
+    import importlib
+    import sys
+
+    import custom_components.gamesfree.entity as ent_mod
+
+    class _DummyCoordEntity:
+        def __class_getitem__(cls, _item: object) -> type:
+            return cls
+
+        def __init__(self, coordinator: object) -> None:
+            self.coordinator = coordinator
+
+    coord = MagicMock()
+    coord.entry.entry_id = "entry1"
+    parent_dev = MagicMock()
+    parent_dev.id = "dev_parent_1"
+    dev_reg = MagicMock()
+    dev_reg.async_get_device.return_value = parent_dev
+
+    uc_mod = sys.modules["homeassistant.helpers.update_coordinator"]
+    with patch.object(uc_mod, "CoordinatorEntity", _DummyCoordEntity, create=True):
+        importlib.reload(ent_mod)
+        with patch.object(ent_mod.dr, "async_get", return_value=dev_reg):
+            ent_mod.GamesFreeEntity(coord)
+            dev_reg.async_get_device.assert_not_called()
+
+            ent_mod.GamesFreeEntity(coord, store_id="epic")
+            dev_reg.async_get_device.assert_called_with(identifiers={("gamesfree", "entry1")})
+
+            ent_mod.GamesFreeEntity(
+                coord, store_id="epic", account_id="default", account_label="Primary"
+            )
+            dev_reg.async_get_device.assert_called_with(identifiers={("gamesfree", "entry1_epic")})
+    importlib.reload(ent_mod)

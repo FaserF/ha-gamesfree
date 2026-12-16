@@ -167,16 +167,16 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         raw_accounts = dict(
             self.entry.options.get(CONF_ACCOUNTS, self.entry.data.get(CONF_ACCOUNTS, {})) or {}
         )
-        accounts = self.get_store_accounts(store_id)
         updated: list[dict[str, Any]] = []
-        for acct in accounts:
+        for acct in self.get_store_accounts(store_id):
             entry_acct = dict(acct)
             if entry_acct["id"] == account_id:
                 entry_acct["auto_claim"] = bool(enabled)
             updated.append(entry_acct)
         raw_accounts[store_id] = updated
-        new_options = {**self.entry.options, CONF_ACCOUNTS: raw_accounts}
-        self.hass.config_entries.async_update_entry(self.entry, options=new_options)
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**self.entry.options, CONF_ACCOUNTS: raw_accounts}
+        )
 
     @property
     def cron_schedule(self) -> str:
@@ -379,11 +379,9 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 accounts = [a for a in accounts if a["id"] == account_filter]
             if not accounts:
                 continue
-
             store_games: list[FreeGame] | None = (
                 [g for g in games if g.store == store_id] if games is not None else None
             )
-
             for acct in accounts:
                 acct_id = acct["id"]
                 is_scheduled = store_filter is None and account_filter is None
@@ -401,13 +399,11 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     continue
                 if store_games is None:
                     store_games = await client.fetch_free_games()
-
                 acct_key = f"{store_id}:{acct_id}"
                 acct_entry = acct_history.setdefault(
                     acct_key, {"claimed_count": 0, "claimed_games": []}
                 )
                 known_acct_ids = {item.get("id") for item in acct_entry.get("claimed_games", [])}
-
                 for game in store_games:
                     if game.claimed or game.id in known_acct_ids:
                         continue
@@ -476,11 +472,8 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         await self._send_notification(res)
 
     async def _send_notification(self, res: ClaimResult) -> None:
-        notify_service = str(
-            self.entry.options.get(
-                CONF_NOTIFY_SERVICE, self.entry.data.get(CONF_NOTIFY_SERVICE, "")
-            )
-        ).strip()
+        raw = self.entry.options.get(CONF_NOTIFY_SERVICE, self.entry.data.get(CONF_NOTIFY_SERVICE))
+        notify_service = str(raw or "").strip()
         if not notify_service or "." not in notify_service:
             return
         domain, service = notify_service.split(".", 1)
@@ -489,10 +482,7 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             message += f"\nRedeem Code: {res.redeem_code}"
         try:
             await self.hass.services.async_call(
-                domain,
-                service,
-                {"title": "GamesFree", "message": message},
-                blocking=False,
+                domain, service, {"title": "GamesFree", "message": message}, blocking=False
             )
         except Exception as err:
             _LOGGER.warning("Failed to send notification via %s: %s", notify_service, err)

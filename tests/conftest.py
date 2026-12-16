@@ -53,3 +53,11 @@ if "segno" not in sys.modules:
         _segno_mod.make = _fake_make_qr  # type: ignore[attr-defined]
         _segno_mod.make_qr = _fake_make_qr  # type: ignore[attr-defined]
         sys.modules["segno"] = _segno_mod
+
+if "croniter" not in sys.modules:
+    try:
+        import croniter  # noqa: F401
+    except ImportError:
+        _croniter_mod = ModuleType("croniter")
+        _croniter_mod.croniter = MagicMock()  # type: ignore[attr-defined]
+        sys.modules["croniter"] = _croniter_mod

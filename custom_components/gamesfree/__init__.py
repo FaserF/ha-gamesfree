@@ -142,7 +142,7 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
                     "name": "gamesfree-panel",
                     "embed_iframe": False,
                     "trust_external": False,
-                    "js_url": f"{FRONTEND_STATIC_PATH}/gamesfree-panel.js",
+                    "module_url": f"{FRONTEND_STATIC_PATH}/gamesfree-panel.js",
                 }
             },
             require_admin=False,

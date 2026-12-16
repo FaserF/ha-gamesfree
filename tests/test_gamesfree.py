@@ -249,7 +249,7 @@ async def test_ensure_marketplace_repo() -> None:
 
 
 def test_gamesfree_entity_device_hierarchy() -> None:
-    """Test GamesFreeEntity resolves parent devices via async_get_device."""
+    """Test GamesFreeEntity resolves parent devices via async_get_device_by_identifier."""
     import importlib
     import sys
 
@@ -267,20 +267,24 @@ def test_gamesfree_entity_device_hierarchy() -> None:
     parent_dev = MagicMock()
     parent_dev.id = "dev_parent_1"
     dev_reg = MagicMock()
-    dev_reg.async_get_device.return_value = parent_dev
+    dev_reg.async_get_device_by_identifier.return_value = parent_dev
 
     uc_mod = sys.modules["homeassistant.helpers.update_coordinator"]
     with patch.object(uc_mod, "CoordinatorEntity", _DummyCoordEntity, create=True):
         importlib.reload(ent_mod)
         with patch.object(ent_mod.dr, "async_get", return_value=dev_reg):
             ent_mod.GamesFreeEntity(coord)
-            dev_reg.async_get_device.assert_not_called()
+            dev_reg.async_get_device_by_identifier.assert_not_called()
 
             ent_mod.GamesFreeEntity(coord, store_id="epic")
-            dev_reg.async_get_device.assert_called_with(identifiers={("gamesfree", "entry1")})
+            dev_reg.async_get_device_by_identifier.assert_called_with(
+                ("gamesfree", "entry1"), "entry1"
+            )
 
             ent_mod.GamesFreeEntity(
                 coord, store_id="epic", account_id="default", account_label="Primary"
             )
-            dev_reg.async_get_device.assert_called_with(identifiers={("gamesfree", "entry1_epic")})
+            dev_reg.async_get_device_by_identifier.assert_called_with(
+                ("gamesfree", "entry1_epic"), "entry1"
+            )
     importlib.reload(ent_mod)

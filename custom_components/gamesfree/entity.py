@@ -29,8 +29,9 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
         if store_id and account_id:
             store_name = STORE_LABELS.get(store_id, store_id)
             acct_name = account_label or account_id
-            parent = dr.async_get(coordinator.hass).async_get_device(
-                identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}")}
+            parent = dr.async_get(coordinator.hass).async_get_device_by_identifier(
+                (DOMAIN, f"{coordinator.entry.entry_id}_{store_id}"),
+                coordinator.entry.entry_id,
             )
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}_{account_id}")},
@@ -43,8 +44,9 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
                 entry_type=DeviceEntryType.SERVICE,
             )
         elif store_id:
-            parent = dr.async_get(coordinator.hass).async_get_device(
-                identifiers={(DOMAIN, coordinator.entry.entry_id)}
+            parent = dr.async_get(coordinator.hass).async_get_device_by_identifier(
+                (DOMAIN, coordinator.entry.entry_id),
+                coordinator.entry.entry_id,
             )
             self._attr_device_info = DeviceInfo(
                 identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}")},

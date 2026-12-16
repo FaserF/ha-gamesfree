@@ -67,7 +67,39 @@ class GamesFreeStatusView(HomeAssistantView):
             return self.json({"configured": False, "stores": {}, "history": {}})
         coord = coordinators[0]
         data = coord.data or {}
-        epic_store = (data.get("stores") or {}).get(STORE_EPIC, {})
+        raw_stores = data.get("stores") or {}
+        stores_list: list[dict[str, Any]] = []
+        offers_list: list[dict[str, Any]] = []
+        for sid in coord.enabled_stores:
+            sdata = raw_stores.get(sid) or {}
+            games = sdata.get("games") or []
+            unclaimed = sum(1 for g in games if not g.get("claimed"))
+            claimed = sum(1 for g in games if g.get("claimed"))
+            stores_list.append(
+                {
+                    "store": sid,
+                    "label": STORE_LABELS.get(sid, sid),
+                    "configured": bool(sdata.get("has_credentials")),
+                    "authenticated": bool(sdata.get("authenticated")),
+                    "auto_claim": coord.is_store_auto_claim(sid),
+                    "unclaimed_count": unclaimed,
+                    "claimed_count": claimed,
+                }
+            )
+            for g in games:
+                offers_list.append(
+                    {
+                        "id": g.get("id"),
+                        "title": g.get("title", "Free Game"),
+                        "store": sid,
+                        "claimed": bool(g.get("claimed")),
+                        "url": g.get("url", ""),
+                        "expires_at": g.get("end_date", ""),
+                        "image_url": g.get("image_url", ""),
+                    }
+                )
+        legacy_addon = data.get("legacy_addon") or {}
+        epic_store = raw_stores.get(STORE_EPIC, {})
         return self.json(
             {
                 "configured": True,
@@ -86,6 +118,11 @@ class GamesFreeStatusView(HomeAssistantView):
                     STORE_UNREAL: EPIC_OAUTH_LOGIN_URL,
                 },
                 "store_labels": STORE_LABELS,
+                "stores": stores_list,
+                "offers": offers_list,
+                "legacy_addon_detected": bool(
+                    legacy_addon.get("found") and legacy_addon.get("running")
+                ),
                 "data": data,
             }
         )

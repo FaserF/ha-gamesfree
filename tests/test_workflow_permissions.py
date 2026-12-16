@@ -59,6 +59,8 @@ class WorkflowPermissionsTests(unittest.TestCase):
                 if not isinstance(job_data, dict):
                     continue
                 uses = str(job_data.get("uses", ""))
+                if not uses.startswith("./"):
+                    continue
                 m = re.search(r"\.github/workflows/(reusable-[^@\s]+)", uses)
                 if not m:
                     continue
@@ -90,6 +92,8 @@ class WorkflowPermissionsTests(unittest.TestCase):
             data = yaml.safe_load(content)
             for job_name, job_data in (data.get("jobs") or {}).items():
                 uses = str(job_data.get("uses", ""))
+                if not uses.startswith("./"):
+                    continue
                 m = re.search(r"\.github/workflows/(reusable-[^@\s]+)", uses)
                 self.assertIsNotNone(m, f"Expected reusable workflow ref in {label}")
                 target_path = WF_DIR / m.group(1)

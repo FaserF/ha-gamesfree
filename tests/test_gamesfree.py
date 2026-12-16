@@ -288,3 +288,43 @@ def test_gamesfree_entity_device_hierarchy() -> None:
                 ("gamesfree", "entry1_epic"), "entry1"
             )
     importlib.reload(ent_mod)
+
+
+def test_upsert_and_remove_account_in_entry() -> None:
+    """Test account upsert and removal helpers in auth_helpers."""
+    from custom_components.gamesfree.auth_helpers import (
+        remove_account_from_entry,
+        upsert_account_in_entry,
+    )
+
+    hass = MagicMock()
+    entry = MagicMock()
+    entry.options = {}
+    entry.data = {}
+
+    upsert_account_in_entry(
+        hass,
+        entry,
+        "epic",
+        "alt",
+        "Alt Account",
+        [{"id": "default", "label": "Primary", "auto_claim": False, "credentials": {}}],
+        {"token": "tok_alt"},
+        {"epic": {"token": "tok_primary"}},
+        auto_claim=True,
+    )
+    opts = hass.config_entries.async_update_entry.call_args.kwargs["options"]
+    assert len(opts["accounts"]["epic"]) == 2
+    assert opts["accounts"]["epic"][1]["id"] == "alt"
+    assert opts["accounts"]["epic"][1]["auto_claim"] is True
+
+    remove_account_from_entry(
+        hass,
+        entry,
+        "epic",
+        "alt",
+        opts["accounts"]["epic"],
+        opts["credentials"],
+    )
+    opts2 = hass.config_entries.async_update_entry.call_args.kwargs["options"]
+    assert [a["id"] for a in opts2["accounts"]["epic"]] == ["default"]

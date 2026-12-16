@@ -121,7 +121,7 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
     if not hass.data.get(_FRONTEND_REGISTERED_KEY):
         panel_dir = Path(__file__).parent / "static" / "panel"
         if not (panel_dir / "gamesfree-panel.js").is_file():
-            panel_dir = Path(__file__).parent / "frontend"
+            _LOGGER.warning("GamesFree frontend bundle not found at %s", panel_dir)
         await hass.http.async_register_static_paths(
             [StaticPathConfig(FRONTEND_STATIC_PATH, str(panel_dir), cache_headers=True)]
         )

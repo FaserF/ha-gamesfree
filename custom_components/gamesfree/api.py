@@ -68,6 +68,7 @@ class GamesFreeStatusView(HomeAssistantView):
         coord = coordinators[0]
         data = coord.data or {}
         raw_stores = data.get("stores") or {}
+        raw_accounts = data.get("accounts") or {}
         stores_list: list[dict[str, Any]] = []
         offers_list: list[dict[str, Any]] = []
         for sid in coord.enabled_stores:
@@ -75,6 +76,24 @@ class GamesFreeStatusView(HomeAssistantView):
             games = sdata.get("games") or []
             unclaimed = sum(1 for g in games if not g.get("claimed"))
             claimed = sum(1 for g in games if g.get("claimed"))
+            store_accounts = [
+                acct_data
+                for acct_data in raw_accounts.values()
+                if isinstance(acct_data, dict) and acct_data.get("store") == sid
+            ]
+            if not store_accounts:
+                store_accounts = [
+                    {
+                        "store": sid,
+                        "account_id": a["id"],
+                        "label": a["label"],
+                        "auto_claim": bool(a.get("auto_claim", False)),
+                        "has_credentials": bool(a.get("credentials")),
+                        "authenticated": bool(sdata.get("authenticated")),
+                        "claimed_count": 0,
+                    }
+                    for a in coord.get_store_accounts(sid)
+                ]
             stores_list.append(
                 {
                     "store": sid,
@@ -84,6 +103,8 @@ class GamesFreeStatusView(HomeAssistantView):
                     "auto_claim": coord.is_store_auto_claim(sid),
                     "unclaimed_count": unclaimed,
                     "claimed_count": claimed,
+                    "error": sdata.get("error", ""),
+                    "accounts": store_accounts,
                 }
             )
             for g in games:
@@ -281,7 +302,17 @@ class GamesFreeAuthView(HomeAssistantView):
             credentials,
             auto_claim=bool(auto_claim) if auto_claim is not None else None,
         )
-        return self.json({"store": store, "authenticated": valid})
+        payload: dict[str, Any] = {
+            "store": store,
+            "account_id": account_id,
+            "authenticated": valid,
+        }
+        if not valid:
+            payload["error"] = (
+                f"Could not validate {STORE_LABELS.get(store, store)} credentials. "
+                "Please check your code/credentials and try again."
+            )
+        return self.json(payload)
 
 
 class GamesFreeSteamQRView(HomeAssistantView):
@@ -366,7 +397,12 @@ class GamesFreeSteamCredentialsView(HomeAssistantView):
         if client_id and steam_id and guard_code:
             code_type = int(body.get("code_type", 3))
             ok = await steam_submit_guard_code(session, client_id, steam_id, guard_code, code_type)
-            return self.json({"submitted": ok})
+            if not ok:
+                return self.json(
+                    {"submitted": False, "error": "Steam Guard code rejected. Please try again."},
+                    status_code=400,
+                )
+            return self.json({"submitted": True})
 
         username = str(body.get("username", "")).strip()
         password = str(body.get("password", ""))
@@ -377,6 +413,28 @@ class GamesFreeSteamCredentialsView(HomeAssistantView):
             return self.json(res)
         except Exception as err:
             return self.json({"error": f"Steam login failed: {err}"}, status_code=502)
+
+
+class GamesFreeRemoveAccountView(HomeAssistantView):
+    """Remove a store account from the panel."""
+
+    url = "/api/gamesfree/account/remove"
+    name = "api:gamesfree:account_remove"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Handle POST /api/gamesfree/account/remove."""
+        hass: HomeAssistant = request.app["hass"]
+        coordinators = _get_coordinators(hass)
+        if not coordinators:
+            return self.json({"error": "Not configured"}, status_code=404)
+        body = await request.json()
+        store = str(body.get("store", "")).strip()
+        account_id = str(body.get("account_id", "")).strip()
+        if not store or not account_id:
+            return self.json({"error": "Missing store or account_id"}, status_code=400)
+        await coordinators[0].async_remove_account(store, account_id)
+        return self.json({"removed": True, "store": store, "account_id": account_id})
 
 
 class GamesFreeMigrateView(HomeAssistantView):
@@ -405,4 +463,5 @@ def async_register_api_views(hass: HomeAssistant) -> None:
     hass.http.register_view(GamesFreeSteamQRView())
     hass.http.register_view(GamesFreeSteamPollView())
     hass.http.register_view(GamesFreeSteamCredentialsView())
+    hass.http.register_view(GamesFreeRemoveAccountView())
     hass.http.register_view(GamesFreeMigrateView())

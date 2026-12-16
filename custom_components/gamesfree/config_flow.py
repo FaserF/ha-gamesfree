@@ -20,8 +20,9 @@ from homeassistant.helpers.selector import (
 )
 
 from .auth_helpers import (
-    EPIC_OAUTH_LOGIN_URL,
-    GOG_OAUTH_LOGIN_URL,
+    auth_guide_text as _auth_guide_text,
+)
+from .auth_helpers import (
     exchange_epic_code,
     exchange_gog_code,
     get_epic_fallback_credentials,
@@ -92,38 +93,6 @@ def _default_auth_method(store_id: str, browserless_url: str = "") -> str:
         STORE_GOG: "oauth",
         STORE_PRIME: "credentials" if browserless_url else "disabled",
     }.get(store_id, "cookie")
-
-
-def _auth_guide_text(store_id: str, browserless_url: str = "", qr_uri: str = "") -> str:
-    if store_id == STORE_STEAM:
-        qr_block = f"\n\n![Steam QR Code]({qr_uri})\n" if qr_uri else ""
-        return (
-            "Scan the QR code with your Steam Mobile App and click Submit, "
-            "or switch to Username + Password + Steam Guard below." + qr_block
-        )
-    if store_id == STORE_EPIC:
-        return (
-            f"1. Open [Epic Games Login]({EPIC_OAUTH_LOGIN_URL}) and sign in.\n"
-            "2. Copy the shown `authorizationCode` (or the entire JSON text) and paste it below."
-        )
-    if store_id == STORE_UNREAL:
-        return (
-            "Fab / Unreal Engine uses your Epic Games account. Keep **Use Epic Games Account** "
-            f"selected, or sign in separately via [Epic Games Login]({EPIC_OAUTH_LOGIN_URL})."
-        )
-    if store_id == STORE_GOG:
-        return (
-            f"1. Open [GOG Login]({GOG_OAUTH_LOGIN_URL}) and sign in.\n"
-            "2. After redirect to a blank `embed.gog.com` page, copy the full URL from your browser address bar and paste it below."
-        )
-    if browserless_url:
-        return (
-            "Sign in with your Amazon Prime email, password, and optional 2FA code via Browserless."
-        )
-    return (
-        "Amazon Prime Gaming does not provide a public OAuth/QR login. "
-        "Configure a **Browserless URL** in General Options to enable Prime login, or use the Advanced Cookie fallback."
-    )
 
 
 def _auth_schema(store_id: str, existing: dict[str, Any], browserless_url: str = "") -> vol.Schema:

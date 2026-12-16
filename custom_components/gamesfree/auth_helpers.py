@@ -445,3 +445,107 @@ def get_epic_fallback_credentials(entry: ConfigEntry) -> dict[str, Any]:
                 return dict(acct["credentials"])
     all_creds = entry.options.get(CONF_CREDENTIALS, entry.data.get(CONF_CREDENTIALS, {}))
     return dict(all_creds.get(STORE_EPIC) or {})
+
+
+def remove_account_from_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    store_id: str,
+    account_id: str,
+    accounts: list[dict[str, Any]],
+    credentials: dict[str, dict[str, Any]],
+) -> None:
+    """Remove an account from config entry options."""
+    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {})
+    raw_accounts[store_id] = [a for a in accounts if a["id"] != account_id]
+    new_creds = dict(credentials)
+    if account_id == "default":
+        new_creds.pop(store_id, None)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={**entry.options, CONF_ACCOUNTS: raw_accounts, CONF_CREDENTIALS: new_creds},
+    )
+
+
+def upsert_account_in_entry(
+    hass: HomeAssistant,
+    entry: ConfigEntry,
+    store_id: str,
+    account_id: str,
+    label: str,
+    accounts: list[dict[str, Any]],
+    credentials: dict[str, Any],
+    all_credentials: dict[str, dict[str, Any]],
+    auto_claim: bool | None = None,
+) -> None:
+    """Insert or update a store account in config entry options."""
+    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {})
+    found = False
+    updated: list[dict[str, Any]] = []
+    for acct in accounts:
+        if acct["id"] == account_id:
+            found = True
+            updated.append(
+                {
+                    "id": account_id,
+                    "label": label or acct["label"],
+                    "auto_claim": (
+                        bool(auto_claim)
+                        if auto_claim is not None
+                        else bool(acct.get("auto_claim", False))
+                    ),
+                    "credentials": dict(credentials),
+                }
+            )
+        else:
+            updated.append(dict(acct))
+    if not found:
+        updated.append(
+            {
+                "id": account_id,
+                "label": label or account_id,
+                "auto_claim": bool(auto_claim) if auto_claim is not None else False,
+                "credentials": dict(credentials),
+            }
+        )
+    raw_accounts[store_id] = updated
+    new_creds = dict(all_credentials)
+    if account_id == "default" or store_id not in new_creds:
+        new_creds[store_id] = dict(credentials)
+    hass.config_entries.async_update_entry(
+        entry,
+        options={**entry.options, CONF_ACCOUNTS: raw_accounts, CONF_CREDENTIALS: new_creds},
+    )
+
+
+def auth_guide_text(store_id: str, browserless_url: str = "", qr_uri: str = "") -> str:
+    """Return user-facing setup instructions for a store config flow step."""
+    if store_id == "steam":
+        qr_block = f"\n\n![Steam QR Code]({qr_uri})\n" if qr_uri else ""
+        return (
+            "Scan the QR code with your Steam Mobile App and click Submit, "
+            "or switch to Username + Password + Steam Guard below." + qr_block
+        )
+    if store_id == STORE_EPIC:
+        return (
+            f"1. Open [Epic Games Login]({EPIC_OAUTH_LOGIN_URL}) and sign in.\n"
+            "2. Copy the shown `authorizationCode` (or the entire JSON text) and paste it below."
+        )
+    if store_id == "unreal":
+        return (
+            "Fab / Unreal Engine uses your Epic Games account. Keep **Use Epic Games Account** "
+            f"selected, or sign in separately via [Epic Games Login]({EPIC_OAUTH_LOGIN_URL})."
+        )
+    if store_id == "gog":
+        return (
+            f"1. Open [GOG Login]({GOG_OAUTH_LOGIN_URL}) and sign in.\n"
+            "2. After redirect to a blank `embed.gog.com` page, copy the full URL from your browser address bar and paste it below."
+        )
+    if browserless_url:
+        return (
+            "Sign in with your Amazon Prime email, password, and optional 2FA code via Browserless."
+        )
+    return (
+        "Amazon Prime Gaming does not provide a public OAuth/QR login. "
+        "Configure a **Browserless URL** in General Options to enable Prime login, or use the Advanced Cookie fallback."
+    )

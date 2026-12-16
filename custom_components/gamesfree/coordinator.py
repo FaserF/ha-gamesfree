@@ -13,7 +13,11 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from .auth_helpers import persist_refreshed_credentials
+from .auth_helpers import (
+    persist_refreshed_credentials,
+    remove_account_from_entry,
+    upsert_account_in_entry,
+)
 from .const import (
     ALL_STORES,
     CONF_ACCOUNTS,
@@ -496,49 +500,16 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         auto_claim: bool | None = None,
     ) -> bool:
         """Add or update an account for a store, validate auth, and refresh."""
-        raw_accounts = dict(
-            self.entry.options.get(CONF_ACCOUNTS, self.entry.data.get(CONF_ACCOUNTS, {})) or {}
-        )
-        accounts = self.get_store_accounts(store_id)
-        found = False
-        updated: list[dict[str, Any]] = []
-        for acct in accounts:
-            if acct["id"] == account_id:
-                found = True
-                updated.append(
-                    {
-                        "id": account_id,
-                        "label": label or acct["label"],
-                        "auto_claim": (
-                            bool(auto_claim)
-                            if auto_claim is not None
-                            else bool(acct.get("auto_claim", False))
-                        ),
-                        "credentials": dict(credentials),
-                    }
-                )
-            else:
-                updated.append(dict(acct))
-        if not found:
-            updated.append(
-                {
-                    "id": account_id,
-                    "label": label or account_id,
-                    "auto_claim": bool(auto_claim) if auto_claim is not None else False,
-                    "credentials": dict(credentials),
-                }
-            )
-        raw_accounts[store_id] = updated
-        new_creds = dict(self.credentials)
-        if account_id == "default" or store_id not in new_creds:
-            new_creds[store_id] = dict(credentials)
-        self.hass.config_entries.async_update_entry(
+        upsert_account_in_entry(
+            self.hass,
             self.entry,
-            options={
-                **self.entry.options,
-                CONF_ACCOUNTS: raw_accounts,
-                CONF_CREDENTIALS: new_creds,
-            },
+            store_id,
+            account_id,
+            label,
+            self.get_store_accounts(store_id),
+            credentials,
+            self.credentials,
+            auto_claim=auto_claim,
         )
         await self.async_request_refresh()
         client = create_store_client(
@@ -556,6 +527,19 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Update primary credentials for a store in config entry options and validate."""
         label = str(credentials.get("username") or credentials.get("steam_id") or "Primary").strip()
         return await self.async_upsert_account(store_id, "default", label, credentials)
+
+    async def async_remove_account(self, store_id: str, account_id: str) -> bool:
+        """Remove or clear credentials for a store account."""
+        remove_account_from_entry(
+            self.hass,
+            self.entry,
+            store_id,
+            account_id,
+            self.get_store_accounts(store_id),
+            self.credentials,
+        )
+        await self.async_request_refresh()
+        return True
 
     async def async_import_legacy_addon(self, stop_addon: bool = True) -> dict[str, Any]:
         """Import configuration and session from legacy epicgamesfree add-on."""

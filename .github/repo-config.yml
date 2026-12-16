@@ -1,0 +1,43 @@
+type: ha-integration
+profile: full
+
+ha_integration:
+  domain: gamesfree
+  categories:
+    - gaming
+  min_ha_version: "2026.12.0"
+
+frontend:
+  enabled: true
+  mode: ha-panel
+
+readme:
+  managed: true
+  title: "GamesFree"
+  tagline: "Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab."
+  docs_url: "https://faserf.github.io/ha-gamesfree/"
+  quick_links: true
+  show_support: true
+  show_agent_commands: true
+
+pages:
+  enabled: true
+
+issue_templates:
+  enabled: true
+
+renovate:
+  enabled: true
+
+releases:
+  enabled: true
+  semantic: true
+  draft: false
+  version_scheme: auto
+  changelog_file: false
+  post_dev_bump: true
+  auto_beta: true
+
+permissions:
+  admins:
+    - FaserF

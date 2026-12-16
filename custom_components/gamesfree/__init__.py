@@ -119,9 +119,11 @@ async def async_ensure_marketplace_repo(
 async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> None:
     """Register static frontend assets and optional sidebar panel."""
     if not hass.data.get(_FRONTEND_REGISTERED_KEY):
-        frontend_dir = Path(__file__).parent / "frontend"
+        panel_dir = Path(__file__).parent / "static" / "panel"
+        if not (panel_dir / "gamesfree-panel.js").is_file():
+            panel_dir = Path(__file__).parent / "frontend"
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(FRONTEND_STATIC_PATH, str(frontend_dir), cache_headers=False)]
+            [StaticPathConfig(FRONTEND_STATIC_PATH, str(panel_dir), cache_headers=True)]
         )
         async_register_api_views(hass)
         hass.data[_FRONTEND_REGISTERED_KEY] = True

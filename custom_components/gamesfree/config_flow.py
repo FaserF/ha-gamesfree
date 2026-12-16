@@ -6,7 +6,7 @@ from typing import Any
 
 import voluptuous as vol
 from croniter import croniter
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
@@ -31,6 +31,7 @@ from .auth_helpers import (
     steam_qr_start,
     steam_submit_guard_code,
 )
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     ALL_STORES,
     CONF_ACCOUNTS,
@@ -227,7 +228,7 @@ async def _resolve_native_auth(
     return ({"cookie": cookie} if cookie else {}), None
 
 
-class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
+class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for GamesFree."""
 
     VERSION = 1
@@ -278,7 +279,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                 if user_input.get("configure_auth_now", False) and stores:
                     self._auth_queue = list(stores)
                     return await self.async_step_store_auth()
-                return self.async_create_entry(title="GamesFree", data=self._pending_data)
+                return await self.async_finish_with_privacy(title="GamesFree", data=self._pending_data)
 
         default_auto = addon_data.auto_claim if addon_data.found else False
         default_cron = addon_data.cron_schedule if addon_data.found else DEFAULT_CRON_SCHEDULE
@@ -318,7 +319,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Configure authentication for each selected store sequentially."""
         if not self._auth_queue:
-            return self.async_create_entry(title="GamesFree", data=self._pending_data)
+            return await self.async_finish_with_privacy(title="GamesFree", data=self._pending_data)
         store_id = self._auth_queue[0]
         errors: dict[str, str] = {}
         browserless_url = str(self._pending_data.get(CONF_BROWSERLESS_URL, ""))
@@ -352,7 +353,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._flow_state.clear()
                 self._auth_queue.pop(0)
                 if not self._auth_queue:
-                    return self.async_create_entry(title="GamesFree", data=self._pending_data)
+                    return await self.async_finish_with_privacy(title="GamesFree", data=self._pending_data)
                 return await self.async_step_store_auth()
 
         qr_uri = (self._flow_state.get("steam_qr") or {}).get("qr_svg_data_uri", "")
@@ -402,7 +403,7 @@ class GamesFreeConfigFlow(ConfigFlow, domain=DOMAIN):
         return GamesFreeOptionsFlow()
 
 
-class GamesFreeOptionsFlow(OptionsFlow):
+class GamesFreeOptionsFlow(BaseOptionsFlow):
     """Handle GamesFree options with menu for general settings and store logins."""
 
     def __init__(self) -> None:

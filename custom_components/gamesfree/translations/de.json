@@ -62,6 +62,13 @@
           "oauth_code": "Epic Autorisierungscode (nur bei separatem Konto)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
         }
+      },
+      "privacy": {
+        "title": "Datenverarbeitung & Datenschutz",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "data": {
+          "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
+        }
       }
     },
     "error": {
@@ -71,7 +78,10 @@
       "qr_expired": "QR-Code abgelaufen. Ein neuer QR-Code wurde erzeugt — bitte erneut scannen.",
       "steam_guard_required": "Bitte gib deinen Steam Guard 2FA-Code ein (oder bestätige in der Steam App) und klicke auf Weiter.",
       "epic_not_configured": "Epic Games Konto ist noch nicht verbunden. Verbinde zuerst Epic Games oder wähle Separater Epic Login.",
-      "browserless_required": "Amazon Prime Gaming benötigt eine Browserless-URL in den allgemeinen Optionen (Amazon bietet keinen öffentlichen OAuth/QR-Login)."
+      "browserless_required": "Amazon Prime Gaming benötigt eine Browserless-URL in den allgemeinen Optionen (Amazon bietet keinen öffentlichen OAuth/QR-Login).",
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "cannot_connect": "Verbindung fehlgeschlagen. Bitte Host, Netzwerk oder Dienst prüfen.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "abort": {
       "already_configured": "GamesFree ist bereits eingerichtet."

@@ -38,3 +38,18 @@ if "homeassistant" not in sys.modules:
             mod = ModuleType(mod_name)
             mod.__getattr__ = lambda _name: MagicMock()  # type: ignore[method-assign]
             sys.modules[mod_name] = mod
+
+if "segno" not in sys.modules:
+    try:
+        import segno  # noqa: F401
+    except ImportError:
+        _segno_mod = ModuleType("segno")
+
+        def _fake_make_qr(_data: object, **_kwargs: object) -> MagicMock:
+            qr = MagicMock()
+            qr.svg_data_uri.return_value = "data:image/svg+xml;base64,PHN2Zy8+"
+            return qr
+
+        _segno_mod.make = _fake_make_qr  # type: ignore[attr-defined]
+        _segno_mod.make_qr = _fake_make_qr  # type: ignore[attr-defined]
+        sys.modules["segno"] = _segno_mod

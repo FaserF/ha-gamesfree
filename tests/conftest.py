@@ -47,6 +47,7 @@ if "segno" not in sys.modules:
 
         def _fake_make_qr(_data: object, **_kwargs: object) -> MagicMock:
             qr = MagicMock()
+            qr.svg_inline.return_value = "<svg/>"
             qr.svg_data_uri.return_value = "data:image/svg+xml;base64,PHN2Zy8+"
             return qr
 

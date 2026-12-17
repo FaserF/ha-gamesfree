@@ -17,7 +17,8 @@
   ],
   "dependencies": [
     "frontend",
-    "http"
+    "http",
+    "panel_custom"
   ],
   "documentation": "https://github.com/FaserF/ha-gamesfree",
   "integration_type": "service",

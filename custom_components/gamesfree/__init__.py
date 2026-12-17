@@ -129,26 +129,32 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
         async_register_api_views(hass)
         hass.data[_FRONTEND_REGISTERED_KEY] = True
 
-    if show_panel:
-        if PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
-            frontend.async_remove_panel(hass, PANEL_URL_PATH)
-        cache_bust = int(bundle_file.stat().st_mtime) if bundle_file.is_file() else VERSION
-        frontend.async_register_built_in_panel(
-            hass,
-            component_name="custom",
-            sidebar_title=PANEL_TITLE,
-            sidebar_icon=PANEL_ICON,
-            frontend_url_path=PANEL_URL_PATH,
-            config={
-                "_panel_custom": {
-                    "name": "gamesfree-panel",
-                    "embed_iframe": False,
-                    "trust_external": False,
-                    "module_url": f"{FRONTEND_STATIC_PATH}/gamesfree-panel.js?v={cache_bust}",
-                }
-            },
-            require_admin=False,
-        )
+    if PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
+        frontend.async_remove_panel(hass, PANEL_URL_PATH)
+    cache_bust = int(bundle_file.stat().st_mtime) if bundle_file.is_file() else VERSION
+    import inspect
+
+    from homeassistant.components import panel_custom
+
+    kwargs: dict[str, object] = {
+        "webcomponent_name": "gamesfree-panel",
+        "frontend_url_path": PANEL_URL_PATH,
+        "sidebar_title": PANEL_TITLE if show_panel else None,
+        "sidebar_icon": PANEL_ICON if show_panel else None,
+        "module_url": f"{FRONTEND_STATIC_PATH}/gamesfree-panel.js?v={cache_bust}",
+        "embed_iframe": False,
+        "trust_external": False,
+        "require_admin": False,
+        "config_panel_domain": DOMAIN,
+        "handle_safe_area": True,
+    }
+    try:
+        sig = inspect.signature(panel_custom.async_register_panel)
+        if not any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
+            kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
+    except (TypeError, ValueError):
+        pass
+    await panel_custom.async_register_panel(hass, **kwargs)  # type: ignore[arg-type]
 
 
 def _async_register_services(hass: HomeAssistant) -> None:

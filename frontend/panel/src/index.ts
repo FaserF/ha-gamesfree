@@ -6,7 +6,7 @@ import {
   renderHaNav,
   renderHaTopBar,
   type HaNavItem,
-} from "../../shared/ha-panel-shell.ts";
+} from "@faserf/ha-ui";
 import {
   fetchOpenGitHubIssues,
   haAboutStyles,
@@ -23,7 +23,7 @@ import {
   submitIntegrationOptionsFlow,
   type AboutViewState,
   type ConfigViewState,
-} from "../../shared/ha-ui/index.ts";
+} from "@faserf/ha-ui";
 import { renderAuthModal, type AuthModalCallbacks } from "./auth-modal.ts";
 import {
   createInitialAuthModalState,
@@ -863,7 +863,7 @@ export class GamesFreePanel extends LitElement {
     return html`
       ${renderHaTopBar({
         host: this,
-        title: repoMeta.title,
+        title: repoMeta.name || repoMeta.panelConfig?.title || "GamesFree",
         icon: GAMEPAD_ICON,
         actions: html`
           <button class="ha-ui-btn ha-desktop-action" ?disabled=${this._busy} @click=${() => void this._loadStatus()}>

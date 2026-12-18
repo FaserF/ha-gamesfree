@@ -1,5 +1,5 @@
 import { html, nothing, type TemplateResult } from "lit";
-import { renderGlassModal, renderStatusPill } from "../../shared/ha-ui/index.ts";
+import { renderGlassModal, renderStatusPill } from "@faserf/ha-ui";
 import type { AuthModalState, GamesFreeStatus } from "./types.ts";
 
 export interface AuthModalCallbacks {

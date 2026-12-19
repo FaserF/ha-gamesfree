@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
+pytest.importorskip("scripts.check_encoding", reason="Synced template script not present in this repo")
 from scripts.check_encoding import main, scan_directory, scan_text
 
 

@@ -11,7 +11,9 @@ from unittest import mock
 
 import pytest
 
-pytest.importorskip("scripts.generate_changelog", reason="Synced template script not present in this repo")
+pytest.importorskip(
+    "scripts.generate_changelog", reason="Synced template script not present in this repo"
+)
 from scripts import fleet_template_sync as fts
 from scripts import generate_changelog as gc
 from scripts import release_sync as rs

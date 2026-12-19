@@ -279,7 +279,9 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 if user_input.get("configure_auth_now", False) and stores:
                     self._auth_queue = list(stores)
                     return await self.async_step_store_auth()
-                return await self.async_finish_with_privacy(title="GamesFree", data=self._pending_data)
+                return await self.async_finish_with_privacy(
+                    title="GamesFree", data=self._pending_data
+                )
 
         default_auto = addon_data.auto_claim if addon_data.found else False
         default_cron = addon_data.cron_schedule if addon_data.found else DEFAULT_CRON_SCHEDULE
@@ -353,7 +355,9 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 self._flow_state.clear()
                 self._auth_queue.pop(0)
                 if not self._auth_queue:
-                    return await self.async_finish_with_privacy(title="GamesFree", data=self._pending_data)
+                    return await self.async_finish_with_privacy(
+                        title="GamesFree", data=self._pending_data
+                    )
                 return await self.async_step_store_auth()
 
         qr_uri = (self._flow_state.get("steam_qr") or {}).get("qr_svg_data_uri", "")

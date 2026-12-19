@@ -20,7 +20,7 @@
     "http",
     "panel_custom"
   ],
-  "documentation": "https://github.com/FaserF/ha-gamesfree",
+  "documentation": "https://faserf.github.io/ha-gamesfree/",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/FaserF/ha-gamesfree/issues",

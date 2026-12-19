@@ -22,43 +22,10 @@ Home Assistant custom integration to automatically track and claim free games fr
 <!-- readme:header-end -->
 
 <!-- readme:custom-start -->
-<!-- ha-marketplace:exclude-start -->
-<!-- ha-marketplace:exclude-end -->
+## ✨ Features
 
-Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.
-
-<!-- ha-marketplace:exclude-start -->
-## 📦 Installation
-
-### Home Assistant Marketplace (fka HACS) (Recommended)
-
-1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
-2. Search for **ha-gamesfree** (or add `https://github.com/FaserF/ha-gamesfree` as a custom repository).
-3. Download the integration and restart Home Assistant.
-4. Add the integration via **Settings → Devices & Services → Add Integration** (`gamesfree`).
-
-<!-- ha-marketplace:exclude-end -->
-
-## ❤️ Support This Project
-
-> Donations are completely voluntary and help cover test hardware and maintenance time.
-
-
-## 🤖 Autonomous Agent Commands
-
-Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
-
-- `@faserf-hermes-agent review` — Request an on-demand automated code review.
-- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
-- `@faserf-hermes-agent help` — Display supported commands and capabilities.
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-gamesfree/issues).
-
-## 📄 License
-
-Distributed under the [MIT License](LICENSE).
+- Automatically tracks and claims free games across Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.
+- Unified HA-UI Web Panel with dynamic entity overview, multi-step settings with info buttons, and documentation.
 <!-- readme:custom-end -->
 
 <!-- readme:install-start -->

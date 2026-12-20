@@ -120,8 +120,9 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
     """Register static frontend assets and optional sidebar panel."""
     panel_dir = Path(__file__).parent / "static" / "panel"
     bundle_file = panel_dir / "gamesfree-panel.js"
+    bundle_exists = await hass.async_add_executor_job(bundle_file.is_file)
     if not hass.data.get(_FRONTEND_REGISTERED_KEY):
-        if not bundle_file.is_file():
+        if not bundle_exists:
             _LOGGER.warning("GamesFree frontend bundle not found at %s", panel_dir)
         await hass.http.async_register_static_paths(
             [StaticPathConfig(FRONTEND_STATIC_PATH, str(panel_dir), cache_headers=False)]
@@ -131,7 +132,11 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
 
     if PANEL_URL_PATH in hass.data.get("frontend_panels", {}):
         frontend.async_remove_panel(hass, PANEL_URL_PATH)
-    cache_bust = int(bundle_file.stat().st_mtime) if bundle_file.is_file() else VERSION
+    cache_bust = (
+        int((await hass.async_add_executor_job(bundle_file.stat)).st_mtime)
+        if bundle_exists
+        else VERSION
+    )
     import inspect
 
     from homeassistant.components import panel_custom

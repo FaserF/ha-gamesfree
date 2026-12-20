@@ -18,6 +18,10 @@ EPIC_FREE_GAMES_BASE_URL = (
 )
 EPIC_FREE_GAMES_URL = f"{EPIC_FREE_GAMES_BASE_URL}?locale=en-US&country=DE&allowCountries=DE"
 EPIC_ACCOUNT_URL = "https://www.epicgames.com/id/api/authenticate"
+EPIC_QUICK_PURCHASE_URL = (
+    "https://orderprocessor-public-service-ecomprod01.ol.epicgames.com"
+    "/orderprocessor/api/shared/accounts/{account_id}/orders/quickPurchase"
+)
 EPIC_PURCHASE_PREVIEW_URL = "https://payment-website-pci.ol.epicgames.com/purchase/order-preview"
 EPIC_PURCHASE_CONFIRM_URL = "https://payment-website-pci.ol.epicgames.com/purchase/confirm-order"
 
@@ -43,14 +47,13 @@ class EpicStoreClient(StoreClient):
     def _cookies(self) -> dict[str, str]:
         cookie_str = str(self._credentials.get("cookie", "")).strip()
         cookies = parse_cookie_header(cookie_str)
-        # Support legacy raw EPIC_SSO values stored in token without polluting OAuth Bearer tokens.
         token = str(self._credentials.get("token", "")).strip()
         if token.startswith("EPIC_") and "EPIC_SSO" not in cookies and "=" not in token:
             cookies["EPIC_SSO"] = token
         return cookies
 
     async def fetch_free_games(self) -> list[FreeGame]:
-        """Fetch active promotional free games from Epic Games Store (with US fallback if DE is empty)."""
+        """Fetch active claimable free games from Epic Games Store (with US fallback)."""
         games: list[FreeGame] = []
         elements: list[dict[str, Any]] = []
         for country in ("DE", "US"):
@@ -67,7 +70,11 @@ class EpicStoreClient(StoreClient):
             )
             if elements:
                 break
+
         for item in elements:
+            # Skip non-purchasable code-redemption placeholders (e.g. Holiday mystery teasers).
+            if item.get("isCodeRedemptionOnly"):
+                continue
             promotions = item.get("promotions") or {}
             promotional_offers = promotions.get("promotionalOffers") or []
             if not promotional_offers:
@@ -108,6 +115,7 @@ class EpicStoreClient(StoreClient):
                     extra={
                         "namespace": item.get("namespace", ""),
                         "offer_id": item.get("id", ""),
+                        "code_redemption_only": bool(item.get("isCodeRedemptionOnly")),
                     },
                 )
             )
@@ -172,10 +180,29 @@ class EpicStoreClient(StoreClient):
             return False
 
     async def claim_game(self, game: FreeGame) -> ClaimResult:
-        """Claim an Epic Games free promotion (order-preview followed by confirm-order)."""
+        """Claim an Epic Games free promotion autonomously via orderprocessor quickPurchase."""
+        if game.extra.get("code_redemption_only"):
+            return ClaimResult(
+                game_id=game.id,
+                store=STORE_EPIC,
+                title=game.title,
+                success=False,
+                message="Skipped: Epic offer is code-redemption-only (cannot be auto-claimed).",
+            )
+
+        oauth = self._oauth_token()
+        account_id = str(self._credentials.get("account_id", "")).strip()
+        if oauth and not account_id:
+            verify = await verify_epic_oauth_token(self._session, oauth)
+            if verify.get("ok") and verify.get("account_id"):
+                account_id = str(verify["account_id"])
+                self._credentials["account_id"] = account_id
+
+        if oauth and account_id:
+            return await self._claim_via_quick_purchase(game, oauth, account_id)
+
         cookies = self._cookies()
-        headers = self._headers()
-        if not cookies and "Authorization" not in headers:
+        if not cookies:
             return ClaimResult(
                 game_id=game.id,
                 store=STORE_EPIC,
@@ -183,9 +210,85 @@ class EpicStoreClient(StoreClient):
                 success=False,
                 message="Epic Games credentials not configured.",
             )
+        return await self._claim_via_web_checkout(game, cookies)
 
-        namespace = game.extra.get("namespace", "")
-        offer_id = game.extra.get("offer_id", game.id)
+    async def _claim_via_quick_purchase(
+        self, game: FreeGame, oauth: str, account_id: str
+    ) -> ClaimResult:
+        """Execute Epic Launcher quickPurchase using OAuth Bearer token (no CAPTCHA/Cloudflare)."""
+        namespace = str(game.extra.get("namespace", ""))
+        offer_id = str(game.extra.get("offer_id", game.id))
+        url = EPIC_QUICK_PURCHASE_URL.format(account_id=account_id)
+        payload = {
+            "salesChannel": "Launcher-Windows",
+            "entitlementSource": "EOS",
+            "returnSplitPaymentItems": False,
+            "lineOffers": [{"offerId": offer_id, "quantity": 1, "namespace": namespace}],
+        }
+        headers = {
+            "Authorization": f"Bearer {oauth}",
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+            "User-Agent": DEFAULT_USER_AGENT,
+        }
+        try:
+            async with self._session.post(
+                url,
+                headers=headers,
+                json=payload,
+                timeout=aiohttp.ClientTimeout(total=20),
+            ) as resp:
+                body = await resp.text()
+                lower_body = body.lower()
+                if resp.status in (200, 201):
+                    return ClaimResult(
+                        game_id=game.id,
+                        store=STORE_EPIC,
+                        title=game.title,
+                        success=True,
+                        message="Free game claimed autonomously via Epic quickPurchase.",
+                    )
+                if "already_owned" in lower_body or "already own" in lower_body:
+                    return ClaimResult(
+                        game_id=game.id,
+                        store=STORE_EPIC,
+                        title=game.title,
+                        success=True,
+                        already_owned=True,
+                        message="Already owned in Epic Games library.",
+                    )
+                if "invalid_offers_code_redemption_only" in lower_body:
+                    return ClaimResult(
+                        game_id=game.id,
+                        store=STORE_EPIC,
+                        title=game.title,
+                        success=False,
+                        message="Offer is code-redemption-only on Epic (not claimable via API).",
+                    )
+                return ClaimResult(
+                    game_id=game.id,
+                    store=STORE_EPIC,
+                    title=game.title,
+                    success=False,
+                    requires_browser="captcha" in lower_body or resp.status == 403,
+                    message=f"Epic quickPurchase failed (HTTP {resp.status}): {body[:180]}",
+                )
+        except (aiohttp.ClientError, TimeoutError) as err:
+            return ClaimResult(
+                game_id=game.id,
+                store=STORE_EPIC,
+                title=game.title,
+                success=False,
+                message=f"Network error: {type(err).__name__}: {err}",
+            )
+
+    async def _claim_via_web_checkout(
+        self, game: FreeGame, cookies: dict[str, str]
+    ) -> ClaimResult:
+        """Fallback checkout flow for legacy web cookie sessions."""
+        namespace = str(game.extra.get("namespace", ""))
+        offer_id = str(game.extra.get("offer_id", game.id))
+        headers = {"User-Agent": DEFAULT_USER_AGENT, "Content-Type": "application/json"}
         preview_payload = {
             "useDefaultBillingAccount": True,
             "setDefaultPaymentMethod": False,
@@ -195,8 +298,8 @@ class EpicStoreClient(StoreClient):
         try:
             async with self._session.post(
                 EPIC_PURCHASE_PREVIEW_URL,
-                headers={**headers, "Content-Type": "application/json"},
-                cookies=cookies or None,
+                headers=headers,
+                cookies=cookies,
                 json=preview_payload,
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as resp:
@@ -211,67 +314,33 @@ class EpicStoreClient(StoreClient):
                         already_owned=True,
                         message="Already owned in Epic Games library.",
                     )
-                if resp.status in (200, 201):
-                    try:
-                        preview_data = await resp.json()
-                    except Exception:
-                        preview_data = {}
-                    sync_token = str(preview_data.get("syncToken", "")).strip()
-                    total_price = (preview_data.get("orderResponse") or {}).get("totalPrice", 0)
-                    if not sync_token:
-                        return ClaimResult(
-                            game_id=game.id,
-                            store=STORE_EPIC,
-                            title=game.title,
-                            success=False,
-                            message="Epic order preview returned no syncToken.",
-                        )
-                    if isinstance(total_price, (int, float)) and total_price > 0:
-                        return ClaimResult(
-                            game_id=game.id,
-                            store=STORE_EPIC,
-                            title=game.title,
-                            success=False,
-                            message=f"Aborted: offer is not free (totalPrice={total_price}).",
-                        )
-                    return await self._confirm_order(
-                        game=game,
-                        headers=headers,
-                        cookies=cookies,
-                        namespace=namespace,
-                        offer_id=offer_id,
-                        sync_token=sync_token,
-                        preview_data=preview_data,
-                    )
-                if "captcha" in lower_body or resp.status == 403:
-                    browser_res = await self.browserless_claim(
-                        game.url,
-                        "export default async ({ page, context }) => { "
-                        "await page.goto(context.url); "
-                        "return { title: await page.title() }; };",
-                    )
-                    if browser_res:
-                        return ClaimResult(
-                            game_id=game.id,
-                            store=STORE_EPIC,
-                            title=game.title,
-                            success=True,
-                            message="Claimed via Browserless fallback.",
-                        )
+                if resp.status not in (200, 201):
                     return ClaimResult(
                         game_id=game.id,
                         store=STORE_EPIC,
                         title=game.title,
                         success=False,
-                        requires_browser=True,
-                        message=f"CAPTCHA/challenge or auth required (HTTP {resp.status}).",
+                        requires_browser="captcha" in lower_body or resp.status == 403,
+                        message=f"Epic web preview failed (HTTP {resp.status}): {body[:160]}",
                     )
-                return ClaimResult(
-                    game_id=game.id,
-                    store=STORE_EPIC,
-                    title=game.title,
-                    success=False,
-                    message=f"Epic order preview returned HTTP {resp.status}: {body[:160]}",
+                preview_data = await resp.json()
+                sync_token = str(preview_data.get("syncToken", "")).strip()
+                if not sync_token:
+                    return ClaimResult(
+                        game_id=game.id,
+                        store=STORE_EPIC,
+                        title=game.title,
+                        success=False,
+                        message="Epic order preview returned no syncToken.",
+                    )
+                return await self._confirm_order(
+                    game=game,
+                    headers=headers,
+                    cookies=cookies,
+                    namespace=namespace,
+                    offer_id=offer_id,
+                    sync_token=sync_token,
+                    preview_data=preview_data,
                 )
         except (aiohttp.ClientError, TimeoutError) as err:
             return ClaimResult(
@@ -305,23 +374,13 @@ class EpicStoreClient(StoreClient):
         }
         async with self._session.post(
             EPIC_PURCHASE_CONFIRM_URL,
-            headers={**headers, "Content-Type": "application/json"},
-            cookies=cookies or None,
+            headers=headers,
+            cookies=cookies,
             json=confirm_payload,
             timeout=aiohttp.ClientTimeout(total=20),
         ) as resp:
             body = await resp.text()
-            lower_body = body.lower()
             if resp.status in (200, 201):
-                if "captcha" in lower_body:
-                    return ClaimResult(
-                        game_id=game.id,
-                        store=STORE_EPIC,
-                        title=game.title,
-                        success=False,
-                        requires_browser=True,
-                        message="Epic requested CAPTCHA verification during order confirmation.",
-                    )
                 return ClaimResult(
                     game_id=game.id,
                     store=STORE_EPIC,
@@ -329,20 +388,11 @@ class EpicStoreClient(StoreClient):
                     success=True,
                     message="Free game claimed in Epic Games library.",
                 )
-            if "already_owned" in lower_body or "already own" in lower_body:
-                return ClaimResult(
-                    game_id=game.id,
-                    store=STORE_EPIC,
-                    title=game.title,
-                    success=True,
-                    already_owned=True,
-                    message="Already owned in Epic Games library.",
-                )
             return ClaimResult(
                 game_id=game.id,
                 store=STORE_EPIC,
                 title=game.title,
                 success=False,
-                requires_browser="captcha" in lower_body or resp.status == 403,
+                requires_browser="captcha" in body.lower() or resp.status == 403,
                 message=f"Epic confirm-order failed (HTTP {resp.status}): {body[:160]}",
             )

@@ -310,18 +310,21 @@ export class GamesFreePanel extends HaPanelBase {
     this._busy = true;
     this.showToast(store ? `Claiming free games on ${store}...` : "Claiming all free games...");
     try {
-      const res = await this._api<{ results?: Array<{ success?: boolean }> }>(
+      const res = await this._api<{ results?: Array<{ success?: boolean; title?: string; message?: string }> }>(
         "/api/gamesfree/claim",
         "POST",
         store ? { store } : {},
       );
       const results = res?.results || [];
       const ok = results.filter((r) => r.success).length;
+      const firstErr = results.find((r) => !r.success && r.message);
       this.showToast(
         results.length
-          ? `Processed ${results.length} offer(s): ${ok} claimed.`
-          : "No unclaimed offers found.",
-        4000,
+          ? ok < results.length && firstErr
+            ? `Processed ${results.length} offer(s): ${ok} claimed. ${firstErr.title ? `${firstErr.title}: ` : ""}${firstErr.message}`
+            : `Processed ${results.length} offer(s): ${ok} claimed.`
+          : "No claimable unclaimed offers found.",
+        firstErr ? 6500 : 4000,
       );
       await this._loadStatus();
     } catch (err: unknown) {

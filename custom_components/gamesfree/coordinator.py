@@ -360,7 +360,7 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.is_account_auto_claim(s, a["id"]) for s, a in self.get_all_accounts()
         )
         if any_auto and self._next_claim_dt and now >= self._next_claim_dt:
-            await self.async_claim_games(games=all_games)
+            await self.async_claim_games(games=all_games, scheduled=True)
             self._update_next_claim()
 
         return {
@@ -380,6 +380,7 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         store_filter: str | None = None,
         games: list[FreeGame] | None = None,
         account_filter: str | None = None,
+        scheduled: bool = False,
     ) -> list[ClaimResult]:
         """Claim available free games across enabled stores and accounts."""
         await self._ensure_storage_loaded()
@@ -405,8 +406,7 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             )
             for acct in accounts:
                 acct_id = acct["id"]
-                is_scheduled = store_filter is None and account_filter is None
-                if is_scheduled and not (
+                if scheduled and not (
                     self.is_account_auto_claim(store_id, acct_id) or self.auto_claim_enabled
                 ):
                     continue
@@ -434,6 +434,14 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         known_acct_ids.add(game.id)
                         await self._record_claimed_game(
                             store_id, acct, acct_entry, known_global_ids, game, res
+                        )
+                    else:
+                        _LOGGER.warning(
+                            "Claim failed for %s (%s / %s): %s",
+                            game.title,
+                            store_id,
+                            acct_id,
+                            res.message,
                         )
 
         await self._save_storage()

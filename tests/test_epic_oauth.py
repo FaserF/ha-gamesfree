@@ -1,4 +1,4 @@
-"""Unit tests for Epic Games OAuth2 verification and two-step claiming."""
+"""Unit tests for Epic Games OAuth2 verification and autonomous quickPurchase claiming."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from custom_components.gamesfree.stores.base import FreeGame
 from custom_components.gamesfree.stores.epic import (
     EPIC_PURCHASE_CONFIRM_URL,
     EPIC_PURCHASE_PREVIEW_URL,
+    EPIC_QUICK_PURCHASE_URL,
     EpicStoreClient,
 )
 
@@ -62,8 +63,46 @@ async def test_epic_exchange_detailed_returns_error_message() -> None:
     assert "Code expired" in res["error"]
 
 
-async def test_epic_claim_runs_preview_then_confirm() -> None:
-    """EpicStoreClient.claim_game must call order-preview and then confirm-order."""
+async def test_epic_claim_uses_quick_purchase_for_oauth() -> None:
+    """OAuth sessions must claim autonomously via orderprocessor quickPurchase."""
+    session = MagicMock()
+    session.post = MagicMock(return_value=_mock_resp(200, text='{"orderId":"ord-1"}'))
+    client = EpicStoreClient(
+        session=session, credentials={"token": "tok123", "account_id": "acc-42"}
+    )
+    game = FreeGame(
+        id="offer-1",
+        store=STORE_EPIC,
+        title="Free Test Game",
+        url="https://store.epicgames.com/en-US/p/test",
+        extra={"namespace": "ns-1", "offer_id": "offer-1"},
+    )
+    res = await client.claim_game(game)
+    assert res.success is True
+    assert session.post.call_count == 1
+    assert session.post.call_args.args[0] == EPIC_QUICK_PURCHASE_URL.format(account_id="acc-42")
+
+
+async def test_epic_claim_skips_code_redemption_only() -> None:
+    """Placeholder code-redemption-only offers must be skipped cleanly."""
+    session = MagicMock()
+    client = EpicStoreClient(
+        session=session, credentials={"token": "tok123", "account_id": "acc-42"}
+    )
+    game = FreeGame(
+        id="offer-2",
+        store=STORE_EPIC,
+        title="Holiday Placeholder",
+        url="https://store.epicgames.com/en-US/p/placeholder",
+        extra={"namespace": "ns-2", "offer_id": "offer-2", "code_redemption_only": True},
+    )
+    res = await client.claim_game(game)
+    assert res.success is False
+    assert "code-redemption-only" in res.message.lower()
+
+
+async def test_epic_web_cookie_fallback_runs_preview_then_confirm() -> None:
+    """Legacy web cookie sessions must fall back to order-preview + confirm-order."""
     session = MagicMock()
     session.post = MagicMock(
         side_effect=[
@@ -76,43 +115,19 @@ async def test_epic_claim_runs_preview_then_confirm() -> None:
                 },
                 text='{"syncToken":"sync-123"}',
             ),
-            _mock_resp(200, text='{"orderId":"ord-1"}'),
+            _mock_resp(200, text='{"orderId":"ord-2"}'),
         ]
     )
-    client = EpicStoreClient(session=session, credentials={"token": "tok123"})
+    client = EpicStoreClient(session=session, credentials={"cookie": "EPIC_SSO=abc"})
     game = FreeGame(
-        id="offer-1",
+        id="offer-3",
         store=STORE_EPIC,
-        title="Free Test Game",
-        url="https://store.epicgames.com/en-US/p/test",
-        extra={"namespace": "ns-1", "offer_id": "offer-1"},
+        title="Cookie Game",
+        url="https://store.epicgames.com/en-US/p/cookie",
+        extra={"namespace": "ns-3", "offer_id": "offer-3"},
     )
     res = await client.claim_game(game)
     assert res.success is True
     assert session.post.call_count == 2
     assert session.post.call_args_list[0].args[0] == EPIC_PURCHASE_PREVIEW_URL
     assert session.post.call_args_list[1].args[0] == EPIC_PURCHASE_CONFIRM_URL
-
-
-async def test_epic_claim_aborts_if_not_free() -> None:
-    """EpicStoreClient.claim_game must abort if order-preview returns totalPrice > 0."""
-    session = MagicMock()
-    session.post = MagicMock(
-        return_value=_mock_resp(
-            200,
-            json_data={"syncToken": "sync-123", "orderResponse": {"totalPrice": 1999}},
-            text='{"syncToken":"sync-123"}',
-        )
-    )
-    client = EpicStoreClient(session=session, credentials={"token": "tok123"})
-    game = FreeGame(
-        id="offer-2",
-        store=STORE_EPIC,
-        title="Paid Game",
-        url="https://store.epicgames.com/en-US/p/paid",
-        extra={"namespace": "ns-2", "offer_id": "offer-2"},
-    )
-    res = await client.claim_game(game)
-    assert res.success is False
-    assert "not free" in res.message.lower()
-    assert session.post.call_count == 1

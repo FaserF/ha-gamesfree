@@ -178,6 +178,19 @@
           "oauth_code": "Epic Autorisierungscode (nur bei separatem Konto)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
         }
+      },
+      "auth_submit": {
+        "title": "Store-Anmeldung abschließen",
+        "description": "{auth_guide}",
+        "data": {
+          "oauth_code": "Autorisierungscode / Redirect-URL / JSON",
+          "username": "Benutzername",
+          "email": "E-Mail",
+          "password": "Passwort",
+          "guard_code": "Steam Guard 2FA-Code",
+          "otp": "2FA / OTP-Code (optional)",
+          "cookie": "Session-Cookie-Header"
+        }
       }
     },
     "error": {

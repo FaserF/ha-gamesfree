@@ -287,11 +287,14 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             try:
                 games = await client.fetch_free_games()
             except Exception as err:
-                error_msg = str(err)
-                _LOGGER.warning("Failed to fetch %s games: %s", store_id, err)
+                error_msg = f"{type(err).__name__}: {err}" if str(err) else type(err).__name__
+                _LOGGER.warning("Failed to fetch %s games: %s", store_id, error_msg)
 
             store_authenticated = False
             store_has_creds = False
+            store_can_claim = False
+            store_auth_mode = ""
+            store_auth_error = ""
             for acct in store_accounts:
                 acct_id = acct["id"]
                 acct_client = create_store_client(
@@ -301,15 +304,23 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     browserless_url=self.browserless_url,
                 )
                 acct_auth = False
+                acct_error = ""
                 if acct_client.has_credentials:
                     store_has_creds = True
                     acct_auth = await acct_client.validate_auth()
+                    acct_error = acct_client.last_error
                     if acct["credentials"].pop("_refreshed", False):
                         persist_refreshed_credentials(
                             self.hass, self.entry, store_id, acct_id, acct["credentials"]
                         )
                     if acct_auth:
                         store_authenticated = True
+                        if acct_client.can_claim:
+                            store_can_claim = True
+                    if not store_auth_mode and acct_client.auth_mode:
+                        store_auth_mode = acct_client.auth_mode
+                    if not acct_auth and acct_error and not store_auth_error:
+                        store_auth_error = acct_error
                 acct_hist = (self._history.get("accounts") or {}).get(f"{store_id}:{acct_id}", {})
                 accounts_data[f"{store_id}:{acct_id}"] = {
                     "store": store_id,
@@ -318,6 +329,9 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     "auto_claim": bool(acct.get("auto_claim", False)),
                     "has_credentials": acct_client.has_credentials,
                     "authenticated": acct_auth,
+                    "auth_mode": acct_client.auth_mode,
+                    "can_claim": acct_auth and acct_client.can_claim,
+                    "error": acct_error,
                     "claimed_count": int(acct_hist.get("claimed_count", 0)),
                     "recent_claimed": list(acct_hist.get("claimed_games", []))[:10],
                 }
@@ -332,6 +346,9 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             stores_data[store_id] = {
                 "authenticated": store_authenticated,
                 "has_credentials": store_has_creds,
+                "auth_mode": store_auth_mode,
+                "can_claim": store_can_claim,
+                "auth_error": store_auth_error,
                 "games": [g.to_dict() for g in games],
                 "error": error_msg,
                 "accounts_count": len(store_accounts),

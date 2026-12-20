@@ -5,6 +5,9 @@ export interface StoreAccount {
   auto_claim: boolean;
   has_credentials: boolean;
   authenticated: boolean;
+  auth_mode?: string;
+  can_claim?: boolean;
+  error?: string;
   claimed_count: number;
 }
 
@@ -13,10 +16,13 @@ export interface StoreStatus {
   label?: string;
   configured?: boolean;
   authenticated?: boolean;
+  auth_mode?: string;
+  can_claim?: boolean;
   auto_claim?: boolean;
   unclaimed_count?: number;
   claimed_count?: number;
   error?: string;
+  auth_error?: string;
   accounts?: StoreAccount[];
 }
 
@@ -46,9 +52,17 @@ export interface GamesFreeStatus {
   legacy_addon_detected?: boolean;
 }
 
-export type TabId = "overview" | "offers" | "stores" | "config";
+export type CustomSubTab = "offers" | "accounts";
 
-export type SteamAuthMethod = "qr" | "credentials" | "steam_online" | "cookie";
+export interface TestAuthResult {
+  ok: boolean;
+  store: string;
+  account_id: string;
+  auth_mode?: string;
+  can_claim?: boolean;
+  username?: string;
+  error?: string;
+}
 
 export interface AuthModalState {
   open: boolean;

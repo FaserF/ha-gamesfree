@@ -96,33 +96,59 @@ def _default_auth_method(store_id: str, browserless_url: str = "") -> str:
     }.get(store_id, "cookie")
 
 
-def _auth_schema(store_id: str, existing: dict[str, Any], browserless_url: str = "") -> vol.Schema:
+def _auth_method_picker_schema(store_id: str, browserless_url: str = "") -> vol.Schema:
     default_method = _default_auth_method(store_id, browserless_url)
-    fields: dict[Any, Any] = {
-        vol.Required("auth_method", default=default_method): SelectSelector(
+    return vol.Schema(
+        {
+            vol.Optional("account_id", default="default"): str,
+            vol.Optional("account_label", default="Primary"): str,
+            vol.Required("auto_claim", default=False): bool,
+            vol.Required("auth_method", default=default_method): SelectSelector(
+                SelectSelectorConfig(
+                    options=_auth_method_options(store_id, browserless_url),
+                    mode=SelectSelectorMode.DROPDOWN,
+                )
+            ),
+        }
+    )
+
+
+def _auth_schema(
+    store_id: str,
+    existing: dict[str, Any],
+    browserless_url: str = "",
+    method: str | None = None,
+    need_guard: bool = False,
+) -> vol.Schema:
+    active_method = method or _default_auth_method(store_id, browserless_url)
+    fields: dict[Any, Any] = {}
+    if not method:
+        fields[vol.Required("auth_method", default=active_method)] = SelectSelector(
             SelectSelectorConfig(
                 options=_auth_method_options(store_id, browserless_url),
                 mode=SelectSelectorMode.DROPDOWN,
             )
-        ),
-    }
-    if store_id in (STORE_EPIC, STORE_UNREAL, STORE_GOG):
-        fields[vol.Optional("oauth_code", default="")] = str
-    if store_id == STORE_STEAM:
-        fields[vol.Optional("username", default=str(existing.get("username", "")))] = str
-        fields[vol.Optional("password", default="")] = TextSelector(
-            TextSelectorConfig(type=TextSelectorType.PASSWORD)
         )
-        fields[vol.Optional("guard_code", default="")] = str
-    if store_id == STORE_PRIME and browserless_url:
-        fields[vol.Optional("email", default=str(existing.get("email", "")))] = str
-        fields[vol.Optional("password", default="")] = TextSelector(
+    if active_method == "oauth" and store_id in (STORE_EPIC, STORE_UNREAL, STORE_GOG):
+        fields[vol.Required("oauth_code", default="")] = str
+    elif active_method == "cookie":
+        fields[vol.Required("cookie", default=str(existing.get("cookie", "")))] = TextSelector(
+            TextSelectorConfig(multiline=True)
+        )
+    elif active_method == "credentials" and store_id == STORE_STEAM:
+        if need_guard:
+            fields[vol.Required("guard_code", default="")] = str
+        else:
+            fields[vol.Required("username", default=str(existing.get("username", "")))] = str
+            fields[vol.Required("password", default="")] = TextSelector(
+                TextSelectorConfig(type=TextSelectorType.PASSWORD)
+            )
+    elif active_method == "credentials" and store_id == STORE_PRIME and browserless_url:
+        fields[vol.Required("email", default=str(existing.get("email", "")))] = str
+        fields[vol.Required("password", default="")] = TextSelector(
             TextSelectorConfig(type=TextSelectorType.PASSWORD)
         )
         fields[vol.Optional("otp", default="")] = str
-    fields[vol.Optional("cookie", default=str(existing.get("cookie", "")))] = TextSelector(
-        TextSelectorConfig(multiline=True)
-    )
     return vol.Schema(fields)
 
 
@@ -475,6 +501,45 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
     async def _handle_store_auth(
         self, store_id: str, user_input: dict[str, Any] | None
     ) -> ConfigFlowResult:
+        """Step 1: pick login method and account metadata."""
+        current = {**self.config_entry.data, **self.config_entry.options}
+        browserless_url = str(current.get(CONF_BROWSERLESS_URL, ""))
+        if user_input is not None:
+            method = str(
+                user_input.get("auth_method") or _default_auth_method(store_id, browserless_url)
+            ).strip()
+            if method == "disabled":
+                return self.async_show_form(
+                    step_id=f"auth_{store_id}",
+                    data_schema=_auth_method_picker_schema(store_id, browserless_url),
+                    errors={"base": "browserless_required"},
+                    description_placeholders={
+                        "auth_guide": _auth_guide_text(store_id, browserless_url)
+                    },
+                )
+            self._flow_state = {
+                "store_id": store_id,
+                "method": method,
+                "account_id": str(user_input.get("account_id") or "default").strip() or "default",
+                "account_label": str(user_input.get("account_label") or "Primary").strip(),
+                "auto_claim": bool(user_input.get("auto_claim", False)),
+            }
+            return await self.async_step_auth_submit()
+
+        return self.async_show_form(
+            step_id=f"auth_{store_id}",
+            data_schema=_auth_method_picker_schema(store_id, browserless_url),
+            description_placeholders={
+                "auth_guide": _auth_guide_text(store_id, browserless_url)
+            },
+        )
+
+    async def async_step_auth_submit(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Step 2: render only the inputs required for the selected login method."""
+        store_id = str(self._flow_state.get("store_id") or STORE_EPIC)
+        method = str(self._flow_state.get("method") or _default_auth_method(store_id))
         errors: dict[str, str] = {}
         current = {**self.config_entry.data, **self.config_entry.options}
         all_creds = dict(current.get(CONF_CREDENTIALS) or {})
@@ -484,19 +549,20 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
         browserless_url = str(current.get(CONF_BROWSERLESS_URL, ""))
         session = async_get_clientsession(self.hass)
 
-        if store_id == STORE_STEAM and (not self._flow_state.get("steam_qr") or user_input is None):
+        if store_id == STORE_STEAM and method == "qr" and not self._flow_state.get("steam_qr"):
             try:
                 self._flow_state["steam_qr"] = await steam_qr_start(session)
             except Exception:
                 self._flow_state["steam_qr"] = {}
 
         if user_input is not None:
-            account_id = str(user_input.get("account_id") or "default").strip() or "default"
-            account_label = str(user_input.get("account_label") or account_id).strip()
-            auto_claim = bool(user_input.get("auto_claim", False))
+            merged_input = {**user_input, "auth_method": method}
+            account_id = str(self._flow_state.get("account_id") or "default").strip() or "default"
+            account_label = str(self._flow_state.get("account_label") or account_id).strip()
+            auto_claim = bool(self._flow_state.get("auto_claim", False))
             epic_fb = get_epic_fallback_credentials(self.config_entry)
             creds, err_key = await _resolve_native_auth(
-                self.hass, store_id, user_input, self._flow_state, epic_fb
+                self.hass, store_id, merged_input, self._flow_state, epic_fb
             )
             if err_key:
                 errors["base"] = err_key
@@ -532,22 +598,22 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
                 }
                 return self.async_create_entry(title="", data=merged)
 
-        base_schema = _auth_schema(store_id, existing, browserless_url)
-        schema = vol.Schema(
-            {
-                vol.Optional("account_id", default="default"): str,
-                vol.Optional("account_label", default="Primary"): str,
-                vol.Required("auto_claim", default=False): bool,
-                **base_schema.schema,
-            }
-        )
+        need_guard = bool(self._flow_state.get("steam_cred"))
         qr_uri = (self._flow_state.get("steam_qr") or {}).get("qr_svg_data_uri", "")
         return self.async_show_form(
-            step_id=f"auth_{store_id}",
-            data_schema=schema,
+            step_id="auth_submit",
+            data_schema=_auth_schema(
+                store_id,
+                existing,
+                browserless_url,
+                method=method,
+                need_guard=need_guard,
+            ),
             errors=errors,
             description_placeholders={
-                "auth_guide": _auth_guide_text(store_id, browserless_url, qr_uri)
+                "auth_guide": _auth_guide_text(
+                    store_id, browserless_url, qr_uri=qr_uri, method=method
+                )
             },
         )
 

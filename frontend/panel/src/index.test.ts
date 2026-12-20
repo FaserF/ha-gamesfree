@@ -99,39 +99,39 @@ describe("gamesfree-panel", () => {
     expect(el.shadowRoot?.querySelector(".ha-dock-action")).not.toBeNull();
     expect(el.shadowRoot?.textContent).toContain("2 Free Games Available");
 
-    // Switch to Offers tab and verify default filters (unclaimed + connected stores only)
+    // Switch to Games & Accounts tab and verify default filters (unclaimed + connected stores only)
     const navBtns = Array.from(
       el.shadowRoot?.querySelectorAll(".ha-nav-strip button") || [],
     ) as HTMLButtonElement[];
-    navBtns.find((b) => b.textContent?.includes("Offers"))?.click();
+    navBtns.find((b) => b.textContent?.includes("Games & Accounts"))?.click();
     await el.updateComplete;
 
     expect(el.shadowRoot?.textContent).toContain("Unclaimed Epic Game");
     expect(el.shadowRoot?.textContent).not.toContain("Claimed Epic Game");
     expect(el.shadowRoot?.textContent).not.toContain("Unconnected Steam Game");
 
-    // Toggle off Connected Accounts Only & switch to All
+    // Toggle off Connected Only & switch to All
     const filterBtns = Array.from(
-      el.shadowRoot?.querySelectorAll(".ha-subtab") || [],
+      el.shadowRoot?.querySelectorAll("button") || [],
     ) as HTMLButtonElement[];
-    filterBtns.find((b) => b.textContent?.includes("Connected Accounts Only"))?.click();
+    filterBtns.find((b) => b.textContent?.includes("Connected Only"))?.click();
     await el.updateComplete;
     expect(el.shadowRoot?.textContent).toContain("Unconnected Steam Game");
 
     const allBtn = Array.from(
-      el.shadowRoot?.querySelectorAll(".ha-subtab") || [],
+      el.shadowRoot?.querySelectorAll("button") || [],
     ) as HTMLButtonElement[];
     allBtn.find((b) => b.textContent?.trim().startsWith("All ("))?.click();
     await el.updateComplete;
     expect(el.shadowRoot?.textContent).toContain("Claimed Epic Game");
 
-    // Switch back to Overview, open Steam Connect modal, and verify QR image renders
+    // Switch back to Overview, open Steam Connect drawer, and verify QR image renders
     navBtns.find((b) => b.textContent?.includes("Overview"))?.click();
     await el.updateComplete;
     const connectBtns = Array.from(
       el.shadowRoot?.querySelectorAll("button") || [],
     ) as HTMLButtonElement[];
-    const steamConnect = connectBtns.find((b) => b.textContent?.includes("Connect Account"));
+    const steamConnect = connectBtns.find((b) => b.textContent?.trim() === "Connect");
     expect(steamConnect).toBeDefined();
     steamConnect?.click();
     await new Promise((r) => setTimeout(r, 20));

@@ -119,7 +119,10 @@ class SteamStoreClient(StoreClient):
 
     async def validate_auth(self) -> bool:
         """Check whether Steam cookies, refresh token, or steam_online API key are valid."""
+        self.last_error = ""
         if await self._check_cookies(self._cookies()):
+            self.auth_mode = "cookie"
+            self.can_claim = True
             return True
 
         refresh_token = str(self._credentials.get("refresh_token", "")).strip()
@@ -133,7 +136,10 @@ class SteamStoreClient(StoreClient):
                 self._credentials.update(refreshed)
                 self._credentials["_refreshed"] = True
                 if await self._check_cookies(self._cookies()):
+                    self.auth_mode = "refresh_token"
+                    self.can_claim = True
                     return True
+            self.last_error = "Steam session expired; please scan the QR code again."
 
         api_key = self._api_key()
         steam_id = self._steam_id()
@@ -147,9 +153,19 @@ class SteamStoreClient(StoreClient):
                     if resp.status == 200:
                         data = await resp.json()
                         players = data.get("response", {}).get("players") or []
-                        return len(players) > 0
-            except aiohttp.ClientError:
+                        if players:
+                            self.auth_mode = "api_key_only"
+                            self.can_claim = False
+                            self.last_error = ""
+                            return True
+                    self.last_error = f"Steam Web API key check failed (HTTP {resp.status})."
+            except (aiohttp.ClientError, TimeoutError) as err:
+                self.last_error = f"Steam API check error: {type(err).__name__}: {err}"
                 return False
+        if not self.last_error:
+            self.last_error = "Steam cookies expired or missing. Scan the QR code to reconnect."
+        self.auth_mode = ""
+        self.can_claim = False
         return False
 
     async def claim_game(self, game: FreeGame) -> ClaimResult:

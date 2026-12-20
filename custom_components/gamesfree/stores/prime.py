@@ -126,40 +126,61 @@ class PrimeGamingClient(StoreClient):
         ).strip()
         password = str(self._credentials.get("password", ""))
         otp = str(self._credentials.get("otp", "")).strip()
-        if not self._browserless_url or not email or not password:
+        if not self._browserless_url:
+            self.last_error = "Browserless URL not configured in Integration Settings."
+            return False
+        if not email or not password:
+            self.last_error = "Amazon email and password are required."
             return False
         script = (
-            "export default async ({ page, context }) => {"
+            "export default async ({ page }) => {"
             " await page.goto('https://gaming.amazon.com/home', { waitUntil: 'networkidle2' });"
             ' const signIn = await page.$(\'[data-a-target="sign-in-button"], a[href*="signin"]\');'
-            " if (signIn) { await signIn.click(); await page.waitForNavigation({ waitUntil: 'networkidle2' }).catch(() => {}); }"
-            f" const emailInput = await page.$('#ap_email'); if (emailInput) {{ await emailInput.type({email!r}); const cont = await page.$('#continue'); if (cont) await cont.click(); await page.waitForTimeout(1500); }}"
-            f" const pwInput = await page.$('#ap_password'); if (pwInput) {{ await pwInput.type({password!r}); const sub = await page.$('#signInSubmit'); if (sub) await sub.click(); await page.waitForTimeout(2500); }}"
+            " if (signIn) { await signIn.click(); await page.waitForSelector('#ap_email, #ap_password', { timeout: 10000 }).catch(() => {}); }"
+            f" const emailInput = await page.$('#ap_email'); if (emailInput) {{ await emailInput.type({email!r}); const cont = await page.$('#continue'); if (cont) {{ await cont.click(); await page.waitForSelector('#ap_password', {{ timeout: 10000 }}).catch(() => {{}}); }} }}"
+            f" const pwInput = await page.$('#ap_password'); if (pwInput) {{ await pwInput.type({password!r}); const sub = await page.$('#signInSubmit'); if (sub) {{ await sub.click(); await page.waitForNavigation({{ waitUntil: 'networkidle2', timeout: 15000 }}).catch(() => {{}}); }} }}"
             + (
-                f" const otpInput = await page.$('#auth-mfa-otpcode'); if (otpInput) {{ await otpInput.type({otp!r}); const mfaBtn = await page.$('#auth-signin-button'); if (mfaBtn) await mfaBtn.click(); await page.waitForTimeout(2500); }}"
+                f" const otpInput = await page.$('#auth-mfa-otpcode'); if (otpInput) {{ await otpInput.type({otp!r}); const mfaBtn = await page.$('#auth-signin-button'); if (mfaBtn) {{ await mfaBtn.click(); await page.waitForNavigation({{ waitUntil: 'networkidle2', timeout: 15000 }}).catch(() => {{}}); }} }}"
                 if otp
                 else ""
             )
-            + " const cookies = await page.cookies('https://gaming.amazon.com');"
+            + " const html = (await page.content()).toLowerCase();"
+            " if (html.includes('auth-captcha-image') || html.includes('puzzle')) return { error: 'Amazon requested a CAPTCHA challenge. Use manual session cookies instead.' };"
+            " if (await page.$('#auth-mfa-otpcode')) return { error: 'Amazon requested a 2FA OTP code.' };"
+            " const cookies = await page.cookies('https://gaming.amazon.com');"
             " return { cookie: cookies.map(c => `${c.name}=${c.value}`).join('; ') };"
             "};"
         )
         res = await self.browserless_claim("https://gaming.amazon.com/home", script)
-        cookie_str = str((res or {}).get("cookie", "")).strip()
+        if not res:
+            self.last_error = "Browserless login failed or returned no response."
+            return False
+        if res.get("error"):
+            self.last_error = str(res["error"])
+            return False
+        cookie_str = str(res.get("cookie", "")).strip()
         if cookie_str and "session-id=" in cookie_str:
             self._credentials["cookie"] = cookie_str
             self._credentials["_refreshed"] = True
+            self.auth_mode = "browserless"
+            self.last_error = ""
             return True
+        self.last_error = "Amazon did not return a valid session-id cookie."
         return False
 
     async def validate_auth(self) -> bool:
         """Check whether Amazon Prime session cookies are present and accepted."""
+        self.last_error = ""
         cookies = self._cookies()
         if (not cookies or "session-id" not in cookies) and self._browserless_url:
             await self.login_with_browserless()
             cookies = self._cookies()
         if not cookies or "session-id" not in cookies:
+            self.auth_mode = ""
+            if not self.last_error:
+                self.last_error = "Missing Amazon session-id cookie."
             return False
+        self.auth_mode = self.auth_mode or "cookie"
         try:
             async with self._session.post(
                 PRIME_GRAPHQL_URL,
@@ -169,11 +190,17 @@ class PrimeGamingClient(StoreClient):
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
                 if resp.status != 200:
+                    self.last_error = f"Prime Gaming auth check failed (HTTP {resp.status})."
                     return False
                 data = await resp.json()
                 user = data.get("data", {}).get("currentUser") or {}
-                return bool(user.get("id"))
-        except aiohttp.ClientError:
+                if user.get("id"):
+                    self.last_error = ""
+                    return True
+                self.last_error = "Prime Gaming session cookie is expired or not signed in."
+                return False
+        except (aiohttp.ClientError, TimeoutError) as err:
+            self.last_error = f"Prime Gaming check error: {type(err).__name__}: {err}"
             return False
 
     async def claim_game(self, game: FreeGame) -> ClaimResult:

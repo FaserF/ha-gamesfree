@@ -78,6 +78,7 @@ class GogStoreClient(StoreClient):
 
     async def validate_auth(self) -> bool:
         """Check whether GOG session cookies or OAuth token are valid."""
+        self.last_error = ""
         if await self._check_session():
             return True
         refresh_token = str(self._credentials.get("refresh_token", "")).strip()
@@ -87,25 +88,40 @@ class GogStoreClient(StoreClient):
                 self._credentials.update(refreshed)
                 self._credentials["_refreshed"] = True
                 return await self._check_session()
+            self.last_error = "GOG OAuth refresh token expired or rejected. Please reconnect."
         return False
 
     async def _check_session(self) -> bool:
         cookies = self._cookies()
         headers = self._headers()
-        if not cookies and "Authorization" not in headers:
+        if "Authorization" in headers:
+            self.auth_mode = "oauth"
+        elif cookies:
+            self.auth_mode = "cookie"
+        else:
+            self.auth_mode = ""
+            self.last_error = "No GOG OAuth token or session cookie configured."
             return False
         try:
             async with self._session.get(
                 GOG_USER_URL,
                 headers=headers,
-                cookies=cookies,
+                cookies=cookies or None,
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
                 if resp.status != 200:
+                    self.last_error = f"GOG session check failed (HTTP {resp.status})."
                     return False
                 data = await resp.json()
-                return bool(data.get("isLoggedIn") or data.get("userId"))
-        except aiohttp.ClientError:
+                if data.get("isLoggedIn") or data.get("userId"):
+                    self.last_error = ""
+                    return True
+                self.last_error = (
+                    "GOG returned an anonymous session. Reconnect via OAuth or paste fresh cookies."
+                )
+                return False
+        except (aiohttp.ClientError, TimeoutError) as err:
+            self.last_error = f"GOG session check error: {type(err).__name__}: {err}"
             return False
 
     async def claim_game(self, game: FreeGame) -> ClaimResult:

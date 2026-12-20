@@ -13,10 +13,6 @@ from urllib.parse import parse_qs, urlparse
 import aiohttp
 import segno
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
-
-from .const import CONF_ACCOUNTS, CONF_CREDENTIALS, STORE_EPIC
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -31,6 +27,9 @@ EPIC_OAUTH_LOGIN_URL = (
 )
 EPIC_OAUTH_TOKEN_URL = (
     "https://account-public-service-prod03.ol.epicgames.com/account/api/oauth/token"
+)
+EPIC_OAUTH_VERIFY_URL = (
+    "https://account-public-service-prod.ol.epicgames.com/account/api/oauth/verify"
 )
 
 GOG_CLIENT_ID = "46899977096215655"
@@ -92,27 +91,120 @@ def extract_epic_auth_code(raw: str) -> str:
     return text
 
 
-async def exchange_epic_code(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
-    """Exchange an Epic Games authorizationCode for access + refresh tokens."""
+async def verify_epic_oauth_token(session: aiohttp.ClientSession, token: str) -> dict[str, Any]:
+    """Verify an Epic Games OAuth2 Bearer access token against the OAuth verify endpoint."""
+    clean = token.strip()
+    if clean.lower().startswith("bearer "):
+        clean = clean[7:].strip()
+    if not clean:
+        return {"ok": False, "status": 0, "error": "Missing Epic OAuth access token."}
+    headers = {"Authorization": f"Bearer {clean}", "Accept": "application/json"}
+    try:
+        async with session.get(
+            EPIC_OAUTH_VERIFY_URL,
+            headers=headers,
+            timeout=aiohttp.ClientTimeout(total=15),
+        ) as resp:
+            if resp.status == 200:
+                payload: dict[str, Any] = await resp.json()
+                return {
+                    "ok": True,
+                    "status": 200,
+                    "account_id": str(payload.get("account_id", "")),
+                    "display_name": str(payload.get("display_name", "")),
+                    "error": "",
+                }
+            detail = await _extract_http_error(resp)
+            return {
+                "ok": False,
+                "status": resp.status,
+                "error": f"Epic OAuth verify failed (HTTP {resp.status}): {detail}",
+            }
+    except aiohttp.ClientError as err:
+        return {
+            "ok": False,
+            "status": 0,
+            "error": f"Epic OAuth verify network error: {type(err).__name__}: {err}",
+        }
+    except TimeoutError:
+        return {"ok": False, "status": 0, "error": "Epic OAuth verify timed out."}
+
+
+async def _extract_http_error(resp: aiohttp.ClientResponse) -> str:
+    """Extract concise human-readable error message from an HTTP error response."""
+    try:
+        body = await resp.text()
+    except Exception:
+        return f"HTTP {resp.status}"
+    text = body.strip()
+    if not text:
+        return f"HTTP {resp.status}"
+    if text.startswith("{"):
+        try:
+            data = json.loads(text)
+            if isinstance(data, dict):
+                msg = (
+                    data.get("errorMessage")
+                    or data.get("error_description")
+                    or data.get("message")
+                    or data.get("error")
+                )
+                code = data.get("errorCode")
+                if msg and code:
+                    return f"{code}: {msg}"
+                if msg:
+                    return str(msg)
+        except json.JSONDecodeError:
+            pass
+    return text[:200]
+
+
+async def exchange_epic_code_detailed(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+    """Exchange an Epic Games authorizationCode and return credentials plus error diagnostics."""
     clean_code = extract_epic_auth_code(code)
     if not clean_code:
-        return {}
+        return {"ok": False, "credentials": {}, "error": "No Epic authorization code detected."}
     headers = {
         "Authorization": _epic_basic_header(),
         "Content-Type": "application/x-www-form-urlencoded",
     }
     data = {"grant_type": "authorization_code", "code": clean_code}
-    async with session.post(
-        EPIC_OAUTH_TOKEN_URL,
-        headers=headers,
-        data=data,
-        timeout=aiohttp.ClientTimeout(total=20),
-    ) as resp:
-        if resp.status != 200:
-            _LOGGER.warning("Epic OAuth exchange failed: HTTP %s", resp.status)
-            return {}
-        payload: dict[str, Any] = await resp.json()
-    return _epic_token_to_creds(payload)
+    try:
+        async with session.post(
+            EPIC_OAUTH_TOKEN_URL,
+            headers=headers,
+            data=data,
+            timeout=aiohttp.ClientTimeout(total=20),
+        ) as resp:
+            if resp.status != 200:
+                detail = await _extract_http_error(resp)
+                _LOGGER.warning("Epic OAuth exchange failed: HTTP %s (%s)", resp.status, detail)
+                return {
+                    "ok": False,
+                    "credentials": {},
+                    "error": f"Epic OAuth exchange failed (HTTP {resp.status}): {detail}",
+                }
+            payload: dict[str, Any] = await resp.json()
+    except (aiohttp.ClientError, TimeoutError) as err:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": f"Epic OAuth network error: {type(err).__name__}: {err}",
+        }
+    creds = _epic_token_to_creds(payload)
+    if not creds:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": "Epic OAuth response did not include an access_token.",
+        }
+    return {"ok": True, "credentials": creds, "error": ""}
+
+
+async def exchange_epic_code(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+    """Exchange an Epic Games authorizationCode for access + refresh tokens."""
+    res = await exchange_epic_code_detailed(session, code)
+    return dict(res.get("credentials") or {})
 
 
 async def refresh_epic_token(session: aiohttp.ClientSession, refresh_token: str) -> dict[str, Any]:
@@ -165,11 +257,11 @@ def extract_gog_auth_code(raw: str) -> str:
     return text
 
 
-async def exchange_gog_code(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
-    """Exchange a GOG OAuth authorization code for access + refresh tokens."""
+async def exchange_gog_code_detailed(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+    """Exchange a GOG OAuth authorization code and return credentials plus error diagnostics."""
     clean_code = extract_gog_auth_code(code)
     if not clean_code:
-        return {}
+        return {"ok": False, "credentials": {}, "error": "No GOG authorization code detected."}
     params = {
         "client_id": GOG_CLIENT_ID,
         "client_secret": _GOG_PUBLIC_PART,
@@ -177,16 +269,41 @@ async def exchange_gog_code(session: aiohttp.ClientSession, code: str) -> dict[s
         "code": clean_code,
         "redirect_uri": GOG_REDIRECT_URI,
     }
-    async with session.get(
-        GOG_OAUTH_TOKEN_URL,
-        params=params,
-        timeout=aiohttp.ClientTimeout(total=20),
-    ) as resp:
-        if resp.status != 200:
-            _LOGGER.warning("GOG OAuth exchange failed: HTTP %s", resp.status)
-            return {}
-        payload: dict[str, Any] = await resp.json()
-    return _gog_token_to_creds(payload)
+    try:
+        async with session.get(
+            GOG_OAUTH_TOKEN_URL,
+            params=params,
+            timeout=aiohttp.ClientTimeout(total=20),
+        ) as resp:
+            if resp.status != 200:
+                detail = await _extract_http_error(resp)
+                _LOGGER.warning("GOG OAuth exchange failed: HTTP %s (%s)", resp.status, detail)
+                return {
+                    "ok": False,
+                    "credentials": {},
+                    "error": f"GOG OAuth exchange failed (HTTP {resp.status}): {detail}",
+                }
+            payload: dict[str, Any] = await resp.json()
+    except (aiohttp.ClientError, TimeoutError) as err:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": f"GOG OAuth network error: {type(err).__name__}: {err}",
+        }
+    creds = _gog_token_to_creds(payload)
+    if not creds:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": "GOG OAuth response did not include an access_token.",
+        }
+    return {"ok": True, "credentials": creds, "error": ""}
+
+
+async def exchange_gog_code(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+    """Exchange a GOG OAuth authorization code for access + refresh tokens."""
+    res = await exchange_gog_code_detailed(session, code)
+    return dict(res.get("credentials") or {})
 
 
 async def refresh_gog_token(session: aiohttp.ClientSession, refresh_token: str) -> dict[str, Any]:
@@ -403,155 +520,55 @@ async def steam_refresh_cookies(
     return creds
 
 
-def persist_refreshed_credentials(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-    store_id: str,
-    account_id: str,
-    creds: dict[str, Any],
-) -> None:
-    """Persist refreshed credentials back into ConfigEntry options if changed."""
-    all_creds = dict(entry.options.get(CONF_CREDENTIALS, entry.data.get(CONF_CREDENTIALS, {})))
-    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})))
-    store_list = list(raw_accounts.get(store_id) or [])
 
-    changed = False
-    if account_id == "default" and all_creds.get(store_id) != creds:
-        all_creds[store_id] = dict(creds)
-        changed = True
+from .auth_guides import (
+    auth_guide_text as _auth_guide_text,
+)
+from .auth_guides import (
+    get_epic_fallback_credentials,
+    persist_refreshed_credentials,
+    remove_account_from_entry,
+    upsert_account_in_entry,
+)
 
-    updated_list = []
-    for item in store_list:
-        if isinstance(item, dict) and item.get("id") == account_id:
-            if item.get("credentials") != creds:
-                updated_list.append({**item, "credentials": dict(creds)})
-                changed = True
-            else:
-                updated_list.append(item)
-        else:
-            updated_list.append(item)
-
-    if changed:
-        raw_accounts[store_id] = updated_list
-        new_options = {
-            **entry.options,
-            CONF_CREDENTIALS: all_creds,
-            CONF_ACCOUNTS: raw_accounts,
-        }
-        hass.config_entries.async_update_entry(entry, options=new_options)
-
-
-def get_epic_fallback_credentials(entry: ConfigEntry) -> dict[str, Any]:
-    """Return primary Epic Games credentials for Unreal/Fab auto-linking."""
-    raw_accounts = entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {}))
-    epic_list = raw_accounts.get(STORE_EPIC) if isinstance(raw_accounts, dict) else None
-    if isinstance(epic_list, list):
-        for acct in epic_list:
-            if isinstance(acct, dict) and acct.get("credentials"):
-                return dict(acct["credentials"])
-    all_creds = entry.options.get(CONF_CREDENTIALS, entry.data.get(CONF_CREDENTIALS, {}))
-    return dict(all_creds.get(STORE_EPIC) or {})
+__all__ = [
+    "EPIC_OAUTH_LOGIN_URL",
+    "EPIC_OAUTH_TOKEN_URL",
+    "EPIC_OAUTH_VERIFY_URL",
+    "GOG_OAUTH_LOGIN_URL",
+    "GOG_OAUTH_TOKEN_URL",
+    "auth_guide_text",
+    "exchange_epic_code",
+    "exchange_epic_code_detailed",
+    "exchange_gog_code",
+    "exchange_gog_code_detailed",
+    "extract_epic_auth_code",
+    "extract_gog_auth_code",
+    "get_epic_fallback_credentials",
+    "persist_refreshed_credentials",
+    "qr_to_svg_data_uri",
+    "refresh_epic_token",
+    "refresh_gog_token",
+    "remove_account_from_entry",
+    "steam_credentials_start",
+    "steam_poll_and_finalize",
+    "steam_qr_start",
+    "steam_refresh_cookies",
+    "steam_submit_guard_code",
+    "upsert_account_in_entry",
+    "verify_epic_oauth_token",
+]
 
 
-def remove_account_from_entry(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-    store_id: str,
-    account_id: str,
-    accounts: list[dict[str, Any]],
-    credentials: dict[str, dict[str, Any]],
-) -> None:
-    """Remove an account from config entry options."""
-    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {})
-    raw_accounts[store_id] = [a for a in accounts if a["id"] != account_id]
-    new_creds = dict(credentials)
-    if account_id == "default":
-        new_creds.pop(store_id, None)
-    hass.config_entries.async_update_entry(
-        entry,
-        options={**entry.options, CONF_ACCOUNTS: raw_accounts, CONF_CREDENTIALS: new_creds},
-    )
-
-
-def upsert_account_in_entry(
-    hass: HomeAssistant,
-    entry: ConfigEntry,
-    store_id: str,
-    account_id: str,
-    label: str,
-    accounts: list[dict[str, Any]],
-    credentials: dict[str, Any],
-    all_credentials: dict[str, dict[str, Any]],
-    auto_claim: bool | None = None,
-) -> None:
-    """Insert or update a store account in config entry options."""
-    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {})
-    found = False
-    updated: list[dict[str, Any]] = []
-    for acct in accounts:
-        if acct["id"] == account_id:
-            found = True
-            updated.append(
-                {
-                    "id": account_id,
-                    "label": label or acct["label"],
-                    "auto_claim": (
-                        bool(auto_claim)
-                        if auto_claim is not None
-                        else bool(acct.get("auto_claim", False))
-                    ),
-                    "credentials": dict(credentials),
-                }
-            )
-        else:
-            updated.append(dict(acct))
-    if not found:
-        updated.append(
-            {
-                "id": account_id,
-                "label": label or account_id,
-                "auto_claim": bool(auto_claim) if auto_claim is not None else False,
-                "credentials": dict(credentials),
-            }
-        )
-    raw_accounts[store_id] = updated
-    new_creds = dict(all_credentials)
-    if account_id == "default" or store_id not in new_creds:
-        new_creds[store_id] = dict(credentials)
-    hass.config_entries.async_update_entry(
-        entry,
-        options={**entry.options, CONF_ACCOUNTS: raw_accounts, CONF_CREDENTIALS: new_creds},
-    )
-
-
-def auth_guide_text(store_id: str, browserless_url: str = "", qr_uri: str = "") -> str:
+def auth_guide_text(
+    store_id: str, browserless_url: str = "", qr_uri: str = "", method: str = ""
+) -> str:
     """Return user-facing setup instructions for a store config flow step."""
-    if store_id == "steam":
-        qr_block = f"\n\n![Steam QR Code]({qr_uri})\n" if qr_uri else ""
-        return (
-            "Scan the QR code with your Steam Mobile App and click Submit, "
-            "or switch to Username + Password + Steam Guard below." + qr_block
-        )
-    if store_id == STORE_EPIC:
-        return (
-            f"1. Open [Epic Games Login]({EPIC_OAUTH_LOGIN_URL}) and sign in.\n"
-            "2. Copy the shown `authorizationCode` (or the entire JSON text) and paste it below."
-        )
-    if store_id == "unreal":
-        return (
-            "Fab / Unreal Engine uses your Epic Games account. Keep **Use Epic Games Account** "
-            f"selected, or sign in separately via [Epic Games Login]({EPIC_OAUTH_LOGIN_URL})."
-        )
-    if store_id == "gog":
-        return (
-            f"1. Open [GOG Login]({GOG_OAUTH_LOGIN_URL}) and sign in.\n"
-            "2. After redirect to a blank `embed.gog.com` page, copy the full URL from your browser address bar and paste it below."
-        )
-    if browserless_url:
-        return (
-            "Sign in with your Amazon Prime email, password, and optional 2FA code via Browserless."
-        )
-    return (
-        "Amazon Prime Gaming does not provide a public OAuth/QR login. "
-        "Configure a **Browserless URL** in General Options to enable Prime login, or use the Advanced Cookie fallback."
+    return _auth_guide_text(
+        store_id,
+        EPIC_OAUTH_LOGIN_URL,
+        GOG_OAUTH_LOGIN_URL,
+        browserless_url=browserless_url,
+        qr_uri=qr_uri,
+        method=method,
     )

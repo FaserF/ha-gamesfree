@@ -1,5 +1,5 @@
 import { html, nothing, type TemplateResult } from "lit";
-import { renderGlassModal, renderStatusPill } from "@faserf/ha-ui";
+import { renderDrawer, renderSegmentedControl, renderStatusPill } from "@faserf/ha-ui";
 import type { AuthModalState, GamesFreeStatus } from "./types.ts";
 
 export interface AuthModalCallbacks {
@@ -21,21 +21,7 @@ function renderMethodPills(
   active: string,
   onSelect: (id: string) => void,
 ): TemplateResult {
-  return html`
-    <div class="ha-subtabs" role="tablist">
-      ${options.map(
-        (opt) => html`
-          <button
-            type="button"
-            class="ha-subtab ${active === opt.id ? "active" : ""}"
-            @click=${() => onSelect(opt.id)}
-          >
-            ${opt.label}
-          </button>
-        `,
-      )}
-    </div>
-  `;
+  return renderSegmentedControl(options, active, onSelect, "Authentication method");
 }
 
 function renderAccountMeta(state: AuthModalState, cb: AuthModalCallbacks): TemplateResult {
@@ -328,7 +314,7 @@ export function renderAuthModal(
     </div>
   `;
 
-  return renderGlassModal({
+  return renderDrawer({
     open: state.open,
     title: `Connect ${state.label}`,
     onClose: cb.onClose,

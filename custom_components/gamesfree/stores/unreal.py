@@ -72,22 +72,40 @@ class UnrealStoreClient(StoreClient):
     async def _check_session(self) -> bool:
         cookies = self._cookies()
         headers = self._headers()
-        if not cookies and "Authorization" not in headers:
+        if "Authorization" in headers:
+            self.auth_mode = "oauth"
+        elif cookies:
+            self.auth_mode = "cookie"
+        else:
+            self.auth_mode = ""
+            self.last_error = "No Fab/Epic session cookie or OAuth token configured."
             return False
         try:
             async with self._session.get(
                 FAB_USER_URL,
                 headers=headers,
-                cookies=cookies,
+                cookies=cookies or None,
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
-                return resp.status == 200
-        except aiohttp.ClientError as err:
+                if resp.status == 200:
+                    self.last_error = ""
+                    return True
+                if resp.status in (401, 403) and self.auth_mode == "oauth":
+                    self.last_error = (
+                        f"Fab rejected the Epic OAuth token (HTTP {resp.status}). "
+                        "Use a Fab web session cookie (Advanced) or Browserless."
+                    )
+                else:
+                    self.last_error = f"Fab auth check failed (HTTP {resp.status})."
+                return False
+        except (aiohttp.ClientError, TimeoutError) as err:
+            self.last_error = f"Fab auth check error: {type(err).__name__}: {err}"
             _LOGGER.debug("Fab auth validation error: %s", err)
             return False
 
     async def validate_auth(self) -> bool:
         """Check whether Fab/Epic session is valid (auto-refreshing if needed)."""
+        self.last_error = ""
         if await self._check_session():
             return True
         refresh_token = str(self._credentials.get("refresh_token", "")).strip()
@@ -97,6 +115,7 @@ class UnrealStoreClient(StoreClient):
                 self._credentials.update(refreshed)
                 self._credentials["_refreshed"] = True
                 return await self._check_session()
+            self.last_error = "Epic OAuth refresh token expired or rejected for Fab."
         return False
 
     async def claim_game(self, game: FreeGame) -> ClaimResult:

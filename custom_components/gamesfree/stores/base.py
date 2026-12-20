@@ -98,11 +98,31 @@ class StoreClient(ABC):
         self._session = session
         self._credentials = credentials or {}
         self._browserless_url = browserless_url.strip().rstrip("/")
+        self.last_error: str = ""
+        self.auth_mode: str = ""
+        self.can_claim: bool = True
 
     @property
     def has_credentials(self) -> bool:
         """Return True if any non-empty credential is configured."""
-        return any(bool(v) for v in self._credentials.values())
+        return any(bool(v) for k, v in self._credentials.items() if not str(k).startswith("_"))
+
+    async def diagnose_auth(self) -> dict[str, Any]:
+        """Validate authentication and return structured diagnostics."""
+        ok = await self.validate_auth()
+        return {
+            "ok": ok,
+            "store": self.store_id,
+            "auth_mode": self.auth_mode,
+            "can_claim": self.can_claim and ok,
+            "username": str(
+                self._credentials.get("username")
+                or self._credentials.get("email")
+                or self._credentials.get("steam_id")
+                or ""
+            ),
+            "error": "" if ok else (self.last_error or "Authentication check failed."),
+        }
 
     @abstractmethod
     async def fetch_free_games(self) -> list[FreeGame]:

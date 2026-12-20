@@ -13,9 +13,10 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .auth_helpers import (
     EPIC_OAUTH_LOGIN_URL,
     GOG_OAUTH_LOGIN_URL,
-    exchange_epic_code,
-    exchange_gog_code,
+    exchange_epic_code_detailed,
+    exchange_gog_code_detailed,
     get_epic_fallback_credentials,
+    persist_refreshed_credentials,
     steam_credentials_start,
     steam_poll_and_finalize,
     steam_qr_start,
@@ -31,6 +32,7 @@ from .const import (
     STORE_UNREAL,
 )
 from .coordinator import GamesFreeCoordinator
+from .stores import create_store_client
 
 
 def _get_coordinators(hass: HomeAssistant) -> list[GamesFreeCoordinator]:
@@ -100,10 +102,13 @@ class GamesFreeStatusView(HomeAssistantView):
                     "label": STORE_LABELS.get(sid, sid),
                     "configured": bool(sdata.get("has_credentials")),
                     "authenticated": bool(sdata.get("authenticated")),
+                    "auth_mode": sdata.get("auth_mode", ""),
+                    "can_claim": bool(sdata.get("can_claim", sdata.get("authenticated"))),
                     "auto_claim": coord.is_store_auto_claim(sid),
                     "unclaimed_count": unclaimed,
                     "claimed_count": claimed,
                     "error": sdata.get("error", ""),
+                    "auth_error": sdata.get("auth_error", ""),
                     "accounts": store_accounts,
                 }
             )
@@ -234,27 +239,31 @@ class GamesFreeAuthView(HomeAssistantView):
                 )
             credentials = epic_creds
         elif store in (STORE_EPIC, STORE_UNREAL) and oauth_code:
-            exchanged = await exchange_epic_code(session, oauth_code)
-            if not exchanged:
+            res = await exchange_epic_code_detailed(session, oauth_code)
+            if not res.get("ok"):
                 return self.json(
                     {
                         "store": store,
                         "authenticated": False,
-                        "error": "Invalid or expired Epic authorization code.",
+                        "error": str(
+                            res.get("error") or "Invalid or expired Epic authorization code."
+                        ),
                     }
                 )
-            credentials = exchanged
+            credentials = dict(res.get("credentials") or {})
         elif store == STORE_GOG and oauth_code:
-            exchanged = await exchange_gog_code(session, oauth_code)
-            if not exchanged:
+            res = await exchange_gog_code_detailed(session, oauth_code)
+            if not res.get("ok"):
                 return self.json(
                     {
                         "store": store,
                         "authenticated": False,
-                        "error": "Invalid or expired GOG authorization code.",
+                        "error": str(
+                            res.get("error") or "Invalid or expired GOG authorization code."
+                        ),
                     }
                 )
-            credentials = exchanged
+            credentials = dict(res.get("credentials") or {})
         elif store == STORE_STEAM and body.get("steam_online"):
             steam_creds = _extract_steam_online(hass)
             if not steam_creds:
@@ -295,6 +304,13 @@ class GamesFreeAuthView(HomeAssistantView):
             or "Primary"
         ).strip()
         auto_claim = body.get("auto_claim")
+        client = create_store_client(
+            store_id=store,
+            session=session,
+            credentials=credentials,
+            browserless_url=coord.browserless_url,
+        )
+        diag = await client.diagnose_auth()
         valid = await coord.async_upsert_account(
             store,
             account_id,
@@ -306,10 +322,13 @@ class GamesFreeAuthView(HomeAssistantView):
             "store": store,
             "account_id": account_id,
             "authenticated": valid,
+            "auth_mode": diag.get("auth_mode", ""),
+            "can_claim": bool(diag.get("can_claim", valid)),
         }
         if not valid:
-            payload["error"] = (
-                f"Could not validate {STORE_LABELS.get(store, store)} credentials. "
+            payload["error"] = str(
+                diag.get("error")
+                or f"Could not validate {STORE_LABELS.get(store, store)} credentials. "
                 "Please check your code/credentials and try again."
             )
         return self.json(payload)
@@ -454,12 +473,61 @@ class GamesFreeMigrateView(HomeAssistantView):
         return self.json(res)
 
 
+class GamesFreeAuthTestView(HomeAssistantView):
+    """Run live auth diagnostics for an existing store account."""
+
+    url = "/api/gamesfree/auth/test"
+    name = "api:gamesfree:auth_test"
+    requires_auth = True
+
+    async def post(self, request: web.Request) -> web.Response:
+        """Handle POST /api/gamesfree/auth/test."""
+        hass: HomeAssistant = request.app["hass"]
+        coordinators = _get_coordinators(hass)
+        if not coordinators:
+            return self.json({"error": "Not configured"}, status_code=404)
+        coord = coordinators[0]
+        body = await request.json()
+        store = str(body.get("store", "")).strip()
+        account_id = str(body.get("account_id") or "default").strip() or "default"
+        if not store:
+            return self.json({"error": "Missing store"}, status_code=400)
+        creds: dict[str, Any] = {}
+        for acct in coord.get_store_accounts(store):
+            if acct["id"] == account_id:
+                creds = dict(acct.get("credentials") or {})
+                break
+        if not creds:
+            return self.json(
+                {
+                    "ok": False,
+                    "store": store,
+                    "account_id": account_id,
+                    "auth_mode": "",
+                    "can_claim": False,
+                    "error": "No credentials stored for this account.",
+                }
+            )
+        client = create_store_client(
+            store_id=store,
+            session=async_get_clientsession(hass),
+            credentials=creds,
+            browserless_url=coord.browserless_url,
+        )
+        diag = await client.diagnose_auth()
+        if creds.pop("_refreshed", False):
+            persist_refreshed_credentials(hass, coord.entry, store, account_id, creds)
+        diag["account_id"] = account_id
+        return self.json(diag)
+
+
 def async_register_api_views(hass: HomeAssistant) -> None:
     """Register HTTP API views for the GamesFree panel."""
     hass.http.register_view(GamesFreeStatusView())
     hass.http.register_view(GamesFreeClaimView())
     hass.http.register_view(GamesFreeAutoClaimView())
     hass.http.register_view(GamesFreeAuthView())
+    hass.http.register_view(GamesFreeAuthTestView())
     hass.http.register_view(GamesFreeSteamQRView())
     hass.http.register_view(GamesFreeSteamPollView())
     hass.http.register_view(GamesFreeSteamCredentialsView())

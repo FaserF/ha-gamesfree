@@ -58,23 +58,23 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, ne = (e, t) => !l(e, t), re = {
+}, y = (e, t) => !l(e, t), ne = {
 	attribute: !0,
 	type: String,
 	converter: v,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: ne
+	hasChanged: y
 };
 Symbol.metadata ??= Symbol("metadata"), h.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var y = class extends HTMLElement {
+var b = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = re) {
+	static createProperty(e, t = ne) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -100,7 +100,7 @@ var y = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? re;
+		return this.elementProperties.get(e) ?? ne;
 	}
 	static _$Ei() {
 		if (this.hasOwnProperty(_("elementProperties"))) return;
@@ -187,7 +187,7 @@ var y = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? ne)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? y)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -251,88 +251,88 @@ var y = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-y.elementStyles = [], y.shadowRootOptions = { mode: "open" }, y[_("elementProperties")] = /* @__PURE__ */ new Map(), y[_("finalized")] = /* @__PURE__ */ new Map(), te?.({ ReactiveElement: y }), (h.reactiveElementVersions ??= []).push("2.1.2");
+b.elementStyles = [], b.shadowRootOptions = { mode: "open" }, b[_("elementProperties")] = /* @__PURE__ */ new Map(), b[_("finalized")] = /* @__PURE__ */ new Map(), te?.({ ReactiveElement: b }), (h.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var ie = globalThis, ae = (e) => e, b = ie.trustedTypes, oe = b ? b.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, se = "$lit$", x = `lit$${Math.random().toFixed(9).slice(2)}$`, ce = "?" + x, le = `<${ce}>`, S = document, C = () => S.createComment(""), w = (e) => e === null || typeof e != "object" && typeof e != "function", T = Array.isArray, ue = (e) => T(e) || typeof e?.[Symbol.iterator] == "function", de = "[ 	\n\f\r]", E = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, fe = /-->/g, pe = />/g, D = RegExp(`>|${de}(?:([^\\s"'>=/]+)(${de}*=${de}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), me = /'/g, he = /"/g, ge = /^(?:script|style|textarea|title)$/i, _e = (e) => (t, ...n) => ({
+var x = globalThis, re = (e) => e, S = x.trustedTypes, ie = S ? S.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ae = "$lit$", C = `lit$${Math.random().toFixed(9).slice(2)}$`, oe = "?" + C, se = `<${oe}>`, w = document, T = () => w.createComment(""), E = (e) => e === null || typeof e != "object" && typeof e != "function", ce = Array.isArray, le = (e) => ce(e) || typeof e?.[Symbol.iterator] == "function", D = "[ 	\n\f\r]", O = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ue = /-->/g, de = />/g, k = RegExp(`>|${D}(?:([^\\s"'>=/]+)(${D}*=${D}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`, "g"), fe = /'/g, pe = /"/g, me = /^(?:script|style|textarea|title)$/i, he = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}), O = _e(1), k = _e(2), A = Symbol.for("lit-noChange"), j = Symbol.for("lit-nothing"), ve = /* @__PURE__ */ new WeakMap(), M = S.createTreeWalker(S, 129);
-function ye(e, t) {
-	if (!T(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return oe === void 0 ? t : oe.createHTML(t);
+}), A = he(1), j = he(2), M = Symbol.for("lit-noChange"), N = Symbol.for("lit-nothing"), ge = /* @__PURE__ */ new WeakMap(), P = w.createTreeWalker(w, 129);
+function _e(e, t) {
+	if (!ce(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return ie === void 0 ? t : ie.createHTML(t);
 }
-var be = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = E;
+var ve = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = O;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === E ? c[1] === "!--" ? o = fe : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = D) : (ge.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = D) : o = pe : o === D ? c[0] === ">" ? (o = i ?? E, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? D : c[3] === "\"" ? he : me) : o === he || o === me ? o = D : o === fe || o === pe ? o = E : (o = D, i = void 0);
-		let d = o === D && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === E ? n + le : l >= 0 ? (r.push(s), n.slice(0, l) + se + n.slice(l) + x + d) : n + x + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, c = o.exec(n), c !== null);) u = o.lastIndex, o === O ? c[1] === "!--" ? o = ue : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = k) : (me.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = k) : o = de : o === k ? c[0] === ">" ? (o = i ?? O, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? k : c[3] === "\"" ? pe : fe) : o === pe || o === fe ? o = k : o === ue || o === de ? o = O : (o = k, i = void 0);
+		let d = o === k && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === O ? n + se : l >= 0 ? (r.push(s), n.slice(0, l) + ae + n.slice(l) + C + d) : n + C + (l === -2 ? t : d);
 	}
-	return [ye(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, N = class e {
+	return [_e(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, ye = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = be(t, n);
-		if (this.el = e.createElement(l, r), M.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = ve(t, n);
+		if (this.el = e.createElement(l, r), P.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = M.nextNode()) !== null && c.length < s;) {
+		for (; (i = P.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(se)) {
-					let t = u[o++], n = i.getAttribute(e).split(x), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ae)) {
+					let t = u[o++], n = i.getAttribute(e).split(C), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? Ce : r[1] === "?" ? we : r[1] === "@" ? Te : F
+						ctor: r[1] === "." ? Se : r[1] === "?" ? Ce : r[1] === "@" ? we : I
 					}), i.removeAttribute(e);
-				} else e.startsWith(x) && (c.push({
+				} else e.startsWith(C) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (ge.test(i.tagName)) {
-					let e = i.textContent.split(x), t = e.length - 1;
+				if (me.test(i.tagName)) {
+					let e = i.textContent.split(C), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = b ? b.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], C()), M.nextNode(), c.push({
+						i.textContent = S ? S.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], T()), P.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], C());
+						i.append(e[t], T());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === ce) c.push({
+				if (i.data === oe) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(x, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(C, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += x.length - 1;
+					}), e += C.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = S.createElement("template");
+		let n = w.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function P(e, t, n = e, r) {
-	if (t === A) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = w(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = P(e, i._$AS(e, t.values), i, r)), t;
+function F(e, t, n = e, r) {
+	if (t === M) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = E(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e), i._$AT(e, n, r)), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = F(e, i._$AS(e, t.values), i, r)), t;
 }
-var xe = class {
+var be = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -343,28 +343,28 @@ var xe = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? S).importNode(t, !0);
-		M.currentNode = r;
-		let i = M.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? w).importNode(t, !0);
+		P.currentNode = r;
+		let i = P.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new Se(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Ee(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new xe(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new Te(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = M.nextNode(), a++);
+			a !== s?.index && (i = P.nextNode(), a++);
 		}
-		return M.currentNode = S, r;
+		return P.currentNode = w, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, Se = class e {
+}, xe = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = j, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = N, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -377,7 +377,7 @@ var xe = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = P(this, e, t), w(e) ? e === j || e == null || e === "" ? (this._$AH !== j && this._$AR(), this._$AH = j) : e !== this._$AH && e !== A && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? ue(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = F(this, e, t), E(e) ? e === N || e == null || e === "" ? (this._$AH !== N && this._$AR(), this._$AH = N) : e !== this._$AH && e !== M && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? le(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -386,36 +386,36 @@ var xe = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== j && w(this._$AH) ? this._$AA.nextSibling.data = e : this.T(S.createTextNode(e)), this._$AH = e;
+		this._$AH !== N && E(this._$AH) ? this._$AA.nextSibling.data = e : this.T(w.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = N.createElement(ye(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = ye.createElement(_e(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new xe(r, this), n = e.u(this.options);
+			let e = new be(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = ve.get(e.strings);
-		return t === void 0 && ve.set(e.strings, t = new N(e)), t;
+		let t = ge.get(e.strings);
+		return t === void 0 && ge.set(e.strings, t = new ye(e)), t;
 	}
 	k(t) {
-		T(this._$AH) || (this._$AH = [], this._$AR());
+		ce(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(C()), this.O(C()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(T()), this.O(T()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = ae(e).nextSibling;
-			ae(e).remove(), e = t;
+			let t = re(e).nextSibling;
+			re(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, F = class {
+}, I = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -423,47 +423,47 @@ var xe = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = j, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = j;
+		this.type = 1, this._$AH = N, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = N;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = P(this, e, t, 0), a = !w(e) || e !== this._$AH && e !== A, a && (this._$AH = e);
+		if (i === void 0) e = F(this, e, t, 0), a = !E(e) || e !== this._$AH && e !== M, a && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) s = P(this, r[n + o], t, o), s === A && (s = this._$AH[o]), a ||= !w(s) || s !== this._$AH[o], s === j ? e = j : e !== j && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) s = F(this, r[n + o], t, o), s === M && (s = this._$AH[o]), a ||= !E(s) || s !== this._$AH[o], s === N ? e = N : e !== N && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === j ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === N ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, Ce = class extends F {
+}, Se = class extends I {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === j ? void 0 : e;
+		this.element[this.name] = e === N ? void 0 : e;
 	}
-}, we = class extends F {
+}, Ce = class extends I {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== j);
+		this.element.toggleAttribute(this.name, !!e && e !== N);
 	}
-}, Te = class extends F {
+}, we = class extends I {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = P(this, e, t, 0) ?? j) === A) return;
-		let n = this._$AH, r = e === j && n !== j || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== j && (n === j || r);
+		if ((e = F(this, e, t, 0) ?? N) === M) return;
+		let n = this._$AH, r = e === N && n !== N || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== N && (n === N || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, Ee = class {
+}, Te = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -471,18 +471,18 @@ var xe = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		P(this, e);
+		F(this, e);
 	}
 };
-(0, ie.litHtmlPolyfillSupport)?.(N, Se), (ie.litHtmlVersions ??= []).push("3.3.3");
-var De = (e, t, n) => {
+(0, x.litHtmlPolyfillSupport)?.(ye, xe), (x.litHtmlVersions ??= []).push("3.3.3");
+var Ee = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new Se(t.insertBefore(C(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new xe(t.insertBefore(T(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, I = globalThis, L = class extends y {
+}, L = globalThis, R = class extends b {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -492,7 +492,7 @@ var De = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = De(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = Ee(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -501,22 +501,22 @@ var De = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return A;
+		return M;
 	}
 };
-L._$litElement$ = !0, L.finalized = !0, I.litElementHydrateSupport?.({ LitElement: L }), (0, I.litElementPolyfillSupport)?.({ LitElement: L }), (I.litElementVersions ??= []).push("4.2.2");
+R._$litElement$ = !0, R.finalized = !0, L.litElementHydrateSupport?.({ LitElement: R }), (0, L.litElementPolyfillSupport)?.({ LitElement: R }), (L.litElementVersions ??= []).push("4.2.2");
 // node_modules/@lit/reactive-element/decorators/custom-element.js
-var Oe = (e) => (t, n) => {
+var De = (e) => (t, n) => {
 	n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 		customElements.define(e, t);
 	});
-}, ke = {
+}, Oe = {
 	attribute: !0,
 	type: String,
 	converter: v,
 	reflect: !1,
-	hasChanged: ne
-}, Ae = (e = ke, t, n) => {
+	hasChanged: y
+}, ke = (e = Oe, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 		let { name: r } = n;
@@ -539,27 +539,27 @@ var Oe = (e) => (t, n) => {
 	}
 	throw Error("Unsupported decorator location: " + r);
 };
-function R(e) {
-	return (t, n) => typeof n == "object" ? Ae(e, t, n) : ((e, t, n) => {
+function z(e) {
+	return (t, n) => typeof n == "object" ? ke(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
 // node_modules/@lit/reactive-element/decorators/state.js
-function z(e) {
-	return R({
+function B(e) {
+	return z({
 		...e,
 		state: !0,
 		attribute: !1
 	});
 }
 // \0virtual:ha-repo-meta
-var B = {
+var V = {
 	name: "GamesFree",
 	domain: "gamesfree",
 	version: "0.1.0",
-	githubRepo: "FaserF/ha-gamesfree",
-	documentation: "https://github.com/FaserF/ha-gamesfree",
+	githubRepo: "",
+	documentation: "https://faserf.github.io/ha-gamesfree/",
 	issueTracker: "https://github.com/FaserF/ha-gamesfree/issues",
 	codeowners: ["@FaserF"],
 	license: "MIT",
@@ -568,47 +568,32 @@ var B = {
 		{
 			id: "overview",
 			title: "Overview",
-			html: "<p><a href=\"https://github.com/FaserF/ha-gamesfree/actions/workflows/ci.yml/badge.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![CI</a>](https://github.com/FaserF/ha-gamesfree/actions/workflows/ci.yml)</p>\n<p><a href=\"https://img.shields.io/github/downloads/FaserF/ha-gamesfree/latest/gamesfree.zip?label=Downloads%20(Current%20release\" target=\"_blank\" rel=\"noopener noreferrer\">![Downloads (Current release)</a>&amp;style=flat-square)](https://github.com/FaserF/ha-gamesfree/releases)</p>\n<p><a href=\"https://img.shields.io/github/v/release/FaserF/ha-gamesfree?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![GitHub Release</a>](https://github.com/FaserF/ha-gamesfree/releases)</p>\n<p><a href=\"https://img.shields.io/github/license/FaserF/ha-gamesfree.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![License</a>](LICENSE)</p>\n<p><a href=\"https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![Home Assistant Marketplace (fka HACS)</a>](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-gamesfree&amp;category=integration)</p>\n<p><a href=\"https://my.home-assistant.io/badges/config_flow_start.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![Add to Home Assistant</a>](https://my.home-assistant.io/redirect/config_flow_start/?domain=gamesfree)</p>\n<p><a href=\"https://img.shields.io/badge/docs-Material--MkDocs-blue.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![Documentation</a>](https://faserf.github.io/ha-gamesfree/)</p>\n<p>Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.</p>"
+			html: "<p>  &lt;img src=&quot;https://capsule-render.vercel.app/api?type=waving&amp;color=03a9f4&amp;height=200&amp;section=header&amp;text=GamesFree&amp;fontSize=44&amp;fontColor=ffffff&amp;fontAlignY=40&amp;desc=Home%20Assistant%20custom%20integration%20to%20automatically%20track%20and%20claim%20free%20games%20from%20Epic...&amp;descAlignY=68&amp;descSize=18&quot; alt=&quot;GamesFree Banner&quot; width=&quot;100%&quot;&gt;</p>\n<p><a href=\"https://github.com/FaserF/ha-gamesfree/actions/workflows/ci.yml/badge.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![CI</a>](https://github.com/FaserF/ha-gamesfree/actions/workflows/ci.yml)</p>\n<p><a href=\"https://img.shields.io/github/downloads/FaserF/ha-gamesfree/latest/gamesfree.zip?label=Downloads%20(Current%20release\" target=\"_blank\" rel=\"noopener noreferrer\">![Downloads (Current release)</a>&amp;style=flat-square)](https://github.com/FaserF/ha-gamesfree/releases)</p>\n<p><a href=\"https://img.shields.io/github/v/release/FaserF/ha-gamesfree?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![GitHub Release</a>](https://github.com/FaserF/ha-gamesfree/releases)</p>\n<p><a href=\"https://img.shields.io/github/license/FaserF/ha-gamesfree.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![License</a>](LICENSE)</p>\n<p><a href=\"https://img.shields.io/badge/HA-Marketplace-blue.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![Home Assistant Marketplace (fka HACS)</a>](https://my.home-assistant.io/redirect/marketplace_repository/?repository=FaserF/ha-gamesfree&amp;category=integration)</p>\n<p><a href=\"https://my.home-assistant.io/badges/config_flow_start.svg\" target=\"_blank\" rel=\"noopener noreferrer\">![Add to Home Assistant</a>](https://my.home-assistant.io/redirect/config_flow_start/?domain=gamesfree)</p>\n<p><a href=\"https://img.shields.io/badge/docs-Astro_Starlight-blue.svg?style=flat-square\" target=\"_blank\" rel=\"noopener noreferrer\">![Documentation</a>](https://faserf.github.io/ha-gamesfree/)</p>\n<p>Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.</p>"
 		},
 		{
 			id: "quick-links",
 			title: "🧭 Quick Links",
-			html: "<p>| | | | |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <a href=\"https://faserf.github.io/ha-gamesfree/\" target=\"_blank\" rel=\"noopener noreferrer\">📖 Docs</a> | [✨ Features](#-features) | [📦 Installation](#-installation) | <a href=\"https://github.com/FaserF/ha-gamesfree/issues\" target=\"_blank\" rel=\"noopener noreferrer\">🐛 Issues</a> |</p>\n<p>| [🛡️ Security](SECURITY.md) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |</p>\n<p>Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.</p>"
+			html: "<p>| | | | |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <a href=\"https://faserf.github.io/ha-gamesfree/\" target=\"_blank\" rel=\"noopener noreferrer\">📖 Docs</a> | [✨ Features](#-features) | [📦 Installation](#-installation) | <a href=\"https://github.com/FaserF/ha-gamesfree/issues\" target=\"_blank\" rel=\"noopener noreferrer\">🐛 Issues</a> |</p>\n<p>| <a href=\"https://fabiseitz.de/ha\" target=\"_blank\" rel=\"noopener noreferrer\">🏠 All HA Projects</a> | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |</p>"
+		},
+		{
+			id: "documentation-guides",
+			title: "📖 Documentation & Guides",
+			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-gamesfree/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-gamesfree/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-gamesfree/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
+		},
+		{
+			id: "features",
+			title: "✨ Features",
+			html: "<ul>\n<li>Automatically tracks and claims free games across Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.</li>\n<li>Unified HA-UI Web Panel with dynamic entity overview, multi-step settings with info buttons, and documentation.</li>\n</ul>"
 		},
 		{
 			id: "installation",
 			title: "📦 Installation",
-			html: "<h4>Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p>1. Open <strong>Home Assistant Marketplace</strong> (or <strong>HACS</strong>) in Home Assistant.</p>\n<p>2. Search for <strong>ha-gamesfree</strong> (or add <code>https://github.com/FaserF/ha-gamesfree</code> as a custom repository).</p>\n<p>3. Download the integration and restart Home Assistant.</p>\n<p>4. Add the integration via <strong>Settings → Devices &amp; Services → Add Integration</strong> (<code>gamesfree</code>).</p>"
+			html: "<h4>Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p>1. Open <strong>Home Assistant Marketplace</strong> (or <strong>HACS</strong>) in Home Assistant.</p>\n<p>2. Search for <strong>ha-gamesfree</strong> (or add <code>https://github.com/FaserF/ha-gamesfree</code> as a custom repository).</p>\n<p>3. Download the integration and restart Home Assistant.</p>\n<p>4. Add the integration via <strong>Settings → Devices &amp; Services → Add Integration</strong> (<code>gamesfree</code>).</p>\n<p>&gt; 💡 <strong>Browse all FaserF Home Assistant integrations &amp; add-ons:</strong> <a href=\"https://fabiseitz.de/ha\" target=\"_blank\" rel=\"noopener noreferrer\">https://fabiseitz.de/ha</a></p>"
 		},
 		{
 			id: "support-this-project",
 			title: "❤️ Support This Project",
-			html: "<p>&gt; Donations are completely voluntary and help cover test hardware and maintenance time.</p>"
-		},
-		{
-			id: "autonomous-agent-commands",
-			title: "🤖 Autonomous Agent Commands",
-			html: "<p>Interact with <code>faserf-hermes-agent[bot]</code> in issues and pull requests:</p>\n<ul>\n<li><code>@faserf-hermes-agent review</code> — Request an on-demand automated code review.</li>\n<li><code>@faserf-hermes-agent resolve</code> — Request autonomous investigation and bugfix PR generation.</li>\n<li><code>@faserf-hermes-agent help</code> — Display supported commands and capabilities.</li>\n</ul>"
-		},
-		{
-			id: "contributing",
-			title: "🤝 Contributing",
-			html: "<p>Contributions, issues, and feature requests are welcome via the <a href=\"https://github.com/FaserF/ha-gamesfree/issues\" target=\"_blank\" rel=\"noopener noreferrer\">issues page</a>.</p>"
-		},
-		{
-			id: "license",
-			title: "📄 License",
-			html: "<p>Distributed under the [MIT License](LICENSE).</p>"
-		},
-		{
-			id: "installation",
-			title: "📦 Installation",
-			html: "<h4>Home Assistant Marketplace (fka HACS) (Recommended)</h4>\n<p>1. Open <strong>Home Assistant Marketplace</strong> (or <strong>HACS</strong>) in Home Assistant.</p>\n<p>2. Search for <strong>ha-gamesfree</strong> (or add <code>https://github.com/FaserF/ha-gamesfree</code> as a custom repository).</p>\n<p>3. Download the integration and restart Home Assistant.</p>\n<p>4. Add the integration via <strong>Settings → Devices &amp; Services → Add Integration</strong> (<code>gamesfree</code>).</p>"
-		},
-		{
-			id: "support-this-project",
-			title: "❤️ Support This Project",
-			html: "<p>&gt; I maintain this project in my <strong>free time</strong> — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.</p>\n<p>&lt;div align=&quot;center&quot;&gt;</p>\n<p><a href=\"https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&amp;logo=github-sponsors&amp;logoColor=white\" target=\"_blank\" rel=\"noopener noreferrer\">![GitHub Sponsors</a>](https://github.com/sponsors/FaserF)&amp;nbsp;&amp;nbsp;</p>\n<p><a href=\"https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&amp;logo=paypal&amp;logoColor=white\" target=\"_blank\" rel=\"noopener noreferrer\">![PayPal</a>](https://paypal.me/FaserF)</p>\n<p>&lt;/div&gt;</p>"
+			html: "<p>&gt; I maintain this project in my <strong>free time</strong> — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.</p>\n<p>&lt;div align=&quot;center&quot;&gt;</p>\n<p><a href=\"https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&amp;logo=github-sponsors&amp;logoColor=white\" target=\"_blank\" rel=\"noopener noreferrer\">![GitHub Sponsors</a>](https://github.com/sponsors/FaserF)&amp;nbsp;&amp;nbsp;</p>\n<p><a href=\"https://img.shields.io/badge/Donate%20via-PayPal-%2300457C?style=for-the-badge&amp;logo=paypal&amp;logoColor=white\" target=\"_blank\" rel=\"noopener noreferrer\">![PayPal</a>](https://paypal.me/FaserF)</p>\n<p>&lt;/div&gt;</p>\n<p>More sponsorship options: <a href=\"https://github.com/sponsors/FaserF\" target=\"_blank\" rel=\"noopener noreferrer\">https://github.com/sponsors/FaserF</a></p>"
 		},
 		{
 			id: "autonomous-agent-commands",
@@ -747,6 +732,20 @@ var B = {
 				},
 				dataDescriptions: {},
 				title: "General Settings"
+			},
+			auth_submit: {
+				data: {
+					oauth_code: "Authorization Code / Redirect URL / JSON",
+					username: "Username",
+					email: "Email",
+					password: "Password",
+					guard_code: "Steam Guard 2FA Code",
+					otp: "2FA / OTP Code (optional)",
+					cookie: "Session Cookie Header"
+				},
+				dataDescriptions: {},
+				title: "Complete Store Login",
+				description: "{auth_guide}"
 			}
 		},
 		flatLabels: {
@@ -758,22 +757,22 @@ var B = {
 			show_panel: "Show GamesFree in Home Assistant sidebar",
 			configure_auth_now: "Configure store logins right now",
 			auth_method: "Login Method",
-			oauth_code: "Epic Authorization Code (only if separate account)",
-			cookie: "Advanced: Manual Cookie Header (optional)",
-			email: "Amazon Email",
-			password: "Steam Password",
+			oauth_code: "Authorization Code / Redirect URL / JSON",
+			cookie: "Session Cookie Header",
+			email: "Email",
+			password: "Password",
 			otp: "2FA / OTP Code (optional)",
-			username: "Steam Username (for Password login)",
-			guard_code: "Steam Guard 2FA Code (if prompted)",
+			username: "Username",
+			guard_code: "Steam Guard 2FA Code",
 			privacy_accepted: "I understand and accept this data processing",
 			account_id: "Account ID (e.g. default, alt)",
 			account_label: "Account Display Name"
 		},
 		flatDescriptions: {}
 	}
-}, je = [
+}, Ae = [
 	{
-		id: "dark",
+		id: "glass",
 		label: "FaserF Glass"
 	},
 	{
@@ -781,24 +780,24 @@ var B = {
 		label: "OLED Dark"
 	},
 	{
-		id: "light",
+		id: "minimal",
 		label: "Minimal"
 	}
-], Me = "faserf_ui_theme";
-function Ne() {
+], je = "faserf_ui_theme";
+function Me() {
 	try {
-		let e = globalThis.localStorage?.getItem(Me);
-		if (e === "oled" || e === "minimal" || e === "dark") return e;
+		let e = globalThis.localStorage?.getItem(je);
+		if (e === "oled" || e === "minimal" || e === "glass") return e;
 	} catch {}
-	return "dark";
+	return "glass";
 }
-function Pe(e, t) {
+function Ne(e, t) {
 	try {
-		globalThis.localStorage?.setItem(Me, e);
+		globalThis.localStorage?.setItem(je, e);
 	} catch {}
 	return t && t.setAttribute("data-faserf-theme", e), e;
 }
-var Fe = o`
+var Pe = o`
   :host {
     --ha-ui-spring: var(--faserf-spring, cubic-bezier(0.22, 1, 0.36, 1));
     --ha-ui-spring-fast: var(--faserf-spring-fast, 180ms cubic-bezier(0.22, 1, 0.36, 1));
@@ -844,7 +843,7 @@ var Fe = o`
     --ha-ui-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   }
 
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     --ha-ui-glass-blur: blur(8px) saturate(110%);
     --ha-ui-glass-bg: var(--ha-card-background, var(--card-background-color, #181a1f));
     --ha-ui-glass-elevated: var(--ha-card-background, var(--card-background-color, #1e2128));
@@ -908,7 +907,7 @@ var Fe = o`
       transition: none !important;
     }
   }
-`, Ie = o`
+`, Fe = o`
   :host {
     display: block;
     min-height: 100vh;
@@ -1415,7 +1414,7 @@ var Fe = o`
     }
   }
 `;
-function Le(e) {
+function Ie(e) {
 	e.dispatchEvent(new CustomEvent("hass-toggle-menu", {
 		bubbles: !0,
 		composed: !0
@@ -1427,7 +1426,7 @@ function Le(e) {
 		}));
 	} catch {}
 }
-function Re() {
+function Le() {
 	try {
 		if (window.parent && window.parent !== window) {
 			if (window.parent.history.length > 1) {
@@ -1440,71 +1439,71 @@ function Re() {
 	} catch {}
 	window.history.length > 1 ? window.history.back() : window.location.assign("/");
 }
-function ze(e) {
-	let t = Ne();
+function Re(e) {
+	let t = Me();
 	return e.setAttribute("data-faserf-theme", t), t;
 }
-function Be(e) {
-	e.host.hasAttribute("data-faserf-theme") || ze(e.host);
+function ze(e) {
+	e.host.hasAttribute("data-faserf-theme") || Re(e.host);
 	let t = e.showSidebarToggle ?? !0, n = e.showBack ?? !0;
-	return O`
+	return A`
     <header class="ha-topbar">
       <div class="ha-topbar-left">
-        ${t ? O`
+        ${t ? A`
               <button
                 class="ha-icon-btn"
                 title="Toggle Home Assistant sidebar"
                 aria-label="Toggle Home Assistant sidebar"
-                @click=${() => Le(e.host)}
+                @click=${() => Ie(e.host)}
               >
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
                 </svg>
               </button>
-            ` : j}
-        ${n ? O`
+            ` : N}
+        ${n ? A`
               <button
                 class="ha-icon-btn"
                 title="Back to Home Assistant"
                 aria-label="Back to Home Assistant"
-                @click=${() => e.onBack ? e.onBack() : Re()}
+                @click=${() => e.onBack ? e.onBack() : Le()}
               >
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
                 </svg>
               </button>
-            ` : j}
+            ` : N}
         <div class="ha-topbar-title-wrap">
           <div class="ha-topbar-icon" aria-hidden="true">${e.icon}</div>
           <h1 class="ha-topbar-title">${e.title}</h1>
         </div>
       </div>
-      <div class="ha-topbar-right">${e.actions ?? j}</div>
+      <div class="ha-topbar-right">${e.actions ?? N}</div>
     </header>
   `;
 }
-function Ve(e, t, n, r = "Panel sections", i) {
-	let a = O`
+function Be(e, t, n, r = "Panel sections", i) {
+	let a = A`
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
     </svg>
   `;
-	return O`
+	return A`
     <div class="ha-dock">
       <nav class="ha-nav-strip" aria-label=${r}>
-        ${e.map((e) => O`
+        ${e.map((e) => A`
             <button
               class=${t === e.id ? "active" : ""}
               aria-current=${t === e.id ? "page" : "false"}
               @click=${() => n(e.id)}
             >
-              ${e.icon ?? j}
+              ${e.icon ?? N}
               <span class="ha-nav-label">${e.shortLabel ?? e.label}</span>
-              ${e.badge === void 0 ? j : O`<span class="ha-nav-badge">${e.badge}</span>`}
+              ${e.badge === void 0 ? N : A`<span class="ha-nav-badge">${e.badge}</span>`}
             </button>
           `)}
       </nav>
-      ${i ? O`
+      ${i ? A`
             <button
               class="ha-dock-action ${i.active ? "active" : ""}"
               title=${i.label ?? "Settings & About"}
@@ -1514,11 +1513,11 @@ function Ve(e, t, n, r = "Panel sections", i) {
               ${i.icon ?? a}
               <span class="ha-dock-action-label">${i.label ?? "System"}</span>
             </button>
-          ` : j}
+          ` : N}
     </div>
   `;
 }
-function He(e, t = typeof window < "u" ? window.location.search : "") {
+function Ve(e, t = typeof window < "u" ? window.location.search : "") {
 	let n = new URLSearchParams(t), r = n.get("config_entry") || void 0, i = (n.get("tab") || n.get("view") || "").toLowerCase();
 	if (r || i === "settings" || i === "config") return {
 		tab: "system",
@@ -1553,17 +1552,17 @@ function He(e, t = typeof window < "u" ? window.location.search : "") {
 	};
 }
 // node_modules/lit-html/directive.js
-var Ue = {
+var He = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, We = (e) => (...t) => ({
+}, Ue = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), Ge = class {
+}), We = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -1577,13 +1576,13 @@ var Ue = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, Ke = class extends Ge {
+}, H = class extends We {
 	constructor(e) {
-		if (super(e), this.it = j, e.type !== Ue.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
+		if (super(e), this.it = N, e.type !== He.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
 	}
 	render(e) {
-		if (e === j || e == null) return this._t = void 0, this.it = e;
-		if (e === A) return e;
+		if (e === N || e == null) return this._t = void 0, this.it = e;
+		if (e === M) return e;
 		if (typeof e != "string") throw Error(this.constructor.directiveName + "() called with a non-string value");
 		if (e === this.it) return this._t;
 		this.it = e;
@@ -1595,8 +1594,8 @@ var Ue = {
 		};
 	}
 };
-Ke.directiveName = "unsafeHTML", Ke.resultType = 1;
-var qe = We(Ke), Je = o`
+H.directiveName = "unsafeHTML", H.resultType = 1;
+var Ge = Ue(H), Ke = o`
   .ha-glass-card {
     background: var(--ha-ui-glass-bg);
     border: 1px solid var(--ha-ui-glass-border);
@@ -1808,73 +1807,51 @@ var qe = We(Ke), Je = o`
     }
   }
 `;
-function V(e, t = "neutral") {
-	return O`<span class="ha-ui-pill ${t === "neutral" ? "" : t}">${e}</span>`;
+function U(e, t = "neutral") {
+	return A`<span class="ha-ui-pill ${t === "neutral" ? "" : t}">${e}</span>`;
 }
-function H(e) {
-	return O`
+function W(e) {
+	return A`
     <section class="ha-hero-card gpu-layer">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
         <div>
           <div class="ha-hero-eyebrow">${e.eyebrow}</div>
           <div class="ha-hero-value">${e.value}</div>
-          ${e.subtitle ? O`<div class="ha-hero-sub">${e.subtitle}</div>` : j}
+          ${e.subtitle ? A`<div class="ha-hero-sub">${e.subtitle}</div>` : N}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          ${e.badge ?? j}
-          ${e.actions ?? j}
+          ${e.badge ?? N}
+          ${e.actions ?? N}
         </div>
       </div>
     </section>
   `;
 }
-function Ye(e = 4, t = 88) {
-	return O`
+function qe(e = 4, t = 88) {
+	return A`
     <div class="ha-kpi-grid" aria-busy="true" aria-label="Loading">
-      ${Array.from({ length: e }).map(() => O`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
+      ${Array.from({ length: e }).map(() => A`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
     </div>
   `;
 }
-function Xe(e = 4, t = 44) {
-	return O`
+function Je(e = 4, t = 44) {
+	return A`
     <div style="display:flex;flex-direction:column;gap:8px" aria-busy="true">
-      ${Array.from({ length: e }).map(() => O`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
+      ${Array.from({ length: e }).map(() => A`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
     </div>
   `;
 }
-function U(e) {
-	return O`
+function G(e) {
+	return A`
     <div class="ha-ui-empty">
       <div class="ha-ui-empty-title">${e.title}</div>
-      ${e.subtitle ? O`<div style="font-size:0.84rem;max-width:380px">${e.subtitle}</div>` : j}
-      ${e.actionLabel && e.onAction ? O`<button class="ha-ui-btn primary" @click=${e.onAction}>${e.actionLabel}</button>` : j}
+      ${e.subtitle ? A`<div style="font-size:0.84rem;max-width:380px">${e.subtitle}</div>` : N}
+      ${e.actionLabel && e.onAction ? A`<button class="ha-ui-btn primary" @click=${e.onAction}>${e.actionLabel}</button>` : N}
     </div>
   `;
 }
-function Ze(e) {
-	return e.open ? O`
-    <div
-      class="ha-ui-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-label=${e.title}
-      @click=${(t) => {
-		t.target === t.currentTarget && e.onClose();
-	}}
-    >
-      <div class="ha-ui-modal gpu-layer">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">
-          <h3 style="margin:0;font-size:1.05rem;font-weight:700">${e.title}</h3>
-          <button class="ha-icon-btn" aria-label="Close" @click=${e.onClose}>✕</button>
-        </div>
-        <div>${e.body}</div>
-        ${e.footer ? O`<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">${e.footer}</div>` : j}
-      </div>
-    </div>
-  ` : j;
-}
 // node_modules/@faserf/ha-ui/dist/ha-ui/about-view.js
-var Qe = o`
+var Ye = o`
   .ha-subtabs {
     display: flex;
     flex-wrap: wrap;
@@ -1965,22 +1942,22 @@ var Qe = o`
     color: var(--accent);
   }
 `;
-async function W(e) {
+async function Xe(e) {
 	if (!e) return [];
 	let t = await fetch(`https://api.github.com/repos/${e}/issues?state=open&per_page=8`, { headers: { Accept: "application/vnd.github+json" } });
 	if (!t.ok) throw Error(`GitHub API ${t.status}`);
 	return (await t.json()).filter((e) => !e.pull_request);
 }
-function $e(e, t, n, r) {
+function Ze(e, t, n, r) {
 	let i = e.issueTracker ? `${e.issueTracker.replace(/\/$/, "")}/new/choose` : "";
-	return O`
+	return A`
     <div class="ha-tab-enter">
-      ${H({
+      ${W({
 		eyebrow: e.domain,
 		value: e.name,
 		subtitle: `License: ${e.license}${e.codeowners.length ? ` • Maintainers: ${e.codeowners.join(", ")}` : ""}`,
-		badge: V(`v${e.version}`, "accent"),
-		actions: i ? O`
+		badge: U(`v${e.version}`, "accent"),
+		actions: i ? A`
               <a class="ha-ui-btn primary" href=${i} target="_blank" rel="noopener noreferrer">
                 Report Issue
               </a>
@@ -1999,20 +1976,20 @@ function $e(e, t, n, r) {
         </button>
       </div>
 
-      ${t.subTab === "overview" ? O`
+      ${t.subTab === "overview" ? A`
             <div class="ha-link-grid">
-              ${e.documentation ? O`
+              ${e.documentation ? A`
                     <a class="ha-link-tile" href=${e.documentation} target="_blank" rel="noopener noreferrer">
                       <span class="ha-hero-eyebrow">Repository</span>
                       <strong>GitHub & Docs ↗</strong>
                     </a>
-                  ` : j}
-              ${e.issueTracker ? O`
+                  ` : N}
+              ${e.issueTracker ? A`
                     <a class="ha-link-tile" href=${e.issueTracker} target="_blank" rel="noopener noreferrer">
                       <span class="ha-hero-eyebrow">Support</span>
                       <strong>Issue Tracker ↗</strong>
                     </a>
-                  ` : j}
+                  ` : N}
               <div class="ha-link-tile">
                 <span class="ha-hero-eyebrow">License</span>
                 <strong>${e.license}</strong>
@@ -2029,25 +2006,25 @@ function $e(e, t, n, r) {
                 — a unified, glassmorphic Home Assistant panel &amp; configuration framework maintained by
                 <a href="https://github.com/FaserF" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none">@FaserF</a>${e.codeowners.length ? ` (${e.codeowners.join(", ")})` : ""}.
               </p>
-              ${e.credits.length ? O`
+              ${e.credits.length ? A`
                     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-                      ${e.credits.map((e) => V(e, "neutral"))}
+                      ${e.credits.map((e) => U(e, "neutral"))}
                     </div>
-                  ` : j}
+                  ` : N}
             </div>
-          ` : t.subTab === "readme" ? et(e, t, n) : tt(e, t, i, r)}
+          ` : t.subTab === "readme" ? Qe(e, t, n) : $e(e, t, i, r)}
     </div>
   `;
 }
-function et(e, t, n) {
-	if (!e.readmeSections.length) return U({
+function Qe(e, t, n) {
+	if (!e.readmeSections.length) return G({
 		title: "No README found",
 		subtitle: "Add a README.md to the repository root."
 	});
 	let r = e.readmeSections.find((e) => e.id === t.readmeSectionId) ?? e.readmeSections[0];
-	return O`
+	return A`
     <div class="ha-subtabs" aria-label="README chapters">
-      ${e.readmeSections.map((e) => O`
+      ${e.readmeSections.map((e) => A`
           <button
             class="ha-subtab ${e.id === r.id ? "active" : ""}"
             @click=${() => n({ readmeSectionId: e.id })}
@@ -2058,26 +2035,26 @@ function et(e, t, n) {
     </div>
     <div class="ha-glass-card ha-md">
       <h3 style="margin:0 0 8px;font-size:1.05rem">${r.title}</h3>
-      ${qe(r.html)}
+      ${Ge(r.html)}
     </div>
   `;
 }
-function tt(e, t, n, r) {
-	if (t.issuesLoading) return Xe(4, 52);
-	if (t.issuesError) return U({
+function $e(e, t, n, r) {
+	if (t.issuesLoading) return Je(4, 52);
+	if (t.issuesError) return G({
 		title: "Could not load GitHub issues",
 		subtitle: t.issuesError,
 		actionLabel: r ? "Retry" : void 0,
 		onAction: r
 	});
 	let i = t.issues ?? [];
-	return i.length ? O`
+	return i.length ? A`
     <div class="ha-glass-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
         <span class="ha-hero-eyebrow">Open GitHub Issues (${e.githubRepo})</span>
-        ${r ? O`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>Refresh</button>` : j}
+        ${r ? A`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>Refresh</button>` : N}
       </div>
-      ${i.map((e) => O`
+      ${i.map((e) => A`
           <a class="ha-issue-row" href=${e.html_url} target="_blank" rel="noopener noreferrer">
             <div>
               <strong>#${e.number} ${e.title}</strong>
@@ -2086,12 +2063,12 @@ function tt(e, t, n, r) {
               </div>
             </div>
             <div style="display:flex;gap:4px;flex-wrap:wrap">
-              ${(e.labels ?? []).slice(0, 2).map((e) => V(e.name, "accent"))}
+              ${(e.labels ?? []).slice(0, 2).map((e) => U(e.name, "accent"))}
             </div>
           </a>
         `)}
     </div>
-  ` : U({
+  ` : G({
 		title: "No Open Issues",
 		subtitle: e.githubRepo ? `Everything looks clean in ${e.githubRepo}.` : "No GitHub repository linked.",
 		actionLabel: n ? "Open New Issue" : void 0,
@@ -2291,7 +2268,7 @@ o`
     }
   `;
 // node_modules/@faserf/ha-ui/dist/ha-ui/config-view.js
-var nt = o`
+var et = o`
   .ha-cfg-field {
     display: flex;
     flex-direction: column;
@@ -2494,7 +2471,7 @@ var nt = o`
     border-bottom: 1px solid var(--ha-ui-glass-border);
   }
 `;
-function rt(e) {
+function tt(e) {
 	let t = {};
 	for (let n of e?.data_schema ?? []) {
 		let e = n.description?.suggested_value;
@@ -2502,7 +2479,7 @@ function rt(e) {
 	}
 	return t;
 }
-async function G(e, t, n) {
+async function nt(e, t, n) {
 	let r = await e.callApi("GET", `config/config_entries/entry?domain=${encodeURIComponent(t)}`);
 	if (!r.length) return {
 		entries: [],
@@ -2536,14 +2513,20 @@ async function G(e, t, n) {
 		selectedEntryId: i.entry_id,
 		flow: a,
 		stepHistory: a.step_id ? [a.step_id] : [],
-		values: rt(a),
+		values: tt(a),
 		liveTranslations: o,
 		loading: !1,
 		error: ""
 	};
 }
-async function it(e, t, n) {
-	return e.callApi("POST", `config/config_entries/options/flow/${t}`, n);
+async function rt(e, t, n, r) {
+	let i = r ? it(r, n) : n;
+	return e.callApi("POST", `config/config_entries/options/flow/${t}`, i);
+}
+function it(e, t) {
+	let n = {}, r = new Map(e.map((e) => [e.name, e]));
+	for (let [e, i] of Object.entries(t)) (!r.get(e)?.optional || i !== "" && i != null) && (n[e] = i);
+	return n;
 }
 async function at(e, t) {
 	await e.callApi("POST", `config/config_entries/entry/${encodeURIComponent(t)}/reload`);
@@ -2559,16 +2542,16 @@ function ot(e, t, n, r, i) {
 	};
 }
 function st(e, t, n, r) {
-	if (!n) return j;
+	if (!n) return N;
 	let i = r?.meta, a = [`Type: ${e.type || "custom"}`];
 	e.default !== void 0 && e.default !== "" && a.push(`Default: ${String(e.default)}`);
 	let o = e.selector?.number?.min ?? e.valueMin, s = e.selector?.number?.max ?? e.valueMax;
-	return (o !== void 0 || s !== void 0) && a.push(`Range: ${o ?? "—"} .. ${s ?? "—"}`), O`
+	return (o !== void 0 || s !== void 0) && a.push(`Range: ${o ?? "—"} .. ${s ?? "—"}`), A`
     <div class="ha-cfg-info-box">
       <div>${t || "No detailed inline description configured for this setting."}</div>
       <div style="font-size:0.72rem;color:var(--muted);margin-top:5px">${a.join(" • ")}</div>
       <div class="ha-cfg-info-links">
-        ${r?.onOpenReadme && i?.readmeConfigSectionId ? O`
+        ${r?.onOpenReadme && i?.readmeConfigSectionId ? A`
               <button
                 type="button"
                 class="ha-ui-btn"
@@ -2577,8 +2560,8 @@ function st(e, t, n, r) {
               >
                 Open README & Config
               </button>
-            ` : j}
-        ${i?.documentation ? O`
+            ` : N}
+        ${i?.documentation ? A`
               <a
                 class="ha-ui-btn"
                 style="padding:4px 10px;font-size:0.74rem"
@@ -2588,13 +2571,13 @@ function st(e, t, n, r) {
               >
                 GitHub Docs ↗
               </a>
-            ` : j}
+            ` : N}
       </div>
     </div>
   `;
 }
 function ct(e, t, n) {
-	return n ? O`
+	return n ? A`
     <button
       type="button"
       class="ha-cfg-info-btn ${t ? "active" : ""}"
@@ -2606,10 +2589,10 @@ function ct(e, t, n) {
     >
       i
     </button>
-  ` : j;
+  ` : N;
 }
 function lt(e, t, n, r, i, a, o) {
-	let s = Ne(), c = a ? O`
+	let s = Me(), c = a ? A`
         <div class="ha-glass-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
             <div>
@@ -2617,12 +2600,12 @@ function lt(e, t, n, r, i, a, o) {
               <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Choose your preferred theme preset.</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap">
-              ${je.map((e) => O`
+              ${Ae.map((e) => A`
                   <button
                     class="ha-ui-btn ${s === e.id ? "primary" : ""}"
                     style="padding:6px 12px;font-size:0.78rem"
                     @click=${() => {
-		Pe(e.id, a), a.requestUpdate?.();
+		Ne(e.id, a), a.requestUpdate?.();
 	}}
                   >
                     ${e.label}
@@ -2631,26 +2614,26 @@ function lt(e, t, n, r, i, a, o) {
             </div>
           </div>
         </div>
-      ` : j;
-	if (t.loading) return O`${c}${Xe(4, 54)}`;
+      ` : N;
+	if (t.loading) return A`${c}${Je(4, 54)}`;
 	let l = t.entries ?? [];
-	if (!l.length) return O`${c}${U({
+	if (!l.length) return A`${c}${G({
 		title: "No Config Entries Found",
 		subtitle: `Configure ${e} in Home Assistant Settings -> Devices & Services.`,
 		actionLabel: "Open HA Integrations",
 		onAction: () => window.parent?.location?.assign("/config/integrations")
 	})}`;
 	let u = l.find((e) => e.entry_id === t.selectedEntryId) ?? l[0], d = t.flow, f = d?.data_schema ?? [], p = d?.step_id ? o?.meta?.fieldDocs?.steps?.[d.step_id] : void 0, m = p?.title || (d?.step_id ? K(d.step_id) : "Options");
-	return O`
+	return A`
     <div class="ha-tab-enter">
       ${c}
-      ${H({
+      ${W({
 		eyebrow: "Integration Settings",
 		value: u.title || e,
 		subtitle: `Entry state: ${u.state}${d?.step_id ? ` • Step: ${m}` : ""}`,
-		badge: V(u.state === "loaded" ? "Loaded" : u.state, u.state === "loaded" ? "pos" : "warn"),
-		actions: O`
-          ${o?.onReloadEntry ? O`
+		badge: U(u.state === "loaded" ? "Loaded" : u.state, u.state === "loaded" ? "pos" : "warn"),
+		actions: A`
+          ${o?.onReloadEntry ? A`
                 <button
                   class="ha-ui-btn"
                   ?disabled=${t.reloadingEntry}
@@ -2658,14 +2641,14 @@ function lt(e, t, n, r, i, a, o) {
                 >
                   ${t.reloadingEntry ? "Reloading..." : "Reload Entry"}
                 </button>
-              ` : j}
+              ` : N}
           <a class="ha-ui-btn" href=${`/config/integrations/integration/${e}`} target="_top">
             HA Settings ↗
           </a>
         `
 	})}
 
-      ${l.length > 1 ? O`
+      ${l.length > 1 ? A`
             <div class="ha-glass-card">
               <label class="ha-cfg-label" for="ha-cfg-entry">Config Entry</label>
               <select
@@ -2675,34 +2658,39 @@ function lt(e, t, n, r, i, a, o) {
                 .value=${u.entry_id}
                 @change=${(e) => i(e.target.value)}
               >
-                ${l.map((e) => O`<option value=${e.entry_id}>${e.title}</option>`)}
+                ${l.map((e) => A`<option value=${e.entry_id}>${e.title}</option>`)}
               </select>
             </div>
-          ` : j}
+          ` : N}
 
       <div class="ha-glass-card">
-        ${d?.type === "create_entry" ? U({
+        ${d?.type === "create_entry" ? G({
 		title: "Settings Saved",
 		subtitle: "Your configuration changes have been applied.",
 		actionLabel: "Re-open Options",
 		onAction: () => i(u.entry_id)
-	}) : d?.type === "abort" ? U({
+	}) : d?.type === "show_progress" ? G({
+		title: "Operation In Progress",
+		subtitle: d.progress_action ? `Step: ${K(d.progress_action)}` : "Home Assistant is applying this configuration step...",
+		actionLabel: "Check Progress",
+		onAction: () => i(u.entry_id)
+	}) : d?.type === "abort" ? G({
 		title: "Options Flow Aborted",
 		subtitle: d.reason ? `Reason: ${d.reason}` : "The configuration flow ended.",
 		actionLabel: "Restart Flow",
 		onAction: () => i(u.entry_id)
-	}) : d?.type === "menu" && d.menu_options ? ut(d, m, p?.description, o) : f.length ? O`
+	}) : d?.type === "menu" && d.menu_options ? ut(d, m, p?.description, o) : f.length ? A`
                     <div class="ha-cfg-step-head">
                       <div>
                         <strong style="font-size:0.96rem">${m}</strong>
-                        ${p?.description ? O`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${p.description}</div>` : j}
+                        ${p?.description ? A`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${p.description}</div>` : N}
                       </div>
-                      ${(t.stepHistory?.length ?? 0) > 1 ? V(`Step ${t.stepHistory?.length}`, "accent") : j}
+                      ${(t.stepHistory?.length ?? 0) > 1 ? U(`Step ${t.stepHistory?.length}`, "accent") : N}
                     </div>
-                    ${d?.errors?.base ? O`<div class="ha-cfg-err" style="margin-bottom:10px">${d.errors.base}</div>` : j}
+                    ${d?.errors?.base ? A`<div class="ha-cfg-err" style="margin-bottom:10px">${d.errors.base}</div>` : N}
                     ${f.map((e) => dt(e, t.values[e.name], t, d?.step_id, d?.errors?.[e.name], n, o))}
-                    ${t.error ? O`<div class="ha-cfg-err" style="margin-bottom:10px">${t.error}</div>` : j}
-                    ${t.savedMsg ? O`<div style="color:var(--pos);font-size:0.84rem;margin-bottom:10px">${t.savedMsg}</div>` : j}
+                    ${t.error ? A`<div class="ha-cfg-err" style="margin-bottom:10px">${t.error}</div>` : N}
+                    ${t.savedMsg ? A`<div style="color:var(--pos);font-size:0.84rem;margin-bottom:10px">${t.savedMsg}</div>` : N}
                     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
                       <button class="ha-ui-btn" ?disabled=${t.saving} @click=${() => i(u.entry_id)}>
                         Reset
@@ -2711,7 +2699,7 @@ function lt(e, t, n, r, i, a, o) {
                         ${t.saving ? "Applying..." : "Save & Continue"}
                       </button>
                     </div>
-                  ` : U({
+                  ` : G({
 		title: "No Inline Options Available",
 		subtitle: "This integration uses entity-based or zero-config settings.",
 		actionLabel: "Open in HA Settings",
@@ -2723,16 +2711,16 @@ function lt(e, t, n, r, i, a, o) {
 }
 function ut(e, t, n, r) {
 	let i = e.menu_options ?? [], a = Array.isArray(i) ? i.map((e) => [e, K(e)]) : Object.entries(i).map(([e, t]) => [e, String(t)]);
-	return O`
+	return A`
     <div class="ha-cfg-step-head">
       <div>
         <strong style="font-size:0.96rem">${t}</strong>
-        ${n ? O`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${n}</div>` : j}
+        ${n ? A`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${n}</div>` : N}
       </div>
-      ${V("Choose Action", "accent")}
+      ${U("Choose Action", "accent")}
     </div>
     <div class="ha-cfg-menu-grid">
-      ${a.map(([e, t]) => O`
+      ${a.map(([e, t]) => A`
           <button
             type="button"
             class="ha-cfg-menu-card"
@@ -2746,8 +2734,8 @@ function ut(e, t, n, r) {
   `;
 }
 function dt(e, t, n, r, i, a, o) {
-	let { label: s, description: c } = ot(e.name, r, o?.meta, o?.meta?.domain, n.liveTranslations), l = !!n.openInfoKeys?.[e.name], u = ct(e.name, l, o?.onToggleInfo), d = st(e, c, l, o), f = i ? O`<div class="ha-cfg-err">${i}</div>` : j;
-	if (e.type === "boolean" || e.selector?.boolean !== void 0) return O`
+	let { label: s, description: c } = ot(e.name, r, o?.meta, o?.meta?.domain, n.liveTranslations), l = !!n.openInfoKeys?.[e.name], u = ct(e.name, l, o?.onToggleInfo), d = st(e, c, l, o), f = i ? A`<div class="ha-cfg-err">${i}</div>` : N;
+	if (e.type === "boolean" || e.selector?.boolean !== void 0) return A`
       <div class="ha-cfg-toggle-card">
         <div class="ha-cfg-toggle-top">
           <div style="display:flex;align-items:center;gap:8px;min-width:0">
@@ -2772,7 +2760,7 @@ function dt(e, t, n, r, i, a, o) {
 		let n = Array.isArray(m) ? m.map((e) => Array.isArray(e) ? [String(e[0]), String(e[1])] : e && typeof e == "object" && "value" in e ? [String(e.value), String(e.label ?? e.value)] : [String(e), String(e)]) : Object.entries(m).map(([e, t]) => [e, String(t)]);
 		if (p?.multiple) {
 			let r = Array.isArray(t) ? t.map(String) : [];
-			return O`
+			return A`
         <div class="ha-cfg-field">
           <div class="ha-cfg-label-row">
             <label class="ha-cfg-label">${s}</label>
@@ -2782,7 +2770,7 @@ function dt(e, t, n, r, i, a, o) {
           <div class="ha-cfg-pills">
             ${n.map(([t, n]) => {
 				let i = r.includes(t);
-				return O`
+				return A`
                 <button
                   type="button"
                   class="ha-cfg-pill-opt ${i ? "active" : ""}"
@@ -2802,7 +2790,7 @@ function dt(e, t, n, r, i, a, o) {
 		}
 		if (n.length > 0 && n.length <= 4) {
 			let r = String(t ?? "");
-			return O`
+			return A`
         <div class="ha-cfg-field">
           <div class="ha-cfg-label-row">
             <label class="ha-cfg-label">${s}</label>
@@ -2810,7 +2798,7 @@ function dt(e, t, n, r, i, a, o) {
           </div>
           ${d}
           <div class="ha-cfg-pills">
-            ${n.map(([t, n]) => O`
+            ${n.map(([t, n]) => A`
                 <button
                   type="button"
                   class="ha-cfg-pill-opt ${r === t ? "active" : ""}"
@@ -2824,7 +2812,7 @@ function dt(e, t, n, r, i, a, o) {
         </div>
       `;
 		}
-		return O`
+		return A`
       <div class="ha-cfg-field">
         <div class="ha-cfg-label-row">
           <label class="ha-cfg-label">${s}</label>
@@ -2836,7 +2824,7 @@ function dt(e, t, n, r, i, a, o) {
           .value=${String(t ?? "")}
           @change=${(t) => a(e.name, t.target.value)}
         >
-          ${n.map(([e, n]) => O`<option value=${e} ?selected=${String(t ?? "") === e}>${n}</option>`)}
+          ${n.map(([e, n]) => A`<option value=${e} ?selected=${String(t ?? "") === e}>${n}</option>`)}
         </select>
         ${f}
       </div>
@@ -2844,7 +2832,7 @@ function dt(e, t, n, r, i, a, o) {
 	}
 	if (e.selector?.entity && o?.hass?.states) {
 		let n = e.selector.entity.domain, r = Object.keys(o.hass.states).filter((e) => !n || e.startsWith(`${n}.`)).sort();
-		return O`
+		return A`
       <div class="ha-cfg-field">
         <div class="ha-cfg-label-row">
           <label class="ha-cfg-label">${s}</label>
@@ -2859,7 +2847,7 @@ function dt(e, t, n, r, i, a, o) {
           <option value="">— Select Entity —</option>
           ${r.map((e) => {
 			let n = o.hass?.states?.[e]?.attributes?.friendly_name;
-			return O`<option value=${e} ?selected=${String(t ?? "") === e}>${n ? `${n} (${e})` : e}</option>`;
+			return A`<option value=${e} ?selected=${String(t ?? "") === e}>${n ? `${n} (${e})` : e}</option>`;
 		})}
         </select>
         ${f}
@@ -2869,7 +2857,7 @@ function dt(e, t, n, r, i, a, o) {
 	let h = e.selector?.number;
 	if (e.type === "integer" || e.type === "float" || h) {
 		let n = h?.min ?? e.valueMin, r = h?.max ?? e.valueMax, i = h?.step ?? (e.type === "float" ? .1 : 1), o = h?.unit_of_measurement, c = n !== void 0 && r !== void 0 && r > n, l = Number(t ?? n ?? 0);
-		return O`
+		return A`
       <div class="ha-cfg-field">
         <div class="ha-cfg-label-row">
           <label class="ha-cfg-label">${s}${o ? ` (${o})` : ""}</label>
@@ -2877,7 +2865,7 @@ function dt(e, t, n, r, i, a, o) {
         </div>
         ${d}
         <div class="ha-cfg-range-row">
-          ${c ? O`
+          ${c ? A`
                 <input
                   type="range"
                   min=${n}
@@ -2886,13 +2874,13 @@ function dt(e, t, n, r, i, a, o) {
                   .value=${String(l)}
                   @input=${(t) => a(e.name, Number(t.target.value))}
                 />
-              ` : j}
+              ` : N}
           <input
             class="ha-cfg-input"
             style=${c ? "max-width:110px" : ""}
             type="number"
-            min=${n ?? j}
-            max=${r ?? j}
+            min=${n ?? N}
+            max=${r ?? N}
             step=${i}
             .value=${String(t ?? "")}
             @input=${(t) => {
@@ -2905,7 +2893,7 @@ function dt(e, t, n, r, i, a, o) {
       </div>
     `;
 	}
-	if (e.selector?.object !== void 0) return O`
+	if (e.selector?.object !== void 0) return A`
       <div class="ha-cfg-field">
         <div class="ha-cfg-label-row">
           <label class="ha-cfg-label">${s}</label>
@@ -2928,7 +2916,7 @@ function dt(e, t, n, r, i, a, o) {
         ${f}
       </div>
     `;
-	if (e.selector?.text?.multiline) return O`
+	if (e.selector?.text?.multiline) return A`
       <div class="ha-cfg-field">
         <div class="ha-cfg-label-row">
           <label class="ha-cfg-label">${s}</label>
@@ -2944,8 +2932,32 @@ function dt(e, t, n, r, i, a, o) {
         ${f}
       </div>
     `;
+	if (e.selector?.entity !== void 0 && o?.hass?.states) {
+		let n = e.selector.entity?.domain, r = Array.isArray(n) ? n.map(String) : n ? [String(n)] : null, i = Object.keys(o.hass.states).filter((e) => !r || r.some((t) => e.startsWith(`${t}.`))).sort();
+		if (i.length > 0) return A`
+        <div class="ha-cfg-field">
+          <div class="ha-cfg-label-row">
+            <label class="ha-cfg-label">${s}</label>
+            ${u}
+          </div>
+          ${d}
+          <select
+            class="ha-cfg-select"
+            .value=${String(t ?? "")}
+            @change=${(t) => a(e.name, t.target.value)}
+          >
+            ${e.optional ? A`<option value="">— None —</option>` : N}
+            ${i.map((e) => {
+			let t = o.hass?.states?.[e]?.attributes?.friendly_name;
+			return A`<option value=${e}>${t ? `${t} (${e})` : e}</option>`;
+		})}
+          </select>
+          ${f}
+        </div>
+      `;
+	}
 	let g = e.selector?.text?.type === "password" || /token|password|secret|api_key|passphrase/i.test(e.name), ee = !!n.revealedSecrets?.[e.name];
-	return O`
+	return A`
     <div class="ha-cfg-field">
       <div class="ha-cfg-label-row">
         <label class="ha-cfg-label">${s}</label>
@@ -2959,7 +2971,7 @@ function dt(e, t, n, r, i, a, o) {
           .value=${String(t ?? "")}
           @input=${(t) => a(e.name, t.target.value)}
         />
-        ${g && o?.onToggleSecret ? O`
+        ${g && o?.onToggleSecret ? A`
               <button
                 type="button"
                 class="ha-ui-btn"
@@ -2968,7 +2980,7 @@ function dt(e, t, n, r, i, a, o) {
               >
                 ${ee ? "Hide" : "Show"}
               </button>
-            ` : j}
+            ` : N}
       </div>
       ${f}
     </div>
@@ -3196,7 +3208,7 @@ var ft = o`
   }
 `;
 function pt(e) {
-	return O`
+	return A`
     <div class="ha-filter-bar">
       <div class="ha-filter-top">
         <div class="ha-search-wrap">
@@ -3212,12 +3224,12 @@ function pt(e) {
             @input=${(t) => e.onQueryChange(t.target.value)}
           />
         </div>
-        ${e.countLabel ? V(e.countLabel, "neutral") : j}
-        ${e.rightSlot ?? j}
+        ${e.countLabel ? U(e.countLabel, "neutral") : N}
+        ${e.rightSlot ?? N}
       </div>
-      ${e.chips?.length && e.onChipChange ? O`
+      ${e.chips?.length && e.onChipChange ? A`
             <div class="ha-chip-row" role="tablist">
-              ${e.chips.map((t) => O`
+              ${e.chips.map((t) => A`
                   <button
                     class="ha-chip ${e.activeChip === t.id ? "active" : ""}"
                     @click=${() => e.onChipChange?.(t.id)}
@@ -3226,23 +3238,60 @@ function pt(e) {
                   </button>
                 `)}
             </div>
-          ` : j}
+          ` : N}
     </div>
   `;
 }
-function mt(e, t = "info", n, r, i) {
-	return e ? O`
+function q(e, t, n, r = "View options") {
+	return A`
+    <div class="ha-seg" role="group" aria-label=${r}>
+      ${e.map((e) => A`
+          <button
+            class=${t === e.id ? "active" : ""}
+            aria-pressed=${t === e.id ? "true" : "false"}
+            @click=${() => n(e.id)}
+          >
+            ${e.label}
+          </button>
+        `)}
+    </div>
+  `;
+}
+function mt(e) {
+	return e.open ? A`
+    <div
+      class="ha-drawer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label=${e.title}
+      @click=${(t) => {
+		t.target === t.currentTarget && e.onClose();
+	}}
+    >
+      <div class="ha-drawer gpu-layer">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px">
+          <h3 style="margin:0;font-size:1.04rem;font-weight:700">${e.title}</h3>
+          <button class="ha-icon-btn" aria-label="Close" @click=${e.onClose}>✕</button>
+        </div>
+        <div>${e.body}</div>
+        ${e.footer ? A`<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">${e.footer}</div>` : N}
+      </div>
+    </div>
+  ` : N;
+}
+function ht(e, t = "info", n, r, i) {
+	return e ? A`
     <div class="ha-toast ${t === "info" ? "" : t}" role="status" aria-live="polite">
       <span>${e}</span>
       <div style="display:flex;align-items:center;gap:6px">
-        ${n && r ? O`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>${n}</button>` : j}
-        ${i ? O`<button class="ha-icon-btn" style="width:28px;height:28px" aria-label="Dismiss" @click=${i}>✕</button>` : j}
+        ${n && r ? A`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>${n}</button>` : N}
+        ${i ? A`<button class="ha-icon-btn" style="width:28px;height:28px" aria-label="Dismiss" @click=${i}>✕</button>` : N}
       </div>
     </div>
-  ` : j;
+  ` : N;
 }
 // node_modules/@faserf/ha-ui/dist/ha-ui/overview-view.js
-var ht = o`
+var gt = o`
   .ha-ov-kpi-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -3380,7 +3429,7 @@ var ht = o`
     max-width: 150px;
   }
 `;
-async function gt(e, t) {
+async function _t(e, t) {
 	if (!e.callWS) return {
 		entities: Object.keys(e.states ?? {}).filter((e) => e.includes(t)).map((e) => ({
 			entity_id: e,
@@ -3398,11 +3447,11 @@ async function gt(e, t) {
 		error: ""
 	};
 }
-function _t(e, t) {
+function vt(e, t) {
 	let n = e.toLowerCase();
 	return n === "unavailable" || n === "unknown" || n === "error" || n === "problem" ? "neg" : n === "on" || n === "connected" || n === "ok" || n === "home" || n === "active" ? "pos" : n === "off" || n === "idle" || n === "standby" || n === "not_home" ? "neutral" : t === "update" && n === "on" ? "warn" : "accent";
 }
-function vt(e) {
+function yt(e) {
 	if (e == null) return "—";
 	if (typeof e == "object") try {
 		return JSON.stringify(e, null, 2);
@@ -3411,7 +3460,7 @@ function vt(e) {
 	}
 	return String(e);
 }
-async function q(e, t, n, r, i) {
+async function J(e, t, n, r, i) {
 	if (!e.callService) return;
 	let [a] = t.split(".");
 	i.onStateChange({ busyEntityId: t });
@@ -3426,58 +3475,58 @@ async function q(e, t, n, r, i) {
 		i.onStateChange({ busyEntityId: void 0 });
 	}
 }
-function yt(e, t) {
+function bt(e, t) {
 	e && e.dispatchEvent(new CustomEvent("hass-more-info", {
 		detail: { entityId: t },
 		bubbles: !0,
 		composed: !0
 	}));
 }
-async function bt(e, t) {
+async function xt(e, t) {
 	try {
 		await navigator.clipboard?.writeText(e), t.onNotify?.(`Copied ${e}`);
 	} catch {
 		t.onNotify?.(e);
 	}
 }
-function xt(e, t, n, r, i, a) {
-	if (!t || !e.callService || t.state === "unavailable") return j;
+function St(e, t, n, r, i, a) {
+	if (!t || !e.callService || t.state === "unavailable") return N;
 	let [o] = n.split(".");
 	if (o === "switch" || o === "light" || o === "input_boolean") {
 		let r = t.state === "on";
-		return O`
+		return A`
       <button
         class="ha-ov-inline-btn"
         ?disabled=${i}
-        @click=${() => void q(e, n, r ? "turn_off" : "turn_on", {}, a)}
+        @click=${() => void J(e, n, r ? "turn_off" : "turn_on", {}, a)}
       >
         ${r ? "Turn Off" : "Turn On"}
       </button>
     `;
 	}
-	if (o === "button" || o === "input_button") return O`
+	if (o === "button" || o === "input_button") return A`
       <button
         class="ha-ov-inline-btn"
         ?disabled=${i}
-        @click=${() => void q(e, n, "press", {}, a)}
+        @click=${() => void J(e, n, "press", {}, a)}
       >
         Press
       </button>
     `;
 	if (o === "select" && Array.isArray(t.attributes?.options)) {
 		let r = t.attributes.options;
-		return O`
+		return A`
       <select
         class="ha-ov-inline-input"
         .value=${t.state}
         ?disabled=${i}
-        @change=${(t) => void q(e, n, "select_option", { option: t.target.value }, a)}
+        @change=${(t) => void J(e, n, "select_option", { option: t.target.value }, a)}
       >
-        ${r.map((e) => O`<option value=${e} ?selected=${e === t.state}>${e}</option>`)}
+        ${r.map((e) => A`<option value=${e} ?selected=${e === t.state}>${e}</option>`)}
       </select>
     `;
 	}
-	return o === "number" ? O`
+	return o === "number" ? A`
       <input
         class="ha-ov-inline-input"
         type="number"
@@ -3486,13 +3535,13 @@ function xt(e, t, n, r, i, a) {
         step=${Number(t.attributes?.step ?? 1)}
         .value=${t.state}
         ?disabled=${i}
-        @change=${(t) => void q(e, n, "set_value", { value: Number(t.target.value) }, a)}
+        @change=${(t) => void J(e, n, "set_value", { value: Number(t.target.value) }, a)}
       />
-    ` : j;
+    ` : N;
 }
-function St(e, t, n, r, i) {
-	if (n.loading && !n.entities.length) return O`<div class="ha-tab-enter">${i?.headerSlot ?? j}${Ye(3, 92)}</div>`;
-	if (n.error) return U({
+function Ct(e, t, n, r, i) {
+	if (n.loading && !n.entities.length) return A`<div class="ha-tab-enter">${i?.headerSlot ?? N}${qe(3, 92)}</div>`;
+	if (n.error) return G({
 		title: "Could not load integration entities",
 		subtitle: n.error,
 		actionLabel: "Retry",
@@ -3527,16 +3576,16 @@ function St(e, t, n, r, i) {
 		label: e.replace(/_/g, " "),
 		count: n.entities.filter((t) => t.entity_id.startsWith(`${e}.`)).length
 	}))], f = new Set(n.entities.map((e) => e.device_id).filter(Boolean)).size;
-	return O`
+	return A`
     <div class="ha-tab-enter">
-      ${i?.headerSlot ?? H({
+      ${i?.headerSlot ?? W({
 		eyebrow: t.domain,
 		value: t.name,
 		subtitle: `v${t.version} • ${n.entities.length} entities across ${f || 1} device(s)`,
-		badge: V(c === 0 ? "Healthy" : `${c} Attention`, c === 0 ? "pos" : "warn"),
-		actions: O`
+		badge: U(c === 0 ? "Healthy" : `${c} Attention`, c === 0 ? "pos" : "warn"),
+		actions: A`
           <button class="ha-ui-btn" @click=${r.onReload}>Refresh</button>
-          ${r.onOpenSettings ? O`<button class="ha-ui-btn primary" @click=${r.onOpenSettings}>Settings</button>` : j}
+          ${r.onOpenSettings ? A`<button class="ha-ui-btn primary" @click=${r.onOpenSettings}>Settings</button>` : N}
         `
 	})}
 
@@ -3559,7 +3608,7 @@ function St(e, t, n, r, i) {
         </div>
       </div>
 
-      ${i?.beforeDevicesSlot ?? j}
+      ${i?.beforeDevicesSlot ?? N}
 
       ${pt({
 		query: n.query,
@@ -3572,7 +3621,7 @@ function St(e, t, n, r, i) {
 
       ${l.length ? Array.from(u.entries()).map(([i, o]) => {
 		let s = i === "__integration__" ? void 0 : n.devices[i];
-		return O`
+		return A`
               <div class="ha-glass-card">
                 <div class="ha-ov-dev-head">
                   <div>
@@ -3583,32 +3632,32 @@ function St(e, t, n, r, i) {
 			s.sw_version ? `FW ${s.sw_version}` : ""
 		].filter(Boolean) : [`${o.length} ungrouped entity(s)`]).join(" • ") || "Integration Device"}</div>
                   </div>
-                  ${V(`${o.length} entities`, "neutral")}
+                  ${U(`${o.length} entities`, "neutral")}
                 </div>
                 <div class="ha-ov-ent-list">
                   ${o.map((t) => {
 			let i = a[t.entity_id], o = t.entity_id.split(".")[0] || "entity", s = String(i?.attributes?.friendly_name || t.name || t.original_name || t.entity_id), c = i ? String(i.state) : "unknown", l = i?.attributes?.unit_of_measurement ? ` ${i.attributes.unit_of_measurement}` : "", u = !!n.expandedEntityIds[t.entity_id], d = Object.entries(i?.attributes ?? {}).filter(([e]) => e !== "friendly_name" && e !== "icon");
-			return O`
+			return A`
                       <div class="ha-ov-ent-row">
                         <div class="ha-ov-ent-main">
-                          <div class="ha-ov-ent-info" style="cursor:pointer" @click=${(e) => yt(e.currentTarget, t.entity_id)}>
+                          <div class="ha-ov-ent-info" style="cursor:pointer" @click=${(e) => bt(e.currentTarget, t.entity_id)}>
                             <div class="ha-ov-ent-name">${s}</div>
                             <div class="ha-ov-ent-id">${t.entity_id}</div>
                           </div>
                           <div class="ha-ov-ent-actions">
-                            ${e ? xt(e, i, t.entity_id, o, n.busyEntityId === t.entity_id, r) : j}
-                            ${V(`${c}${l}`, _t(c, o))}
+                            ${e ? St(e, i, t.entity_id, o, n.busyEntityId === t.entity_id, r) : N}
+                            ${U(`${c}${l}`, vt(c, o))}
                             <button
                               class="ha-ov-inline-btn"
                               title="Copy Entity ID"
-                              @click=${() => void bt(t.entity_id, r)}
+                              @click=${() => void xt(t.entity_id, r)}
                             >
                               Copy ID
                             </button>
                             <button
                               class="ha-ov-inline-btn"
                               title="Open HA History & More Info"
-                              @click=${(e) => yt(e.currentTarget, t.entity_id)}
+                              @click=${(e) => bt(e.currentTarget, t.entity_id)}
                             >
                               Details
                             </button>
@@ -3625,27 +3674,27 @@ function St(e, t, n, r, i) {
                             </button>
                           </div>
                         </div>
-                        ${u ? O`
+                        ${u ? A`
                               <div class="ha-ov-attr-box">
-                                ${d.length ? O`
+                                ${d.length ? A`
                                       <div class="ha-ov-attr-grid">
-                                        ${d.map(([e, t]) => O`
+                                        ${d.map(([e, t]) => A`
                                             <div class="ha-ov-attr-item">
                                               <span class="ha-ov-attr-k">${e}</span>
-                                              <span class="ha-ov-attr-v">${vt(t)}</span>
+                                              <span class="ha-ov-attr-v">${yt(t)}</span>
                                             </div>
                                           `)}
                                       </div>
-                                    ` : O`<div style="font-size:0.78rem;color:var(--muted)">No extra attributes reported.</div>`}
+                                    ` : A`<div style="font-size:0.78rem;color:var(--muted)">No extra attributes reported.</div>`}
                               </div>
-                            ` : j}
+                            ` : N}
                       </div>
                     `;
 		})}
                 </div>
               </div>
             `;
-	}) : U({
+	}) : G({
 		title: n.entities.length ? "No matching entities" : "No entities registered yet",
 		subtitle: n.entities.length ? "Try clearing the search query or platform filter." : `Configure ${t.name} in Settings to add devices and entities.`,
 		actionLabel: n.entities.length ? "Clear Filters" : r.onOpenSettings ? "Open Settings" : void 0,
@@ -3656,17 +3705,17 @@ function St(e, t, n, r, i) {
 		}) : r.onOpenSettings
 	})}
 
-      ${i?.afterDevicesSlot ?? j}
+      ${i?.afterDevicesSlot ?? N}
     </div>
   `;
 }
 // node_modules/@faserf/ha-ui/dist/ha-ui/panel-base.js
-var Ct, J = function(e, t, n, r) {
+var wt, Y = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, Y = class extends L {
+}, X = class extends R {
 	constructor() {
 		super(...arguments), this.narrow = !1, this._tab = "overview", this._sysTab = "config", this._toast = "", this._overview = {
 			entities: [],
@@ -3680,10 +3729,10 @@ var Ct, J = function(e, t, n, r) {
 		}, this._cfg = { values: {} };
 	}
 	renderHomeSection() {
-		return j;
+		return N;
 	}
 	renderCustomSection() {
-		return j;
+		return N;
 	}
 	getOverviewSlots() {}
 	connectedCallback() {
@@ -3693,7 +3742,7 @@ var Ct, J = function(e, t, n, r) {
 			...this._about,
 			readmeSectionId: e.readmeSections[0]?.id ?? "overview"
 		};
-		let t = He(e.panelConfig);
+		let t = Ve(e.panelConfig);
 		this._tab = t.tab, this._sysTab = t.sysTab, this._preferredEntryId = t.entryId;
 	}
 	disconnectedCallback() {
@@ -3715,7 +3764,7 @@ var Ct, J = function(e, t, n, r) {
 				error: ""
 			};
 			try {
-				let e = await gt(this.hass, this.repoMeta.domain);
+				let e = await _t(this.hass, this.repoMeta.domain);
 				this._overview = {
 					...this._overview,
 					...e
@@ -3741,7 +3790,7 @@ var Ct, J = function(e, t, n, r) {
 				savedMsg: ""
 			};
 			try {
-				let t = await G(this.hass, this.repoMeta.domain, e);
+				let t = await nt(this.hass, this.repoMeta.domain, e);
 				this._cfg = {
 					...this._cfg,
 					...t
@@ -3765,7 +3814,7 @@ var Ct, J = function(e, t, n, r) {
 				savedMsg: ""
 			};
 			try {
-				let n = await it(this.hass, t, e ?? this._cfg.values);
+				let n = await rt(this.hass, t, e ?? this._cfg.values, e ? void 0 : this._cfg.flow?.data_schema);
 				if (n.type === "form" || n.type === "menu") {
 					let e = [...this._cfg.stepHistory ?? [], n.step_id || n.type];
 					this._cfg = {
@@ -3773,7 +3822,7 @@ var Ct, J = function(e, t, n, r) {
 						saving: !1,
 						flow: n,
 						stepHistory: e,
-						values: n.type === "form" ? rt(n) : this._cfg.values
+						values: n.type === "form" ? tt(n) : this._cfg.values
 					};
 				} else this._cfg = {
 					...this._cfg,
@@ -3819,7 +3868,7 @@ var Ct, J = function(e, t, n, r) {
 			issuesError: ""
 		};
 		try {
-			let e = await W(this.repoMeta.githubRepo);
+			let e = await Xe(this.repoMeta.githubRepo);
 			this._about = {
 				...this._about,
 				issues: e,
@@ -3851,16 +3900,16 @@ var Ct, J = function(e, t, n, r) {
 			id: "overview",
 			label: "Overview",
 			badge: this._overview.entities.length || void 0,
-			icon: k`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`
+			icon: j`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`
 		}, o = {
 			id: "custom",
 			label: t?.customSubpage?.label || "Details",
-			icon: k`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2.1 6.8L12 16l-6.6 4 2.1-6.8L2 9h7z"/></svg>`
+			icon: j`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2.1 6.8L12 16l-6.6 4 2.1-6.8L2 9h7z"/></svg>`
 		};
 		n && i.push(a), r && i.push(o);
-		let s = n ? "overview" : "custom", c = this._tab === "system" ? s : this._tab, l = k`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12h6M12 9v6"/></svg>`;
-		return O`
-      ${Be({
+		let s = n ? "overview" : "custom", c = this._tab === "system" ? s : this._tab, l = j`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12h6M12 9v6"/></svg>`;
+		return A`
+      ${ze({
 			host: this,
 			title: e.name || t?.title || e.domain,
 			icon: l,
@@ -3870,10 +3919,10 @@ var Ct, J = function(e, t, n, r) {
 			}
 		})}
       <div class="ha-content">
-        ${this._tab === "overview" && n ? O`
+        ${this._tab === "overview" && n ? A`
               ${this.renderHomeSection()}
-              ${St(this.hass, e, this._overview, this.getOverviewCallbacks(), this.getOverviewSlots())}
-            ` : this._tab === "custom" && r ? O`${this.renderCustomSection()}` : O`
+              ${Ct(this.hass, e, this._overview, this.getOverviewCallbacks(), this.getOverviewSlots())}
+            ` : this._tab === "custom" && r ? A`${this.renderCustomSection()}` : A`
                 <div class="ha-subtabs">
                   <button
                     class="ha-subtab ${this._sysTab === "config" ? "active" : ""}"
@@ -3926,7 +3975,7 @@ var Ct, J = function(e, t, n, r) {
 				}, this._openSystem("about");
 			},
 			onReloadEntry: (e) => void this._reloadEntry(e)
-		}) : $e(e, this._about, (e) => {
+		}) : Ze(e, this._about, (e) => {
 			this._about = {
 				...this._about,
 				...e
@@ -3934,10 +3983,10 @@ var Ct, J = function(e, t, n, r) {
 		}, () => void this._loadIssues())}
               `}
       </div>
-      ${this._toast ? mt(this._toast, "info", void 0, void 0, () => {
+      ${this._toast ? ht(this._toast, "info", void 0, void 0, () => {
 			this._toast = "";
-		}) : j}
-      ${Ve(i, c, (e) => {
+		}) : N}
+      ${Be(i, c, (e) => {
 			this._tab = e;
 		}, "Navigation", {
 			active: this._tab === "system",
@@ -3947,33 +3996,21 @@ var Ct, J = function(e, t, n, r) {
     `;
 	}
 };
-Ct = Y, Ct.baseStyles = [
+wt = X, wt.baseStyles = [
+	Pe,
 	Fe,
-	Ie,
-	Je,
+	Ke,
 	ft,
-	ht,
-	Qe,
-	nt
-], J([R({ attribute: !1 })], Y.prototype, "hass", void 0), J([R({ type: Boolean })], Y.prototype, "narrow", void 0), J([z()], Y.prototype, "_tab", void 0), J([z()], Y.prototype, "_sysTab", void 0), J([z()], Y.prototype, "_preferredEntryId", void 0), J([z()], Y.prototype, "_toast", void 0), J([z()], Y.prototype, "_overview", void 0), J([z()], Y.prototype, "_about", void 0), J([z()], Y.prototype, "_cfg", void 0);
+	gt,
+	Ye,
+	et
+], Y([z({ attribute: !1 })], X.prototype, "hass", void 0), Y([z({ type: Boolean })], X.prototype, "narrow", void 0), Y([B()], X.prototype, "_tab", void 0), Y([B()], X.prototype, "_sysTab", void 0), Y([B()], X.prototype, "_preferredEntryId", void 0), Y([B()], X.prototype, "_toast", void 0), Y([B()], X.prototype, "_overview", void 0), Y([B()], X.prototype, "_about", void 0), Y([B()], X.prototype, "_cfg", void 0);
 // panel/src/auth-modal.ts
-function wt(e, t, n) {
-	return O`
-    <div class="ha-subtabs" role="tablist">
-      ${e.map((e) => O`
-          <button
-            type="button"
-            class="ha-subtab ${t === e.id ? "active" : ""}"
-            @click=${() => n(e.id)}
-          >
-            ${e.label}
-          </button>
-        `)}
-    </div>
-  `;
+function Tt(e, t, n) {
+	return q(e, t, n, "Authentication method");
 }
-function Tt(e, t) {
-	return O`
+function Et(e, t) {
+	return A`
     <div class="gf-meta-grid">
       <div class="ha-cfg-field">
         <label class="ha-cfg-label">Account Label</label>
@@ -3996,16 +4033,24 @@ function Tt(e, t) {
     </div>
   `;
 }
-function Et(e, t, n, r) {
-	let i = n?.oauth_urls?.[e] || "#", a = e === "epic" || e === "unreal", o = a ? "Paste the authorizationCode or the full JSON shown after signing in:" : "After redirect to the blank embed.gog.com page, copy the full URL from your address bar and paste it here:";
-	return O`
+function Dt(e, t, n, r) {
+	let i = n?.oauth_urls?.[e] || "", a = e === "epic" || e === "unreal", o = a ? "Paste the authorizationCode or the full JSON shown after signing in:" : "After redirect to the blank embed.gog.com page, copy the full URL from your address bar and paste it here:";
+	return A`
     <div class="gf-step-box">
       <div class="gf-step-num">Step 1</div>
       <div class="gf-step-body">
         <p class="ha-ui-muted">Sign in with your ${t.label} account in a new browser tab.</p>
-        <a class="ha-ui-btn primary" href=${i} target="_blank" rel="noopener noreferrer">
-          Open ${a ? "Epic Games" : "GOG"} Login ↗
-        </a>
+        ${i ? A`
+              <a
+                class="ha-ui-btn primary"
+                href=${i}
+                target="_blank"
+                rel="noopener noreferrer"
+                @click=${(e) => e.stopPropagation()}
+              >
+                Open ${a ? "Epic Games" : "GOG"} Login ↗
+              </a>
+            ` : A`<span class="gf-banner warn">Login URL unavailable — refresh status and try again.</span>`}
       </div>
     </div>
     <div class="gf-step-box">
@@ -4031,9 +4076,9 @@ function Et(e, t, n, r) {
     </div>
   `;
 }
-function Dt(e, t, n) {
-	return O`
-    ${wt([
+function Ot(e, t, n) {
+	return A`
+    ${Tt([
 		{
 			id: "qr",
 			label: "QR Code (Recommended)"
@@ -4057,9 +4102,9 @@ function Dt(e, t, n) {
 			info: ""
 		}), t === "qr" && !e.steamQrImage && n.onSteamQrStart();
 	})}
-    ${e.method === "qr" ? O`
+    ${e.method === "qr" ? A`
           <div class="gf-qr-wrap">
-            ${e.steamQrImage ? O`
+            ${e.steamQrImage ? A`
                   <div class="gf-qr-card">
                     <img src=${e.steamQrImage} alt="Steam QR Code" class="gf-qr-img" />
                   </div>
@@ -4067,20 +4112,20 @@ function Dt(e, t, n) {
                     Scan with the <strong>Steam Mobile App</strong> — login completes automatically.
                   </p>
                   <div class="gf-actions-center">
-                    ${e.steamQrUrl ? O`<a class="ha-ui-btn" href=${e.steamQrUrl} target="_blank" rel="noopener noreferrer">Open in Steam App ↗</a>` : j}
+                    ${e.steamQrUrl ? A`<a class="ha-ui-btn" href=${e.steamQrUrl} target="_blank" rel="noopener noreferrer">Open in Steam App ↗</a>` : N}
                     <button type="button" class="ha-ui-btn" ?disabled=${e.busy} @click=${() => n.onSteamQrStart()}>
                       Refresh QR
                     </button>
                   </div>
-                ` : O`
+                ` : A`
                   <p class="ha-ui-muted">Generating Steam QR code...</p>
                   <button type="button" class="ha-ui-btn primary" ?disabled=${e.busy} @click=${() => n.onSteamQrStart()}>
                     Generate QR Code
                   </button>
                 `}
           </div>
-        ` : j}
-    ${e.method === "credentials" ? e.steamNeedGuard ? O`
+        ` : N}
+    ${e.method === "credentials" ? e.steamNeedGuard ? A`
             <div class="ha-cfg-field">
               <label class="ha-cfg-label">Steam Guard / Email 2FA Code</label>
               <input
@@ -4099,7 +4144,7 @@ function Dt(e, t, n) {
             >
               ${e.busy ? "Verifying..." : "Submit Steam Guard Code"}
             </button>
-          ` : O`
+          ` : A`
             <div class="ha-cfg-field">
               <label class="ha-cfg-label">Steam Username</label>
               <input
@@ -4126,18 +4171,18 @@ function Dt(e, t, n) {
             >
               ${e.busy ? "Signing in..." : "Sign in to Steam"}
             </button>
-          ` : j}
-    ${e.method === "steam_online" ? O`
+          ` : N}
+    ${e.method === "steam_online" ? A`
           <p class="ha-ui-muted">Import API key & Steam ID directly from your configured Home Assistant Steam integration.</p>
           <button type="button" class="ha-ui-btn primary" ?disabled=${e.busy} @click=${() => n.onSteamOnlineImport()}>
             ${e.busy ? "Importing..." : "Import Official Steam Account"}
           </button>
-        ` : j}
-    ${e.method === "cookie" ? X(e, n, "steamLoginSecure=...; sessionid=...") : j}
+        ` : N}
+    ${e.method === "cookie" ? kt(e, n, "steamLoginSecure=...; sessionid=...") : N}
   `;
 }
-function X(e, t, n) {
-	return O`
+function kt(e, t, n) {
+	return A`
     <div class="ha-cfg-field">
       <label class="ha-cfg-label">Session Cookie Header</label>
       <textarea
@@ -4158,13 +4203,13 @@ function X(e, t, n) {
     </button>
   `;
 }
-function Ot(e, t, n) {
-	if (!e.open) return j;
-	let r = e.store, i = O`
+function At(e, t, n) {
+	if (!e.open) return N;
+	let r = e.store, i = A`
     <div class="gf-modal-content">
-      ${Tt(e, n)}
-      ${r === "unreal" ? O`
-            ${wt([{
+      ${Et(e, n)}
+      ${r === "unreal" ? A`
+            ${Tt([{
 		id: "epic_link",
 		label: "Link Epic Account (1-Click)"
 	}, {
@@ -4175,7 +4220,7 @@ function Ot(e, t, n) {
 		error: "",
 		info: ""
 	}))}
-            ${e.method === "epic_link" ? O`
+            ${e.method === "epic_link" ? A`
                   <p class="ha-ui-muted">
                     Fab / Unreal Engine shares authentication with your Epic Games account.
                     ${t?.epic_configured ? "Your Epic account is ready to link." : "Connect Epic Games Store first, or use Separate Epic Login."}
@@ -4188,12 +4233,12 @@ function Ot(e, t, n) {
                   >
                     ${e.busy ? "Linking..." : "Link Epic Games Account"}
                   </button>
-                ` : Et("unreal", e, t, n)}
-          ` : j}
-      ${r === "epic" || r === "gog" ? Et(r, e, t, n) : j}
-      ${r === "steam" ? Dt(e, t, n) : j}
-      ${r === "prime" ? O`
-            ${t?.browserless_configured ? O`
+                ` : Dt("unreal", e, t, n)}
+          ` : N}
+      ${r === "epic" || r === "gog" ? Dt(r, e, t, n) : N}
+      ${r === "steam" ? Ot(e, t, n) : N}
+      ${r === "prime" ? A`
+            ${t?.browserless_configured ? A`
                   <div class="ha-cfg-field">
                     <label class="ha-cfg-label">Amazon Email</label>
                     <input class="ha-cfg-input" type="email" .value=${e.username} @input=${(e) => n.onUpdate({ username: e.target.value })} />
@@ -4209,38 +4254,338 @@ function Ot(e, t, n) {
                   <button type="button" class="ha-ui-btn primary" ?disabled=${e.busy || !e.username.trim() || !e.password} @click=${() => n.onSubmitPrime()}>
                     ${e.busy ? "Signing in..." : "Sign in via Browserless"}
                   </button>
-                ` : O`
+                ` : A`
                   <div class="gf-banner warn">
                     <strong>Browserless not configured.</strong> Amazon Prime Gaming login requires a Browserless URL in Integration Settings, or a manual session cookie below.
                     <button type="button" class="ha-ui-btn" style="margin-top:8px" @click=${() => n.onOpenSettings()}>
                       Open Integration Settings
                     </button>
                   </div>
-                  ${X(e, n, "session-id=...; ubid-main=...; at-main=...")}
+                  ${kt(e, n, "session-id=...; ubid-main=...; at-main=...")}
                 `}
-          ` : j}
-      ${r === "epic" || r === "gog" ? O`
+          ` : N}
+      ${r === "epic" || r === "gog" ? A`
             <details class="gf-advanced">
               <summary>Advanced: Manual Cookie Header</summary>
               <div style="margin-top:10px">
-                ${X(e, n, "Paste Cookie header...")}
+                ${kt(e, n, "Paste Cookie header...")}
               </div>
             </details>
-          ` : j}
-      ${e.info ? O`<div class="gf-banner info">${V("Info", "accent")} <span>${e.info}</span></div>` : j}
-      ${e.error ? O`<div class="gf-banner error">${V("Error", "neg")} <span>${e.error}</span></div>` : j}
+          ` : N}
+      ${e.info ? A`<div class="gf-banner info">${U("Info", "accent")} <span>${e.info}</span></div>` : N}
+      ${e.error ? A`<div class="gf-banner error">${U("Error", "neg")} <span>${e.error}</span></div>` : N}
     </div>
   `;
-	return Ze({
+	return mt({
 		open: e.open,
 		title: `Connect ${e.label}`,
 		onClose: n.onClose,
 		body: i,
-		footer: O`<button type="button" class="ha-ui-btn" @click=${n.onClose}>Close</button>`
+		footer: A`<button type="button" class="ha-ui-btn" @click=${n.onClose}>Close</button>`
 	});
 }
+// panel/src/offers-view.ts
+function jt(e) {
+	if (!e) return "";
+	try {
+		let t = new URL(e);
+		return t.protocol === "https:" || t.protocol === "http:" ? t.href : "";
+	} catch {
+		return "";
+	}
+}
+function Mt(e) {
+	let t = e.status?.offers || [], n = e.status?.stores || [], r = new Set(n.filter((e) => e.authenticated).map((e) => e.store)), i = r.size > 0, a = e.connectedOnly === null ? i : e.connectedOnly, o = a ? t.filter((e) => r.has(e.store)) : t, s = e.query.trim().toLowerCase(), c = s ? o.filter((t) => t.title.toLowerCase().includes(s) || (e.status?.store_labels?.[t.store] || t.store).toLowerCase().includes(s)) : o, l = c.filter((e) => !e.claimed).length, u = c.filter((e) => e.claimed).length, d = c.filter((t) => e.claimFilter === "unclaimed" ? !t.claimed : e.claimFilter !== "claimed" || !!t.claimed), f = ["all", ...new Set(o.map((e) => e.store))], p = f.map((t) => ({
+		id: t,
+		label: t === "all" ? "All Stores" : e.status?.store_labels?.[t] || t,
+		count: t === "all" ? d.length : d.filter((e) => e.store === t).length
+	})), m = d.filter((t) => e.activeStore === "all" || t.store === e.activeStore);
+	return A`
+    <div class="gf-toolbar">
+      ${q([
+		{
+			id: "unclaimed",
+			label: `Available (${l})`
+		},
+		{
+			id: "all",
+			label: `All (${c.length})`
+		},
+		{
+			id: "claimed",
+			label: `Claimed (${u})`
+		}
+	], e.claimFilter, (t) => e.onClaimFilterChange(t), "Offer claim status filter")}
+      ${i ? A`
+            <button
+              type="button"
+              class="ha-subtab ${a ? "active" : ""}"
+              @click=${() => e.onToggleConnectedOnly(!a)}
+            >
+              Connected Only
+            </button>
+          ` : N}
+    </div>
+    ${pt({
+		query: e.query,
+		placeholder: "Search free games or stores...",
+		onQueryChange: e.onQueryChange,
+		chips: f.length > 2 ? p : void 0,
+		activeChip: e.activeStore,
+		onChipChange: e.onActiveStoreChange,
+		countLabel: `${m.length} shown`
+	})}
+    ${m.length === 0 ? G({
+		title: "No matching free offers",
+		subtitle: t.length > 0 ? "Try clearing search or switching filters to view claimed offers or unconnected stores." : "Press Refresh to fetch the latest free games across your enabled stores.",
+		actionLabel: t.length > 0 ? "Show All Offers" : "Refresh Offers",
+		onAction: () => {
+			t.length > 0 ? (e.onQueryChange(""), e.onClaimFilterChange("all"), e.onToggleConnectedOnly(!1), e.onActiveStoreChange("all")) : e.onRefresh();
+		}
+	}) : A`
+          <div class="gf-offer-grid">
+            ${m.map((t) => {
+		let n = e.status?.store_labels?.[t.store] || t.store, i = !t.claimed && r.has(t.store);
+		return A`
+                <article class="ha-glass-card interactive gf-offer-card">
+                  ${t.image_url ? A`
+                        <div class="gf-cover-wrap">
+                          <img
+                            class="gf-cover-img"
+                            src=${t.image_url}
+                            alt=${t.title}
+                            loading="lazy"
+                            @error=${(e) => {
+			e.currentTarget.parentElement?.remove();
+		}}
+                          />
+                        </div>
+                      ` : N}
+                  <div class="gf-offer-body">
+                    <div class="gf-card-head">
+                      <strong class="gf-offer-title">${t.title}</strong>
+                      ${U(t.claimed ? "Claimed" : "Free", t.claimed ? "pos" : "accent")}
+                    </div>
+                    <span class="ha-ui-muted">
+                      ${n}${t.expires_at ? ` · Ends ${t.expires_at.slice(0, 10)}` : ""}
+                    </span>
+                    <div class="gf-actions">
+                      ${i ? A`
+                            <button
+                              type="button"
+                              class="ha-ui-btn primary"
+                              ?disabled=${e.busy}
+                              @click=${() => e.onClaimStore(t.store)}
+                            >
+                              Claim
+                            </button>
+                          ` : N}
+                      ${jt(t.url) ? A`
+                            <a
+                              class="gf-link"
+                              href=${jt(t.url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Store Page ↗
+                            </a>
+                          ` : N}
+                    </div>
+                  </div>
+                </article>
+              `;
+	})}
+          </div>
+        `}
+  `;
+}
+// panel/src/stores-view.ts
+var Nt = {
+	epic: {
+		code: "EG",
+		color: "#3b82f6"
+	},
+	prime: {
+		code: "PG",
+		color: "#8b5cf6"
+	},
+	gog: {
+		code: "GO",
+		color: "#a855f7"
+	},
+	steam: {
+		code: "ST",
+		color: "#0ea5e9"
+	},
+	unreal: {
+		code: "FB",
+		color: "#14b8a6"
+	}
+};
+function Pt(e) {
+	let t = Nt[e] || {
+		code: e.slice(0, 2).toUpperCase(),
+		color: "var(--accent)"
+	};
+	return A`
+    <span class="gf-monogram" style=${`--gf-store-color:${t.color}`} aria-hidden="true">
+      ${t.code}
+    </span>
+  `;
+}
+function Ft(e) {
+	return e.authenticated ? e.can_claim === !1 ? U("Read-Only", "warn") : U("Connected", "pos") : U("Setup", "warn");
+}
+function It(e, t, n, r) {
+	return A`
+    <div class="gf-store-grid">
+      ${(e?.stores || []).map((e) => A`
+          <article class="ha-glass-card interactive gf-store-card">
+            <div class="gf-store-top">
+              <div class="gf-title-row">
+                ${Pt(e.store)}
+                <div class="gf-store-title-meta">
+                  <h3 class="gf-card-title">${e.label || e.store}</h3>
+                  <span class="gf-store-sub">
+                    ${e.unclaimed_count ?? 0} free · ${e.claimed_count ?? 0} claimed${e.auth_mode ? ` · ${e.auth_mode}` : ""}
+                  </span>
+                </div>
+              </div>
+              ${Ft(e)}
+            </div>
+            ${e.error || e.auth_error ? A`
+                  <div class="gf-banner ${e.error ? "error" : "warn"}">
+                    <span>${e.error || e.auth_error}</span>
+                  </div>
+                ` : N}
+            <div class="gf-store-actions">
+              <button
+                type="button"
+                class="ha-ui-btn primary gf-btn-grow"
+                @click=${(t) => {
+		t.preventDefault(), t.stopPropagation(), n(e);
+	}}
+              >
+                ${e.authenticated ? "Manage" : "Connect"}
+              </button>
+              <button
+                type="button"
+                class="ha-ui-btn"
+                ?disabled=${t}
+                @click=${(t) => {
+		t.preventDefault(), t.stopPropagation(), r(e.store);
+	}}
+              >
+                Claim
+              </button>
+            </div>
+          </article>
+        `)}
+    </div>
+  `;
+}
+function Lt(e) {
+	return A`
+    <div class="gf-store-grid">
+      ${(e.status?.stores || []).map((t) => A`
+          <article class="ha-glass-card interactive gf-store-card">
+            <div class="gf-store-top">
+              <div class="gf-title-row">
+                ${Pt(t.store)}
+                <div class="gf-store-title-meta">
+                  <h3 class="gf-card-title">${t.label || t.store}</h3>
+                  <span class="gf-store-sub">
+                    ${(t.accounts || []).length} account${(t.accounts || []).length === 1 ? "" : "s"}${t.auth_mode ? ` · ${t.auth_mode}` : ""}
+                  </span>
+                </div>
+              </div>
+              ${Ft(t)}
+            </div>
+            ${t.error || t.auth_error ? A`
+                  <div class="gf-banner ${t.error ? "error" : "warn"}">
+                    <span>${t.error || t.auth_error}</span>
+                  </div>
+                ` : N}
+            <div class="gf-acct-list">
+              ${(t.accounts || []).map((n) => {
+		let r = `${t.store}:${n.account_id}`, i = e.testResults[r], a = e.testingKey === r;
+		return A`
+                  <div class="gf-acct-row">
+                    <div class="gf-acct-info">
+                      <strong>${n.label}</strong>
+                      <span class="gf-store-sub">
+                        ${n.claimed_count} claimed${n.auth_mode ? ` · ${n.auth_mode}` : ""}
+                      </span>
+                    </div>
+                    <div class="gf-actions">
+                      ${U(n.authenticated ? n.can_claim === !1 ? "API Key Only" : "OK" : n.has_credentials ? "Expired" : "Unconfigured", n.authenticated ? n.can_claim === !1 ? "warn" : "pos" : "warn")}
+                      <button
+                        type="button"
+                        class="ha-ui-btn"
+                        ?disabled=${e.busy || a || !n.has_credentials}
+                        @click=${() => e.onTestAccount(t.store, n.account_id)}
+                      >
+                        ${a ? "Testing..." : "Test"}
+                      </button>
+                      <button
+                        type="button"
+                        class="ha-ui-btn"
+                        ?disabled=${e.busy}
+                        @click=${() => e.onToggleAutoClaim(t.store, !n.auto_claim, n.account_id)}
+                      >
+                        Auto: ${n.auto_claim ? "ON" : "OFF"}
+                      </button>
+                      ${n.has_credentials ? A`
+                            <button
+                              type="button"
+                              class="ha-ui-btn"
+                              ?disabled=${e.busy}
+                              @click=${() => e.onRemoveAccount(t.store, n.account_id)}
+                            >
+                              Disconnect
+                            </button>
+                          ` : N}
+                    </div>
+                    ${i || n.error ? A`
+                          <div
+                            class="gf-banner ${i ? i.ok ? "info" : "error" : "warn"}"
+                            style="width:100%"
+                          >
+                            <span>
+                              ${i ? i.ok ? `Connection OK (${i.auth_mode || "verified"}${i.username ? ` · ${i.username}` : ""}${i.can_claim === !1 ? " · read-only" : ""})` : i.error || "Connection failed" : n.error}
+                            </span>
+                          </div>
+                        ` : N}
+                  </div>
+                `;
+	})}
+            </div>
+            <div class="gf-store-actions">
+              <button
+                type="button"
+                class="ha-ui-btn primary gf-btn-grow"
+                @click=${(n) => {
+		n.preventDefault(), n.stopPropagation(), e.onOpenAuth(t);
+	}}
+              >
+                ${t.authenticated ? "+ Add / Reconnect" : "Connect Account"}
+              </button>
+              <button
+                type="button"
+                class="ha-ui-btn"
+                ?disabled=${e.busy}
+                @click=${() => e.onClaimStore(t.store)}
+              >
+                Claim
+              </button>
+            </div>
+          </article>
+        `)}
+    </div>
+  `;
+}
 // panel/src/types.ts
-function kt() {
+function Rt() {
 	return {
 		open: !1,
 		store: "",
@@ -4274,11 +4619,7 @@ function Z(e, t, n, r) {
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // panel/src/index.ts
-var At, jt = O`
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M7.97 16L5 19c-.74.74-2 .22-2-.83V10c0-3.31 2.69-6 6-6h6c3.31 0 6 2.69 6 6v8.17c0 1.05-1.26 1.57-2 .83l-2.97-3H7.97zM7 9v2h2v2h2v-2h2V9h-2V7H9v2H7zm9.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm2-2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
-  </svg>
-`;
+var zt;
 function Q(e) {
 	if (!e) return "Unknown error";
 	if (typeof e == "string") return e;
@@ -4294,18 +4635,39 @@ function Q(e) {
 		return String(e);
 	}
 }
-var $ = (At = class extends L {
+var $ = (zt = class extends X {
 	constructor(...e) {
-		super(...e), this.narrow = !1, this._tab = "overview", this._status = null, this._activeStore = "all", this._claimFilter = "unclaimed", this._connectedOnly = null, this._busy = !1, this._loading = !0, this._message = "", this._auth = kt(), this._cfgSubTab = "settings", this._cfgState = { values: {} }, this._aboutState = {
-			subTab: "overview",
-			readmeSectionId: B.readmeSections?.[0]?.id || ""
-		}, this._pollTimer = null;
+		super(...e), this._status = null, this._loading = !0, this._busy = !1, this._customSubTab = "offers", this._offerQuery = "", this._activeStore = "all", this._claimFilter = "unclaimed", this._connectedOnly = null, this._testingKey = "", this._testResults = {}, this._auth = Rt(), this._pollTimer = null, this._onLocationChanged = () => {
+			this._syncRouteFromUrl();
+		};
+	}
+	get repoMeta() {
+		return {
+			...V,
+			panelConfig: {
+				...V.panelConfig,
+				title: V.name || V.panelConfig?.title || "GamesFree",
+				customSubpage: {
+					id: "games",
+					enabled: !0,
+					label: "Games & Accounts"
+				}
+			}
+		};
+	}
+	connectedCallback() {
+		super.connectedCallback(), this._syncRouteFromUrl(), typeof window < "u" && (window.addEventListener("location-changed", this._onLocationChanged), window.addEventListener("popstate", this._onLocationChanged));
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this._stopPolling();
+		this._stopPolling(), typeof window < "u" && (window.removeEventListener("location-changed", this._onLocationChanged), window.removeEventListener("popstate", this._onLocationChanged)), super.disconnectedCallback();
+	}
+	_syncRouteFromUrl() {
+		if (typeof window > "u") return;
+		let e = new URLSearchParams(window.location.search), t = e.get("config_entry") || void 0, n = this.route?.path || window.location.pathname || "", r = (e.get("tab") || e.get("view") || "").toLowerCase();
+		(t || r === "settings" || r === "config" || /\/(settings|config)\/?$/i.test(n)) && this._openSystem("config", t);
 	}
 	willUpdate(e) {
-		e.has("hass") && this.hass && !this._status && !this._busy && this._loadStatus();
+		super.willUpdate(e), e.has("route") && e.get("route") !== void 0 && this._syncRouteFromUrl(), e.has("hass") && this.hass && !this._status && !this._busy && this._loadStatus();
 	}
 	_stopPolling() {
 		this._pollTimer !== null && (window.clearInterval(this._pollTimer), this._pollTimer = null);
@@ -4318,18 +4680,18 @@ var $ = (At = class extends L {
 		try {
 			this._status = await this._api("/api/gamesfree/status");
 		} catch (e) {
-			this._message = `Failed to load status: ${Q(e)}`;
+			this.showToast(`Failed to load status: ${Q(e)}`, 4500);
 		} finally {
 			this._loading = !1;
 		}
 	}
 	async _claim(e = null) {
-		this._busy = !0, this._message = e ? `Claiming free games on ${e}...` : "Claiming all free games...";
+		this._busy = !0, this.showToast(e ? `Claiming free games on ${e}...` : "Claiming all free games...");
 		try {
-			let t = (await this._api("/api/gamesfree/claim", "POST", e ? { store: e } : {}))?.results || [], n = t.filter((e) => e.success).length;
-			this._message = t.length ? `Processed ${t.length} offer(s): ${n} claimed.` : "No unclaimed offers found.", await this._loadStatus();
+			let t = (await this._api("/api/gamesfree/claim", "POST", e ? { store: e } : {}))?.results || [], n = t.filter((e) => e.success).length, r = t.find((e) => !e.success && e.message);
+			this.showToast(t.length ? n < t.length && r ? `Processed ${t.length} offer(s): ${n} claimed. ${r.title ? `${r.title}: ` : ""}${r.message}` : `Processed ${t.length} offer(s): ${n} claimed.` : "No claimable unclaimed offers found.", r ? 6500 : 4e3), await this._loadStatus();
 		} catch (e) {
-			this._message = `Claim failed: ${Q(e)}`;
+			this.showToast(`Claim failed: ${Q(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
@@ -4341,9 +4703,9 @@ var $ = (At = class extends L {
 				store: e,
 				account_id: n,
 				enabled: t
-			}), await this._loadStatus();
+			}), this.showToast(`Auto-claim ${t ? "enabled" : "disabled"} for ${e}.`), await this._loadStatus();
 		} catch (e) {
-			this._message = `Update failed: ${Q(e)}`;
+			this.showToast(`Update failed: ${Q(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
@@ -4354,20 +4716,47 @@ var $ = (At = class extends L {
 			await this._api("/api/gamesfree/account/remove", "POST", {
 				store: e,
 				account_id: t
-			}), this._message = `Disconnected account ${t} from ${e}.`, await this._loadStatus();
+			}), this.showToast(`Disconnected ${t} from ${e}.`), await this._loadStatus();
 		} catch (e) {
-			this._message = `Disconnect failed: ${Q(e)}`;
+			this.showToast(`Disconnect failed: ${Q(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
 	}
+	async _testAccount(e, t) {
+		let n = `${e}:${t}`;
+		this._testingKey = n;
+		try {
+			let r = await this._api("/api/gamesfree/auth/test", "POST", {
+				store: e,
+				account_id: t
+			});
+			r && (this._testResults = {
+				...this._testResults,
+				[n]: r
+			}, this.showToast(r.ok ? `${e} connection OK.` : r.error || "Connection failed.", 4e3));
+		} catch (r) {
+			let i = {
+				ok: !1,
+				store: e,
+				account_id: t,
+				error: Q(r)
+			};
+			this._testResults = {
+				...this._testResults,
+				[n]: i
+			};
+		} finally {
+			this._testingKey = "";
+		}
+	}
 	async _migrateAddon() {
-		this._busy = !0, this._message = "Migrating legacy epicgamesfree add-on...";
+		this._busy = !0;
 		try {
 			let e = await this._api("/api/gamesfree/migrate", "POST", {});
-			this._message = e?.imported ? `Migrated from ${e.slug || "legacy add-on"}.` : "No legacy add-on data found.", await this._loadStatus();
+			this.showToast(e?.imported ? `Migrated from ${e.slug || "legacy add-on"}.` : "No legacy add-on data found."), await this._loadStatus();
 		} catch (e) {
-			this._message = `Migration failed: ${Q(e)}`;
+			this.showToast(`Migration failed: ${Q(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
@@ -4376,7 +4765,7 @@ var $ = (At = class extends L {
 		this._stopPolling();
 		let r = e.store, i = r === "steam" ? "qr" : r === "unreal" ? this._status?.epic_configured ? "epic_link" : "oauth" : r === "prime" ? "credentials" : "oauth";
 		this._auth = {
-			...kt(),
+			...Rt(),
 			open: !0,
 			store: r,
 			label: e.label || r,
@@ -4387,7 +4776,7 @@ var $ = (At = class extends L {
 		}, r === "steam" && i === "qr" && this._startSteamQr();
 	}
 	_closeAuthModal() {
-		this._stopPolling(), this._auth = kt();
+		this._stopPolling(), this._auth = Rt();
 	}
 	async _submitAuthPayload(e) {
 		this._auth = {
@@ -4405,13 +4794,13 @@ var $ = (At = class extends L {
 				...e
 			});
 			if (t?.authenticated) {
-				this._message = `${this._auth.label} connected successfully.`, this._closeAuthModal(), await this._loadStatus();
+				this.showToast(`${this._auth.label} connected successfully.`), this._closeAuthModal(), await this._loadStatus();
 				return;
 			}
 			this._auth = {
 				...this._auth,
 				busy: !1,
-				error: t?.error || "Authentication failed. Please check your credentials and try again."
+				error: t?.error || "Authentication failed. Please check your credentials."
 			};
 		} catch (e) {
 			this._auth = {
@@ -4458,9 +4847,7 @@ var $ = (At = class extends L {
 		}
 	}
 	_startSteamPoll() {
-		this._stopPolling(), this._pollTimer = window.setInterval(() => {
-			this._pollSteamOnce();
-		}, 2500);
+		this._stopPolling(), this._pollTimer = window.setInterval(() => void this._pollSteamOnce(), 2500);
 	}
 	async _pollSteamOnce() {
 		if (!this._auth.open || !this._auth.steamClientId || !this._auth.steamRequestId) this._stopPolling();
@@ -4472,7 +4859,7 @@ var $ = (At = class extends L {
 				account_label: this._auth.accountLabel || "Primary",
 				auto_claim: this._auth.autoClaim
 			});
-			e?.status === "complete" ? (this._stopPolling(), this._message = e.authenticated ? `Steam connected (${e.username || "Primary"}).` : "Steam session saved; verification pending.", this._closeAuthModal(), await this._loadStatus()) : e?.status === "expired" && (this._stopPolling(), this._auth = {
+			e?.status === "complete" ? (this._stopPolling(), this.showToast(e.authenticated ? `Steam connected (${e.username || "Primary"}).` : "Steam session saved; verification pending."), this._closeAuthModal(), await this._loadStatus()) : e?.status === "expired" && (this._stopPolling(), this._auth = {
 				...this._auth,
 				info: "",
 				error: "QR session expired. Click Refresh QR to try again."
@@ -4554,298 +4941,118 @@ var $ = (At = class extends L {
 			};
 		}
 	}
-	async _openConfig() {
-		if (this._tab = "config", !this._cfgState.entries && this.hass) {
-			let e = await G(this.hass, B.domain);
-			this._cfgState = {
-				...this._cfgState,
-				...e
-			};
-		}
-		if (!this._aboutState.issues && !this._aboutState.issuesLoading && B.githubRepo) {
-			this._aboutState = {
-				...this._aboutState,
-				issuesLoading: !0
-			};
-			try {
-				let e = await W(B.githubRepo);
-				this._aboutState = {
-					...this._aboutState,
-					issues: e,
-					issuesLoading: !1
-				};
-			} catch (e) {
-				this._aboutState = {
-					...this._aboutState,
-					issuesLoading: !1,
-					issuesError: e?.message || String(e)
-				};
-			}
-		}
+	firstUpdated() {
+		let e = this.shadowRoot?.querySelector(".ha-topbar-icon svg");
+		e && (e.setAttribute("viewBox", "0 0 24 24"), e.setAttribute("fill", "currentColor"), e.removeAttribute("stroke"), e.removeAttribute("stroke-width"), e.innerHTML = "<path d=\"M7.97 16L5 19c-.74.74-2 .22-2-.83V10c0-3.31 2.69-6 6-6h6c3.31 0 6 2.69 6 6v8.17c0 1.05-1.26 1.57-2 .83l-2.97-3H7.97zM7 9v2h2v2h2v-2h2V9h-2V7H9v2H7zm9.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm2-2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z\"/>");
 	}
-	_renderOverview() {
-		if (this._loading) return Ye(4, 110);
+	renderHomeSection() {
+		if (this._loading) return qe(3, 110);
 		let e = this._status?.stores || [], t = (this._status?.offers || []).filter((e) => !e.claimed).length, n = e.filter((e) => e.authenticated).length;
-		return O`
-      ${H({
+		return A`
+      ${W({
 			eyebrow: "Free Games Overview",
 			value: `${t} Free Game${t === 1 ? "" : "s"} Available`,
-			subtitle: `${n} of ${e.length} stores authenticated · Schedule: ${this._status?.cron_schedule || "10 17 * * 4"}`,
-			badge: V(this._status?.auto_claim ? "Auto-Claim ON" : "Manual", this._status?.auto_claim ? "pos" : "neutral"),
-			actions: O`
-          <button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => void this._claim(null)}>
-            Claim All Free Games
+			subtitle: `${n} of ${e.length} stores connected · Schedule: ${this._status?.cron_schedule || "10 17 * * 4"}`,
+			badge: U(this._status?.auto_claim ? "Auto-Claim ON" : "Manual", this._status?.auto_claim ? "pos" : "neutral"),
+			actions: A`
+          <button
+            type="button"
+            class="ha-ui-btn primary"
+            ?disabled=${this._busy}
+            @click=${(e) => {
+				e.stopPropagation(), this._claim(null);
+			}}
+          >
+            Claim All
           </button>
-          <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => void this._loadStatus()}>
+          <button
+            type="button"
+            class="ha-ui-btn"
+            ?disabled=${this._busy}
+            @click=${(e) => {
+				e.stopPropagation(), this._loadStatus();
+			}}
+          >
             Refresh
           </button>
-          ${this._status?.legacy_addon_detected ? O`<button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => void this._migrateAddon()}>Migrate Legacy Add-on</button>` : j}
+          <button
+            type="button"
+            class="ha-ui-btn"
+            @click=${(e) => {
+				e.stopPropagation(), this._customSubTab = "offers", this._tab = "custom";
+			}}
+          >
+            Offers
+          </button>
+          ${this._status?.legacy_addon_detected ? A`
+                <button
+                  type="button"
+                  class="ha-ui-btn"
+                  ?disabled=${this._busy}
+                  @click=${() => void this._migrateAddon()}
+                >
+                  Migrate Legacy Add-on
+                </button>
+              ` : N}
         `
 		})}
-      <div class="gf-grid" style="margin-top:16px">
-        ${e.map((e) => O`
-          <div class="ha-ui-card gf-card">
-            <div class="gf-card-head">
-              <h3 class="gf-card-title">${e.label || e.store}</h3>
-              ${V(e.authenticated ? "Connected" : "Setup Required", e.authenticated ? "pos" : "warn")}
-            </div>
-            <p class="ha-ui-muted">${e.unclaimed_count ?? 0} available · ${e.claimed_count ?? 0} claimed</p>
-            <div class="gf-actions">
-              <button class="ha-ui-btn primary" @click=${() => this._openAuthModal(e)}>
-                ${e.authenticated ? "Manage Account" : "Connect Account"}
-              </button>
-              <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => void this._claim(e.store)}>
-                Claim
-              </button>
-            </div>
-          </div>
-        `)}
-      </div>
+      ${It(this._status, this._busy, (e) => this._openAuthModal(e), (e) => void this._claim(e))}
     `;
 	}
-	_renderOffers() {
-		let e = this._status?.offers || [], t = this._status?.stores || [], n = new Set(t.filter((e) => e.authenticated).map((e) => e.store)), r = n.size > 0, i = this._connectedOnly === null ? r : this._connectedOnly, a = i ? e.filter((e) => n.has(e.store)) : e, o = a.filter((e) => !e.claimed).length, s = a.filter((e) => e.claimed).length, c = a.filter((e) => this._claimFilter === "unclaimed" ? !e.claimed : this._claimFilter !== "claimed" || !!e.claimed), l = ["all", ...new Set(a.map((e) => e.store))], u = c.filter((e) => this._activeStore === "all" || e.store === this._activeStore);
-		return O`
-      <div class="ha-subtabs" aria-label="Offer claim status filter">
-        ${[
-			["unclaimed", `Unclaimed (${o})`],
-			["all", `All (${a.length})`],
-			["claimed", `Claimed (${s})`]
-		].map(([e, t]) => O`
-            <button
-              class="ha-subtab ${this._claimFilter === e ? "active" : ""}"
-              @click=${() => {
-			this._claimFilter = e;
-		}}
-            >
-              ${t}
-            </button>
-          `)}
-        ${r ? O`
-              <button
-                class="ha-subtab ${i ? "active" : ""}"
-                title="Show only stores with a connected account"
-                @click=${() => {
-			this._connectedOnly = !i, this._activeStore = "all";
-		}}
-              >
-                Connected Accounts Only
-              </button>
-            ` : j}
-      </div>
-      ${l.length > 2 ? O`
-            <div class="ha-subtabs" aria-label="Store filter">
-              ${l.map((e) => O`
-                  <button
-                    class="ha-subtab ${this._activeStore === e ? "active" : ""}"
-                    @click=${() => {
-			this._activeStore = e;
-		}}
-                  >
-                    ${e === "all" ? "All Stores" : this._status?.store_labels?.[e] || e}
-                  </button>
-                `)}
-            </div>
-          ` : j}
-      ${u.length === 0 ? U({
-			title: "No matching free offers",
-			subtitle: e.length > 0 ? "Adjust the active filters above to view claimed offers or unconnected stores." : "Press Refresh to fetch the latest free games across your enabled stores.",
-			actionLabel: e.length > 0 ? "Show All Offers" : "Refresh Offers",
-			onAction: () => {
-				e.length > 0 ? (this._claimFilter = "all", this._connectedOnly = !1, this._activeStore = "all") : this._loadStatus();
-			}
-		}) : O`
-            <div class="gf-grid">
-              ${u.map((e) => O`
-                  <div class="ha-ui-card gf-card">
-                    <div class="gf-card-head">
-                      <strong>${e.title}</strong>
-                      ${V(e.claimed ? "Claimed" : "Available", e.claimed ? "pos" : "accent")}
-                    </div>
-                    <span class="ha-ui-muted">
-                      ${this._status?.store_labels?.[e.store] || e.store}${e.expires_at ? ` · Ends ${e.expires_at.slice(0, 10)}` : ""}
-                    </span>
-                    <div class="gf-actions">
-                      ${!e.claimed && n.has(e.store) ? O`<button class="ha-ui-btn primary" ?disabled=${this._busy} @click=${() => void this._claim(e.store)}>Claim</button>` : j}
-                      ${e.url ? O`<a class="gf-link" href=${e.url} target="_blank" rel="noopener noreferrer">Open Store Page ↗</a>` : j}
-                    </div>
-                  </div>
-                `)}
-            </div>
-          `}
-    `;
+	getOverviewSlots() {
+		return {};
 	}
-	_renderStores() {
-		return O`
-      <div class="gf-grid">
-        ${(this._status?.stores || []).map((e) => O`
-            <div class="ha-ui-card gf-card">
-              <div class="gf-card-head">
-                <h3 class="gf-card-title">${e.label || e.store}</h3>
-                ${V(e.authenticated ? "Authenticated" : "Setup Required", e.authenticated ? "pos" : "warn")}
-              </div>
-              <div class="gf-acct-list">
-                ${(e.accounts || []).map((t) => O`
-                    <div class="gf-acct-row">
-                      <span><strong>${t.label}</strong> (${t.claimed_count} claimed)</span>
-                      <div class="gf-actions">
-                        ${V(t.authenticated ? "OK" : t.has_credentials ? "Expired" : "Unconfigured", t.authenticated ? "pos" : "warn")}
-                        <button
-                          class="ha-ui-btn"
-                          ?disabled=${this._busy}
-                          @click=${() => void this._toggleAutoClaim(e.store, !t.auto_claim, t.account_id)}
-                        >
-                          Auto: ${t.auto_claim ? "ON" : "OFF"}
-                        </button>
-                        ${t.has_credentials ? O`<button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => void this._removeAccount(e.store, t.account_id)}>Disconnect</button>` : j}
-                      </div>
-                    </div>
-                  `)}
-              </div>
-              <div class="gf-actions">
-                <button class="ha-ui-btn primary" @click=${() => this._openAuthModal(e)}>
-                  ${e.authenticated ? "+ Add / Reconnect Account" : "Connect Account"}
-                </button>
-                <button class="ha-ui-btn" ?disabled=${this._busy} @click=${() => void this._claim(e.store)}>
-                  Claim Store
-                </button>
-              </div>
-            </div>
-          `)}
+	renderCustomSection() {
+		return A`
+      <div class="gf-toolbar">
+        ${q([{
+			id: "offers",
+			label: "Free Offers"
+		}, {
+			id: "accounts",
+			label: "Stores & Accounts"
+		}], this._customSubTab, (e) => {
+			this._customSubTab = e;
+		}, "GamesFree section")}
       </div>
-    `;
-	}
-	_renderConfigAndAbout() {
-		return O`
-      <div class="ha-subtabs">
-        <button class="ha-subtab ${this._cfgSubTab === "settings" ? "active" : ""}" @click=${() => {
-			this._cfgSubTab = "settings";
-		}}>
-          Integration Settings
-        </button>
-        <button class="ha-subtab ${this._cfgSubTab === "about" ? "active" : ""}" @click=${() => {
-			this._cfgSubTab = "about";
-		}}>
-          About & Docs
-        </button>
-      </div>
-      ${this._cfgSubTab === "settings" ? lt(B.domain, this._cfgState, (e, t) => {
-			this._cfgState = {
-				...this._cfgState,
-				values: {
-					...this._cfgState.values,
-					[e]: t
-				}
-			};
-		}, () => {
-			let e = this._cfgState.flow?.flow_id;
-			e && this.hass && (this._cfgState = {
-				...this._cfgState,
-				saving: !0,
-				error: ""
-			}, it(this.hass, e, this._cfgState.values).then((e) => {
-				this._cfgState = {
-					...this._cfgState,
-					flow: e,
-					saving: !1,
-					savedMsg: e.type === "create_entry" ? "Settings saved." : ""
-				}, this._loadStatus();
-			}).catch((e) => {
-				this._cfgState = {
-					...this._cfgState,
-					saving: !1,
-					error: e?.message || String(e)
-				};
-			}));
-		}, (e) => {
-			this.hass && G(this.hass, B.domain, e).then((e) => {
-				this._cfgState = {
-					...this._cfgState,
-					...e
-				};
-			});
-		}) : $e(B, this._aboutState, (e) => {
-			this._aboutState = {
-				...this._aboutState,
-				...e
-			};
-		}, () => {
-			B.githubRepo && (this._aboutState = {
-				...this._aboutState,
-				issuesLoading: !0
-			}, W(B.githubRepo).then((e) => {
-				this._aboutState = {
-					...this._aboutState,
-					issues: e,
-					issuesLoading: !1
-				};
-			}));
+      ${this._customSubTab === "offers" ? Mt({
+			status: this._status,
+			query: this._offerQuery,
+			claimFilter: this._claimFilter,
+			activeStore: this._activeStore,
+			connectedOnly: this._connectedOnly,
+			busy: this._busy,
+			onQueryChange: (e) => {
+				this._offerQuery = e;
+			},
+			onClaimFilterChange: (e) => {
+				this._claimFilter = e;
+			},
+			onActiveStoreChange: (e) => {
+				this._activeStore = e;
+			},
+			onToggleConnectedOnly: (e) => {
+				this._connectedOnly = e, this._activeStore = "all";
+			},
+			onClaimStore: (e) => void this._claim(e),
+			onRefresh: () => void this._loadStatus()
+		}) : Lt({
+			status: this._status,
+			busy: this._busy,
+			testingKey: this._testingKey,
+			testResults: this._testResults,
+			onOpenAuth: (e, t, n) => this._openAuthModal(e, t, n),
+			onClaimStore: (e) => void this._claim(e),
+			onToggleAutoClaim: (e, t, n) => void this._toggleAutoClaim(e, t, n),
+			onRemoveAccount: (e, t) => void this._removeAccount(e, t),
+			onTestAccount: (e, t) => void this._testAccount(e, t)
 		})}
     `;
 	}
 	render() {
-		return O`
-      ${Be({
-			host: this,
-			title: B.name || B.panelConfig?.title || "GamesFree",
-			icon: jt,
-			actions: O`
-          <button class="ha-ui-btn ha-desktop-action" ?disabled=${this._busy} @click=${() => void this._loadStatus()}>
-            Refresh
-          </button>
-          <button class="ha-ui-btn primary ha-desktop-action" ?disabled=${this._busy} @click=${() => void this._claim(null)}>
-            Claim All
-          </button>
-        `
-		})}
-      <main class="ha-main">
-        ${this._message ? O`<div class="gf-toast">${this._message}</div>` : j}
-        ${this._tab === "overview" ? this._renderOverview() : j}
-        ${this._tab === "offers" ? this._renderOffers() : j}
-        ${this._tab === "stores" ? this._renderStores() : j}
-        ${this._tab === "config" ? this._renderConfigAndAbout() : j}
-      </main>
-      ${Ve([
-			{
-				id: "overview",
-				label: "Overview"
-			},
-			{
-				id: "offers",
-				label: "Offers"
-			},
-			{
-				id: "stores",
-				label: "Stores"
-			}
-		], this._tab, (e) => {
-			this._tab = e;
-		}, "GamesFree navigation", {
-			active: this._tab === "config",
-			label: "Settings & About",
-			onClick: () => void this._openConfig()
-		})}
-      ${Ot(this._auth, this._status, {
+		return A`
+      ${super.render()}
+      ${At(this._auth, this._status, {
 			onUpdate: (e) => {
 				this._auth = {
 					...this._auth,
@@ -4867,27 +5074,110 @@ var $ = (At = class extends L {
 			} }),
 			onSubmitCookie: () => void this._submitAuthPayload({ credentials: { cookie: this._auth.cookie } }),
 			onOpenSettings: () => {
-				this._closeAuthModal(), this._openConfig();
+				this._closeAuthModal(), this._openSystem("config");
 			}
 		})}
     `;
 	}
-}, At.styles = [
-	Fe,
-	Ie,
-	Je,
-	nt,
-	Qe,
-	o`
-      .gf-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-        gap: 14px;
+}, zt.styles = [...X.baseStyles, o`
+      .ha-content {
+        padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
       }
-      .gf-card {
+      .gf-store-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      @media (min-width: 720px) {
+        .gf-store-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .gf-store-card {
         display: flex;
         flex-direction: column;
+        gap: 12px;
+        margin-bottom: 0 !important;
+        padding: 14px 16px;
+      }
+      .gf-store-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 10px;
+      }
+      .gf-monogram {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+        background: linear-gradient(
+          135deg,
+          var(--gf-store-color, var(--accent)),
+          color-mix(in srgb, var(--gf-store-color, var(--accent)) 62%, #0f172a)
+        );
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--gf-store-color, var(--accent)) 32%, transparent);
+        flex-shrink: 0;
+      }
+      .gf-store-title-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .gf-store-sub {
+        font-size: 0.79rem;
+        color: var(--muted);
+      }
+      .gf-store-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .gf-btn-grow {
+        flex: 1 1 auto;
+      }
+      .gf-offer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .gf-offer-card {
+        display: flex;
+        flex-direction: column;
+        padding: 0 !important;
+        margin-bottom: 0 !important;
+        overflow: hidden;
+      }
+      .gf-cover-wrap {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: var(--surface-2);
+      }
+      .gf-cover-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .gf-offer-body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px 14px 14px;
+      }
+      .gf-offer-title {
+        font-size: 0.96rem;
+        line-height: 1.3;
       }
       .gf-card-head {
         display: flex;
@@ -4895,10 +5185,28 @@ var $ = (At = class extends L {
         justify-content: space-between;
         gap: 8px;
       }
+      .gf-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
       .gf-card-title {
         margin: 0;
-        font-size: 1rem;
+        font-size: 0.98rem;
         font-weight: 700;
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .gf-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
       }
       .gf-actions {
         display: flex;
@@ -4915,9 +5223,9 @@ var $ = (At = class extends L {
       .gf-acct-list {
         display: flex;
         flex-direction: column;
-        gap: 8px;
-        padding: 8px 0;
-        border-top: 1px solid var(--border);
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--ha-ui-glass-border, var(--border));
       }
       .gf-acct-row {
         display: flex;
@@ -4926,6 +5234,11 @@ var $ = (At = class extends L {
         gap: 8px;
         flex-wrap: wrap;
         font-size: 0.84rem;
+      }
+      .gf-acct-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
       }
       .gf-modal-content {
         display: flex;
@@ -4992,9 +5305,9 @@ var $ = (At = class extends L {
         display: block;
       }
       .gf-banner {
-        padding: 10px 12px;
+        padding: 8px 10px;
         border-radius: 10px;
-        font-size: 0.84rem;
+        font-size: 0.8rem;
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -5018,15 +5331,6 @@ var $ = (At = class extends L {
         font-weight: 600;
         font-size: 0.84rem;
       }
-      .gf-toast {
-        margin-bottom: 12px;
-        padding: 10px 14px;
-        border-radius: 12px;
-        background: var(--ha-ui-glass-bg, var(--surface));
-        border: 1px solid var(--ha-ui-glass-border, var(--border));
-        font-size: 0.86rem;
-      }
-    `
-], At);
-Z([R({ attribute: !1 })], $.prototype, "hass", void 0), Z([R({ type: Boolean })], $.prototype, "narrow", void 0), Z([z()], $.prototype, "_tab", void 0), Z([z()], $.prototype, "_status", void 0), Z([z()], $.prototype, "_activeStore", void 0), Z([z()], $.prototype, "_claimFilter", void 0), Z([z()], $.prototype, "_connectedOnly", void 0), Z([z()], $.prototype, "_busy", void 0), Z([z()], $.prototype, "_loading", void 0), Z([z()], $.prototype, "_message", void 0), Z([z()], $.prototype, "_auth", void 0), Z([z()], $.prototype, "_cfgSubTab", void 0), Z([z()], $.prototype, "_cfgState", void 0), Z([z()], $.prototype, "_aboutState", void 0), $ = Z([Oe("gamesfree-panel")], $);
+    `], zt);
+Z([z({ attribute: !1 })], $.prototype, "route", void 0), Z([B()], $.prototype, "_status", void 0), Z([B()], $.prototype, "_loading", void 0), Z([B()], $.prototype, "_busy", void 0), Z([B()], $.prototype, "_customSubTab", void 0), Z([B()], $.prototype, "_offerQuery", void 0), Z([B()], $.prototype, "_activeStore", void 0), Z([B()], $.prototype, "_claimFilter", void 0), Z([B()], $.prototype, "_connectedOnly", void 0), Z([B()], $.prototype, "_testingKey", void 0), Z([B()], $.prototype, "_testResults", void 0), Z([B()], $.prototype, "_auth", void 0), $ = Z([De("gamesfree-panel")], $);
 export { $ as GamesFreePanel };

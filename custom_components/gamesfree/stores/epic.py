@@ -13,10 +13,10 @@ from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_
 
 _LOGGER = logging.getLogger(__name__)
 
-EPIC_FREE_GAMES_URL = (
+EPIC_FREE_GAMES_BASE_URL = (
     "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions"
-    "?locale=en-US&country=DE&allowCountries=DE"
 )
+EPIC_FREE_GAMES_URL = f"{EPIC_FREE_GAMES_BASE_URL}?locale=en-US&country=DE&allowCountries=DE"
 EPIC_ACCOUNT_URL = "https://www.epicgames.com/id/api/authenticate"
 EPIC_PURCHASE_PREVIEW_URL = "https://payment-website-pci.ol.epicgames.com/purchase/order-preview"
 EPIC_PURCHASE_CONFIRM_URL = "https://payment-website-pci.ol.epicgames.com/purchase/confirm-order"
@@ -50,19 +50,23 @@ class EpicStoreClient(StoreClient):
         return cookies
 
     async def fetch_free_games(self) -> list[FreeGame]:
-        """Fetch active promotional free games from Epic Games Store."""
+        """Fetch active promotional free games from Epic Games Store (with US fallback if DE is empty)."""
         games: list[FreeGame] = []
-        async with self._session.get(
-            EPIC_FREE_GAMES_URL,
-            headers={"User-Agent": DEFAULT_USER_AGENT},
-            timeout=aiohttp.ClientTimeout(total=20),
-        ) as resp:
-            resp.raise_for_status()
-            payload: dict[str, Any] = await resp.json()
-
-        elements = (
-            payload.get("data", {}).get("Catalog", {}).get("searchStore", {}).get("elements", [])
-        )
+        elements: list[dict[str, Any]] = []
+        for country in ("DE", "US"):
+            async with self._session.get(
+                EPIC_FREE_GAMES_BASE_URL,
+                params={"locale": "en-US", "country": country, "allowCountries": country},
+                headers={"User-Agent": DEFAULT_USER_AGENT},
+                timeout=aiohttp.ClientTimeout(total=20),
+            ) as resp:
+                resp.raise_for_status()
+                payload: dict[str, Any] = await resp.json()
+            elements = (
+                payload.get("data", {}).get("Catalog", {}).get("searchStore", {}).get("elements", [])
+            )
+            if elements:
+                break
         for item in elements:
             promotions = item.get("promotions") or {}
             promotional_offers = promotions.get("promotionalOffers") or []

@@ -133,25 +133,25 @@ class PrimeGamingClient(StoreClient):
             self.last_error = "Amazon email and password are required."
             return False
         script = (
-            "export default async ({ page }) => {"
+            "export default async ({ page, context }) => {"
             " await page.goto('https://gaming.amazon.com/home', { waitUntil: 'networkidle2' });"
             ' const signIn = await page.$(\'[data-a-target="sign-in-button"], a[href*="signin"]\');'
             " if (signIn) { await signIn.click(); await page.waitForSelector('#ap_email, #ap_password', { timeout: 10000 }).catch(() => {}); }"
-            f" const emailInput = await page.$('#ap_email'); if (emailInput) {{ await emailInput.type({email!r}); const cont = await page.$('#continue'); if (cont) {{ await cont.click(); await page.waitForSelector('#ap_password', {{ timeout: 10000 }}).catch(() => {{}}); }} }}"
-            f" const pwInput = await page.$('#ap_password'); if (pwInput) {{ await pwInput.type({password!r}); const sub = await page.$('#signInSubmit'); if (sub) {{ await sub.click(); await page.waitForNavigation({{ waitUntil: 'networkidle2', timeout: 15000 }}).catch(() => {{}}); }} }}"
-            + (
-                f" const otpInput = await page.$('#auth-mfa-otpcode'); if (otpInput) {{ await otpInput.type({otp!r}); const mfaBtn = await page.$('#auth-signin-button'); if (mfaBtn) {{ await mfaBtn.click(); await page.waitForNavigation({{ waitUntil: 'networkidle2', timeout: 15000 }}).catch(() => {{}}); }} }}"
-                if otp
-                else ""
-            )
-            + " const html = (await page.content()).toLowerCase();"
+            " const emailInput = await page.$('#ap_email'); if (emailInput) { await emailInput.type(String(context.email || '')); const cont = await page.$('#continue'); if (cont) { await cont.click(); await page.waitForSelector('#ap_password', { timeout: 10000 }).catch(() => {}); } }"
+            " const pwInput = await page.$('#ap_password'); if (pwInput) { await pwInput.type(String(context.password || '')); const sub = await page.$('#signInSubmit'); if (sub) { await sub.click(); await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 15000 }).catch(() => {}); } }"
+            " if (context.otp) { const otpInput = await page.$('#auth-mfa-otpcode'); if (otpInput) { await otpInput.type(String(context.otp)); const mfaBtn = await page.$('#auth-signin-button'); if (mfaBtn) { await mfaBtn.click(); await page.waitForNavigation({ waitUntil: 'networkidle2', timeout: 15000 }).catch(() => {}); } } }"
+            " const html = (await page.content()).toLowerCase();"
             " if (html.includes('auth-captcha-image') || html.includes('puzzle')) return { error: 'Amazon requested a CAPTCHA challenge. Use manual session cookies instead.' };"
             " if (await page.$('#auth-mfa-otpcode')) return { error: 'Amazon requested a 2FA OTP code.' };"
             " const cookies = await page.cookies('https://gaming.amazon.com');"
             " return { cookie: cookies.map(c => `${c.name}=${c.value}`).join('; ') };"
             "};"
         )
-        res = await self.browserless_claim("https://gaming.amazon.com/home", script)
+        res = await self.browserless_claim(
+            "https://gaming.amazon.com/home",
+            script,
+            extra_context={"email": email, "password": password, "otp": otp},
+        )
         if not res:
             self.last_error = "Browserless login failed or returned no response."
             return False

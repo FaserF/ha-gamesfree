@@ -22,6 +22,16 @@ export interface OffersViewOptions {
   onRefresh: () => void;
 }
 
+function safeExternalUrl(url: string | undefined): string {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+  } catch {
+    return "";
+  }
+}
+
 export function renderOffersView(opts: OffersViewOptions): TemplateResult {
   const allOffers: OfferItem[] = opts.status?.offers || [];
   const storesList = opts.status?.stores || [];
@@ -168,11 +178,11 @@ export function renderOffersView(opts: OffersViewOptions): TemplateResult {
                             </button>
                           `
                         : nothing}
-                      ${o.url
+                      ${safeExternalUrl(o.url)
                         ? html`
                             <a
                               class="gf-link"
-                              href=${o.url}
+                              href=${safeExternalUrl(o.url)}
                               target="_blank"
                               rel="noopener noreferrer"
                             >

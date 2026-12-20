@@ -20,14 +20,8 @@ STEAM_SEARCH_URL = (
 )
 STEAM_ADD_LICENSE_URL = "https://store.steampowered.com/checkout/addfreelicense/{sub_id}"
 STEAM_ACCOUNT_URL = "https://store.steampowered.com/account/"
-STEAM_PLAYER_SUMMARY_URL = (
-    "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/"
-    "?key={api_key}&steamids={steam_id}"
-)
-STEAM_OWNED_GAMES_URL = (
-    "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
-    "?key={api_key}&steamid={steam_id}&include_played_free_games=1&format=json"
-)
+STEAM_PLAYER_SUMMARY_URL = "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/"
+STEAM_OWNED_GAMES_URL = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
 
 _APP_ID_RE = re.compile(r"/apps?/(\d+)/")
 _SUB_ID_RE = re.compile(r"data-ds-packageid=\"(\d+)\"")
@@ -54,7 +48,13 @@ class SteamStoreClient(StoreClient):
             return set()
         try:
             async with self._session.get(
-                STEAM_OWNED_GAMES_URL.format(api_key=api_key, steam_id=steam_id),
+                STEAM_OWNED_GAMES_URL,
+                params={
+                    "key": api_key,
+                    "steamid": steam_id,
+                    "include_played_free_games": "1",
+                    "format": "json",
+                },
                 headers={"User-Agent": DEFAULT_USER_AGENT},
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
@@ -146,7 +146,8 @@ class SteamStoreClient(StoreClient):
         if api_key and steam_id:
             try:
                 async with self._session.get(
-                    STEAM_PLAYER_SUMMARY_URL.format(api_key=api_key, steam_id=steam_id),
+                    STEAM_PLAYER_SUMMARY_URL,
+                    params={"key": api_key, "steamids": steam_id},
                     headers={"User-Agent": DEFAULT_USER_AGENT},
                     timeout=aiohttp.ClientTimeout(total=15),
                 ) as resp:

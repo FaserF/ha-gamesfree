@@ -23,6 +23,7 @@ from .auth_helpers import (
     steam_submit_guard_code,
 )
 from .const import (
+    ALL_STORES,
     DOMAIN,
     STORE_EPIC,
     STORE_GOG,
@@ -221,7 +222,7 @@ class GamesFreeAuthView(HomeAssistantView):
         body = await request.json()
         store = str(body.get("store", "")).strip()
         credentials = dict(body.get("credentials") or {})
-        if not store:
+        if store not in ALL_STORES:
             return self.json({"error": "Invalid store"}, status_code=400)
 
         session = async_get_clientsession(hass)
@@ -490,8 +491,8 @@ class GamesFreeAuthTestView(HomeAssistantView):
         body = await request.json()
         store = str(body.get("store", "")).strip()
         account_id = str(body.get("account_id") or "default").strip() or "default"
-        if not store:
-            return self.json({"error": "Missing store"}, status_code=400)
+        if store not in ALL_STORES:
+            return self.json({"error": "Invalid store"}, status_code=400)
         creds: dict[str, Any] = {}
         for acct in coord.get_store_accounts(store):
             if acct["id"] == account_id:

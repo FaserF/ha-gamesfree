@@ -136,12 +136,26 @@ class StoreClient(ABC):
     async def claim_game(self, game: FreeGame) -> ClaimResult:
         """Attempt to claim a single free game/asset."""
 
-    async def browserless_claim(self, url: str, script: str) -> dict[str, Any] | None:
+    async def browserless_claim(
+        self,
+        url: str,
+        script: str,
+        extra_context: dict[str, Any] | None = None,
+    ) -> dict[str, Any] | None:
         """Execute an optional remote Browserless /function fallback if configured."""
         if not self._browserless_url:
             return None
+        from urllib.parse import urlparse
+
+        parsed = urlparse(self._browserless_url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            _LOGGER.warning("Rejected invalid Browserless URL scheme for %s", self.store_id)
+            return None
         endpoint = f"{self._browserless_url}/function"
-        payload = {"code": script, "context": {"url": url}}
+        context: dict[str, Any] = {"url": url}
+        if extra_context:
+            context.update(extra_context)
+        payload = {"code": script, "context": context}
         try:
             async with self._session.post(
                 endpoint,

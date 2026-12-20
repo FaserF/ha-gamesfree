@@ -45,8 +45,16 @@ class GamesFreeCalendar(GamesFreeEntity, CalendarEntity):
         """Initialize the calendar."""
         super().__init__(coordinator)
         self._attr_unique_id = f"{coordinator.entry.entry_id}_calendar"
+        self._cached_events: list[CalendarEvent] | None = None
+
+    def _handle_coordinator_update(self) -> None:
+        """Invalidate cached events on coordinator update."""
+        self._cached_events = None
+        super()._handle_coordinator_update()
 
     def _build_events(self) -> list[CalendarEvent]:
+        if self._cached_events is not None:
+            return self._cached_events
         events: list[CalendarEvent] = []
         now = datetime.now(UTC)
         stores = (self.coordinator.data or {}).get("stores") or {}
@@ -65,6 +73,7 @@ class GamesFreeCalendar(GamesFreeEntity, CalendarEntity):
                         description=str(game.get("url", "")),
                     )
                 )
+        self._cached_events = events
         return events
 
     @property

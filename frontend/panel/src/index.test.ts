@@ -97,6 +97,8 @@ describe("gamesfree-panel", () => {
     expect(el.shadowRoot?.querySelector(".ha-topbar")).not.toBeNull();
     expect(el.shadowRoot?.querySelector(".ha-nav-strip")).not.toBeNull();
     expect(el.shadowRoot?.querySelector(".ha-dock-action")).not.toBeNull();
+    expect(el.shadowRoot?.querySelectorAll(".ha-glass-card").length).toBeGreaterThanOrEqual(2);
+    expect(el.shadowRoot?.textContent).not.toContain("Offline");
     expect(el.shadowRoot?.textContent).toContain("2 Free Games Available");
 
     // Switch to Games & Accounts tab and verify default filters (unclaimed + connected stores only)
@@ -133,11 +135,31 @@ describe("gamesfree-panel", () => {
     ) as HTMLButtonElement[];
     const steamConnect = connectBtns.find((b) => b.textContent?.trim() === "Connect");
     expect(steamConnect).toBeDefined();
+    const hrefBefore = window.location.href;
     steamConnect?.click();
     await new Promise((r) => setTimeout(r, 20));
     await el.updateComplete;
 
+    expect(window.location.href).toBe(hrefBefore);
     expect(el.shadowRoot?.querySelector(".gf-qr-img")).not.toBeNull();
     el.remove();
+  });
+
+  it("routes ?config_entry=... directly to Integration Settings tab", async () => {
+    window.history.replaceState({}, "", "/gamesfree?config_entry=entry-123");
+    const el = document.createElement("gamesfree-panel") as any;
+    el.hass = {
+      callApi: vi.fn(async () => MOCK_STATUS),
+      callWS: vi.fn(async () => []),
+    };
+    document.body.appendChild(el);
+    await el.updateComplete;
+    await new Promise((r) => setTimeout(r, 20));
+    await el.updateComplete;
+
+    expect(el.shadowRoot?.textContent).toContain("Settings");
+    expect(el.shadowRoot?.querySelector(".ha-dock-action.active")).not.toBeNull();
+    el.remove();
+    window.history.replaceState({}, "", "/");
   });
 });

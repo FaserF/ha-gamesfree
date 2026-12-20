@@ -55,7 +55,7 @@ function renderOAuthBody(
   status: GamesFreeStatus | null,
   cb: AuthModalCallbacks,
 ): TemplateResult {
-  const loginUrl = status?.oauth_urls?.[store] || "#";
+  const loginUrl = status?.oauth_urls?.[store] || "";
   const isEpic = store === "epic" || store === "unreal";
   const step2Hint = isEpic
     ? "Paste the authorizationCode or the full JSON shown after signing in:"
@@ -66,9 +66,19 @@ function renderOAuthBody(
       <div class="gf-step-num">Step 1</div>
       <div class="gf-step-body">
         <p class="ha-ui-muted">Sign in with your ${state.label} account in a new browser tab.</p>
-        <a class="ha-ui-btn primary" href=${loginUrl} target="_blank" rel="noopener noreferrer">
-          Open ${isEpic ? "Epic Games" : "GOG"} Login ↗
-        </a>
+        ${loginUrl
+          ? html`
+              <a
+                class="ha-ui-btn primary"
+                href=${loginUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                @click=${(e: Event) => e.stopPropagation()}
+              >
+                Open ${isEpic ? "Epic Games" : "GOG"} Login ↗
+              </a>
+            `
+          : html`<span class="gf-banner warn">Login URL unavailable — refresh status and try again.</span>`}
       </div>
     </div>
     <div class="gf-step-box">

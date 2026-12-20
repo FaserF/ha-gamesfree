@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import os
@@ -102,7 +103,7 @@ async def detect_legacy_addon(
             except aiohttp.ClientError as err:
                 _LOGGER.debug("Supervisor check for %s failed: %s", slug, err)
 
-    token, username = _read_session_files()
+    token, username = await asyncio.to_thread(_read_session_files)
     if token or username:
         result.found = True
         result.epic_token = token

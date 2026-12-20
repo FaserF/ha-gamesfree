@@ -1,5 +1,5 @@
 import { html, nothing, type TemplateResult } from "lit";
-import { renderConnectionPulse, renderStatusPill } from "@faserf/ha-ui";
+import { renderStatusPill } from "@faserf/ha-ui";
 import type { GamesFreeStatus, StoreStatus, TestAuthResult } from "./types.ts";
 
 export interface StoresViewOptions {
@@ -14,6 +14,35 @@ export interface StoresViewOptions {
   onTestAccount: (store: string, accountId: string) => void;
 }
 
+const STORE_BADGE_META: Record<string, { code: string; color: string }> = {
+  epic: { code: "EG", color: "#3b82f6" },
+  prime: { code: "PG", color: "#8b5cf6" },
+  gog: { code: "GO", color: "#a855f7" },
+  steam: { code: "ST", color: "#0ea5e9" },
+  unreal: { code: "FB", color: "#14b8a6" },
+};
+
+function renderStoreMonogram(storeId: string): TemplateResult {
+  const meta = STORE_BADGE_META[storeId] || {
+    code: storeId.slice(0, 2).toUpperCase(),
+    color: "var(--accent)",
+  };
+  return html`
+    <span class="gf-monogram" style=${`--gf-store-color:${meta.color}`} aria-hidden="true">
+      ${meta.code}
+    </span>
+  `;
+}
+
+function storePill(s: StoreStatus): TemplateResult {
+  if (s.authenticated) {
+    return s.can_claim === false
+      ? renderStatusPill("Read-Only", "warn")
+      : renderStatusPill("Connected", "pos");
+  }
+  return renderStatusPill("Setup", "warn");
+}
+
 export function renderStoreSummaryGrid(
   status: GamesFreeStatus | null,
   busy: boolean,
@@ -22,28 +51,22 @@ export function renderStoreSummaryGrid(
 ): TemplateResult {
   const stores = status?.stores || [];
   return html`
-    <div class="gf-grid" style="margin-top:14px">
+    <div class="gf-store-grid">
       ${stores.map(
         (s) => html`
-          <div class="ha-ui-card gf-card">
-            <div class="gf-card-head">
+          <article class="ha-glass-card interactive gf-store-card">
+            <div class="gf-store-top">
               <div class="gf-title-row">
-                ${renderConnectionPulse(Boolean(s.authenticated))}
-                <h3 class="gf-card-title">${s.label || s.store}</h3>
+                ${renderStoreMonogram(s.store)}
+                <div class="gf-store-title-meta">
+                  <h3 class="gf-card-title">${s.label || s.store}</h3>
+                  <span class="gf-store-sub">
+                    ${s.unclaimed_count ?? 0} free · ${s.claimed_count ?? 0} claimed${s.auth_mode ? ` · ${s.auth_mode}` : ""}
+                  </span>
+                </div>
               </div>
-              ${renderStatusPill(
-                s.authenticated
-                  ? s.can_claim === false
-                    ? "Read-Only"
-                    : "Connected"
-                  : "Setup Required",
-                s.authenticated ? (s.can_claim === false ? "warn" : "pos") : "warn",
-              )}
+              ${storePill(s)}
             </div>
-            <p class="ha-ui-muted">
-              ${s.unclaimed_count ?? 0} available · ${s.claimed_count ?? 0} claimed
-              ${s.auth_mode ? ` · ${s.auth_mode}` : ""}
-            </p>
             ${s.error || s.auth_error
               ? html`
                   <div class="gf-banner ${s.error ? "error" : "warn"}">
@@ -51,11 +74,15 @@ export function renderStoreSummaryGrid(
                   </div>
                 `
               : nothing}
-            <div class="gf-actions">
+            <div class="gf-store-actions">
               <button
                 type="button"
-                class="ha-ui-btn primary"
-                @click=${() => onOpenAuth(s)}
+                class="ha-ui-btn primary gf-btn-grow"
+                @click=${(e: Event) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onOpenAuth(s);
+                }}
               >
                 ${s.authenticated ? "Manage" : "Connect"}
               </button>
@@ -63,12 +90,16 @@ export function renderStoreSummaryGrid(
                 type="button"
                 class="ha-ui-btn"
                 ?disabled=${busy}
-                @click=${() => onClaimStore(s.store)}
+                @click=${(e: Event) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onClaimStore(s.store);
+                }}
               >
                 Claim
               </button>
             </div>
-          </div>
+          </article>
         `,
       )}
     </div>
@@ -78,23 +109,21 @@ export function renderStoreSummaryGrid(
 export function renderStoresAccountsView(opts: StoresViewOptions): TemplateResult {
   const stores = opts.status?.stores || [];
   return html`
-    <div class="gf-grid">
+    <div class="gf-store-grid">
       ${stores.map(
         (s) => html`
-          <div class="ha-ui-card gf-card">
-            <div class="gf-card-head">
+          <article class="ha-glass-card interactive gf-store-card">
+            <div class="gf-store-top">
               <div class="gf-title-row">
-                ${renderConnectionPulse(Boolean(s.authenticated))}
-                <h3 class="gf-card-title">${s.label || s.store}</h3>
+                ${renderStoreMonogram(s.store)}
+                <div class="gf-store-title-meta">
+                  <h3 class="gf-card-title">${s.label || s.store}</h3>
+                  <span class="gf-store-sub">
+                    ${(s.accounts || []).length} account${(s.accounts || []).length === 1 ? "" : "s"}${s.auth_mode ? ` · ${s.auth_mode}` : ""}
+                  </span>
+                </div>
               </div>
-              ${renderStatusPill(
-                s.authenticated
-                  ? s.can_claim === false
-                    ? "Read-Only"
-                    : "Authenticated"
-                  : "Setup Required",
-                s.authenticated ? (s.can_claim === false ? "warn" : "pos") : "warn",
-              )}
+              ${storePill(s)}
             </div>
             ${s.error || s.auth_error
               ? html`
@@ -112,7 +141,7 @@ export function renderStoresAccountsView(opts: StoresViewOptions): TemplateResul
                   <div class="gf-acct-row">
                     <div class="gf-acct-info">
                       <strong>${a.label}</strong>
-                      <span class="ha-ui-muted">
+                      <span class="gf-store-sub">
                         ${a.claimed_count} claimed${a.auth_mode ? ` · ${a.auth_mode}` : ""}
                       </span>
                     </div>
@@ -181,13 +210,17 @@ export function renderStoresAccountsView(opts: StoresViewOptions): TemplateResul
                 `;
               })}
             </div>
-            <div class="gf-actions">
+            <div class="gf-store-actions">
               <button
                 type="button"
-                class="ha-ui-btn primary"
-                @click=${() => opts.onOpenAuth(s)}
+                class="ha-ui-btn primary gf-btn-grow"
+                @click=${(e: Event) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  opts.onOpenAuth(s);
+                }}
               >
-                ${s.authenticated ? "+ Add / Reconnect Account" : "Connect Account"}
+                ${s.authenticated ? "+ Add / Reconnect" : "Connect Account"}
               </button>
               <button
                 type="button"
@@ -195,10 +228,10 @@ export function renderStoresAccountsView(opts: StoresViewOptions): TemplateResul
                 ?disabled=${opts.busy}
                 @click=${() => opts.onClaimStore(s.store)}
               >
-                Claim Store
+                Claim
               </button>
             </div>
-          </div>
+          </article>
         `,
       )}
     </div>

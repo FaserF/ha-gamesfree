@@ -1,5 +1,5 @@
 import { css, html, nothing, type TemplateResult } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import repoMeta from "virtual:ha-repo-meta";
 import {
   HaPanelBase,
@@ -40,6 +40,7 @@ function formatApiError(err: unknown): string {
 
 @customElement("gamesfree-panel")
 export class GamesFreePanel extends HaPanelBase {
+  @property({ attribute: false }) public route?: { path?: string; prefix?: string };
   @state() private _status: GamesFreeStatus | null = null;
   @state() private _loading = true;
   @state() private _busy = false;
@@ -53,6 +54,9 @@ export class GamesFreePanel extends HaPanelBase {
   @state() private _auth: AuthModalState = createInitialAuthModalState();
 
   private _pollTimer: number | null = null;
+  private _onLocationChanged = (): void => {
+    this._syncRouteFromUrl();
+  };
 
   protected get repoMeta(): HaRepoMeta {
     return {
@@ -72,21 +76,81 @@ export class GamesFreePanel extends HaPanelBase {
   static styles = [
     ...HaPanelBase.baseStyles,
     css`
-      .gf-grid {
+      .ha-content {
+        padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+      }
+      .gf-store-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-        gap: 14px;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 14px;
+      }
+      @media (min-width: 720px) {
+        .gf-store-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .gf-store-card {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 0 !important;
+        padding: 14px 16px;
+      }
+      .gf-store-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .gf-monogram {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.78rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        color: #ffffff;
+        background: linear-gradient(
+          135deg,
+          var(--gf-store-color, var(--accent)),
+          color-mix(in srgb, var(--gf-store-color, var(--accent)) 62%, #0f172a)
+        );
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--gf-store-color, var(--accent)) 32%, transparent);
+        flex-shrink: 0;
+      }
+      .gf-store-title-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .gf-store-sub {
+        font-size: 0.79rem;
+        color: var(--muted);
+      }
+      .gf-store-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .gf-btn-grow {
+        flex: 1 1 auto;
       }
       .gf-offer-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 14px;
+        gap: 12px;
         margin-top: 12px;
       }
       .gf-offer-card {
         display: flex;
         flex-direction: column;
-        padding: 0;
+        padding: 0 !important;
+        margin-bottom: 0 !important;
         overflow: hidden;
       }
       .gf-cover-wrap {
@@ -111,11 +175,6 @@ export class GamesFreePanel extends HaPanelBase {
         font-size: 0.96rem;
         line-height: 1.3;
       }
-      .gf-card {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-      }
       .gf-card-head {
         display: flex;
         align-items: center;
@@ -125,13 +184,17 @@ export class GamesFreePanel extends HaPanelBase {
       .gf-title-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 10px;
         min-width: 0;
       }
       .gf-card-title {
         margin: 0;
-        font-size: 1rem;
+        font-size: 0.98rem;
         font-weight: 700;
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
       .gf-toolbar {
         display: flex;
@@ -157,8 +220,8 @@ export class GamesFreePanel extends HaPanelBase {
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding: 8px 0;
-        border-top: 1px solid var(--border);
+        padding-top: 10px;
+        border-top: 1px solid var(--ha-ui-glass-border, var(--border));
       }
       .gf-acct-row {
         display: flex;
@@ -240,7 +303,7 @@ export class GamesFreePanel extends HaPanelBase {
       .gf-banner {
         padding: 8px 10px;
         border-radius: 10px;
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         display: flex;
         flex-direction: column;
         gap: 4px;
@@ -267,13 +330,40 @@ export class GamesFreePanel extends HaPanelBase {
     `,
   ];
 
-  public disconnectedCallback(): void {
+  public override connectedCallback(): void {
+    super.connectedCallback();
+    this._syncRouteFromUrl();
+    if (typeof window !== "undefined") {
+      window.addEventListener("location-changed", this._onLocationChanged);
+      window.addEventListener("popstate", this._onLocationChanged);
+    }
+  }
+
+  public override disconnectedCallback(): void {
     this._stopPolling();
+    if (typeof window !== "undefined") {
+      window.removeEventListener("location-changed", this._onLocationChanged);
+      window.removeEventListener("popstate", this._onLocationChanged);
+    }
     super.disconnectedCallback();
+  }
+
+  private _syncRouteFromUrl(): void {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const entryId = params.get("config_entry") || undefined;
+    const path = this.route?.path || window.location.pathname || "";
+    const tab = (params.get("tab") || params.get("view") || "").toLowerCase();
+    if (entryId || tab === "settings" || tab === "config" || /\/(settings|config)\/?$/i.test(path)) {
+      this._openSystem("config", entryId);
+    }
   }
 
   public override willUpdate(changed: Map<string, unknown>): void {
     super.willUpdate(changed);
+    if (changed.has("route") && changed.get("route") !== undefined) {
+      this._syncRouteFromUrl();
+    }
     if (changed.has("hass") && this.hass && !this._status && !this._busy) {
       void this._loadStatus();
     }
@@ -632,6 +722,20 @@ export class GamesFreePanel extends HaPanelBase {
     }
   }
 
+  protected override firstUpdated(): void {
+    // Swap the generic '+' SVG inside HaPanelBase topbar with the GamesFree gamepad icon
+    // without touching Lit's ChildPart comment markers.
+    const oldSvg = this.shadowRoot?.querySelector(".ha-topbar-icon svg");
+    if (oldSvg) {
+      oldSvg.setAttribute("viewBox", "0 0 24 24");
+      oldSvg.setAttribute("fill", "currentColor");
+      oldSvg.removeAttribute("stroke");
+      oldSvg.removeAttribute("stroke-width");
+      oldSvg.innerHTML =
+        '<path d="M7.97 16L5 19c-.74.74-2 .22-2-.83V10c0-3.31 2.69-6 6-6h6c3.31 0 6 2.69 6 6v8.17c0 1.05-1.26 1.57-2 .83l-2.97-3H7.97zM7 9v2h2v2h2v-2h2V9h-2V7H9v2H7zm9.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm2-2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>';
+    }
+  }
+
   protected override renderHomeSection(): TemplateResult | typeof nothing {
     if (this._loading) return renderSkeletonCards(3, 110);
     const stores = this._status?.stores || [];
@@ -653,7 +757,10 @@ export class GamesFreePanel extends HaPanelBase {
             type="button"
             class="ha-ui-btn primary"
             ?disabled=${this._busy}
-            @click=${() => void this._claim(null)}
+            @click=${(e: Event) => {
+              e.stopPropagation();
+              void this._claim(null);
+            }}
           >
             Claim All
           </button>
@@ -661,19 +768,23 @@ export class GamesFreePanel extends HaPanelBase {
             type="button"
             class="ha-ui-btn"
             ?disabled=${this._busy}
-            @click=${() => void this._loadStatus()}
+            @click=${(e: Event) => {
+              e.stopPropagation();
+              void this._loadStatus();
+            }}
           >
             Refresh
           </button>
           <button
             type="button"
             class="ha-ui-btn"
-            @click=${() => {
+            @click=${(e: Event) => {
+              e.stopPropagation();
               this._customSubTab = "offers";
               this._tab = "custom";
             }}
           >
-            Browse Games
+            Offers
           </button>
           ${this._status?.legacy_addon_detected
             ? html`

@@ -138,7 +138,7 @@ export function renderOffersView(opts: OffersViewOptions): TemplateResult {
               const storeLabel = opts.status?.store_labels?.[o.store] || o.store;
               const canClaimNow = !o.claimed && connectedStores.has(o.store);
               return html`
-                <article class="ha-ui-card gf-offer-card">
+                <article class="ha-glass-card interactive gf-offer-card">
                   ${o.image_url
                     ? html`
                         <div class="gf-cover-wrap">

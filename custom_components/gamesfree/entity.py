@@ -34,7 +34,9 @@ class GamesFreeEntity(CoordinatorEntity[GamesFreeCoordinator]):
                 coordinator.entry.entry_id,
             )
             self._attr_device_info = DeviceInfo(
-                identifiers={(DOMAIN, f"{coordinator.entry.entry_id}_{store_id}_{account_id}")},
+                identifiers={
+                    (DOMAIN, f"{coordinator.entry.entry_id}_{store_id}_{account_id}")
+                },
                 name=f"{store_name} ({acct_name})",
                 manufacturer="FaserF",
                 model=f"{store_name} Account",

@@ -71,7 +71,9 @@ async def _async_wait_for_marketplace(hass: HomeAssistant) -> None:
     """Wait for HA startup and Marketplace/HACS manager initialization."""
     if not hass.is_running:
         started = asyncio.Event()
-        hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set())
+        hass.bus.async_listen_once(
+            EVENT_HOMEASSISTANT_STARTED, lambda _ev: started.set()
+        )
         try:
             await asyncio.wait_for(started.wait(), timeout=180)
         except TimeoutError:
@@ -125,7 +127,11 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
         if not bundle_exists:
             _LOGGER.warning("GamesFree frontend bundle not found at %s", panel_dir)
         await hass.http.async_register_static_paths(
-            [StaticPathConfig(FRONTEND_STATIC_PATH, str(panel_dir), cache_headers=False)]
+            [
+                StaticPathConfig(
+                    FRONTEND_STATIC_PATH, str(panel_dir), cache_headers=False
+                )
+            ]
         )
         async_register_api_views(hass)
         hass.data[_FRONTEND_REGISTERED_KEY] = True
@@ -155,9 +161,11 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
     }
     try:
         sig = inspect.signature(panel_custom.async_register_panel)
-        if not any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()):
+        if not any(
+            p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+        ):
             kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         pass
     await panel_custom.async_register_panel(hass, **kwargs)  # type: ignore[arg-type]
 
@@ -229,7 +237,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = GamesFreeCoordinator(hass, entry)
     hass.data[DOMAIN][entry.entry_id] = coordinator
 
-    show_panel = bool(entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True)))
+    show_panel = bool(
+        entry.options.get(CONF_SHOW_PANEL, entry.data.get(CONF_SHOW_PANEL, True))
+    )
     await _async_register_frontend(hass, show_panel)
     _async_register_services(hass)
 
@@ -301,7 +311,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     return unload_ok
 
 
-def _async_cleanup_duplicate_store_entities(hass: HomeAssistant, entry: ConfigEntry) -> None:
+def _async_cleanup_duplicate_store_entities(
+    hass: HomeAssistant, entry: ConfigEntry
+) -> None:
     """Remove superseded per-store switches/buttons moved to Account sub-devices."""
     ent_reg = er.async_get(hass)
     for store_id in ALL_STORES:

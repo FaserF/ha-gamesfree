@@ -8,7 +8,13 @@ from typing import Any
 import aiohttp
 
 from ..const import STORE_PRIME
-from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_cookie_header
+from .base import (
+    DEFAULT_USER_AGENT,
+    ClaimResult,
+    FreeGame,
+    StoreClient,
+    parse_cookie_header,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -190,14 +196,18 @@ class PrimeGamingClient(StoreClient):
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
                 if resp.status != 200:
-                    self.last_error = f"Prime Gaming auth check failed (HTTP {resp.status})."
+                    self.last_error = (
+                        f"Prime Gaming auth check failed (HTTP {resp.status})."
+                    )
                     return False
                 data = await resp.json()
                 user = data.get("data", {}).get("currentUser") or {}
                 if user.get("id"):
                     self.last_error = ""
                     return True
-                self.last_error = "Prime Gaming session cookie is expired or not signed in."
+                self.last_error = (
+                    "Prime Gaming session cookie is expired or not signed in."
+                )
                 return False
         except (aiohttp.ClientError, TimeoutError) as err:
             self.last_error = f"Prime Gaming check error: {type(err).__name__}: {err}"
@@ -236,14 +246,17 @@ class PrimeGamingClient(StoreClient):
                 data = await resp.json()
                 claimed_data = (data.get("data") or {}).get("claimOffer")
                 if claimed_data:
-                    code = str((claimed_data.get("claimedOffer") or {}).get("claimCode", ""))
+                    code = str(
+                        (claimed_data.get("claimedOffer") or {}).get("claimCode", "")
+                    )
                     return ClaimResult(
                         game_id=game.id,
                         store=STORE_PRIME,
                         title=game.title,
                         success=True,
                         redeem_code=code,
-                        message="Claimed Prime Gaming offer." + (f" Code: {code}" if code else ""),
+                        message="Claimed Prime Gaming offer."
+                        + (f" Code: {code}" if code else ""),
                     )
                 errors = data.get("errors") or []
                 return ClaimResult(

@@ -58,11 +58,14 @@ from .stores import create_store_client
 
 def _store_options() -> list[SelectOptionDict]:
     return [
-        SelectOptionDict(value=store_id, label=STORE_LABELS[store_id]) for store_id in ALL_STORES
+        SelectOptionDict(value=store_id, label=STORE_LABELS[store_id])
+        for store_id in ALL_STORES
     ]
 
 
-def _auth_method_options(store_id: str, browserless_url: str = "") -> list[SelectOptionDict]:
+def _auth_method_options(
+    store_id: str, browserless_url: str = ""
+) -> list[SelectOptionDict]:
     if store_id == STORE_STEAM:
         opts = [
             ("qr", "QR Code (Scan with Steam Mobile App)"),
@@ -132,14 +135,16 @@ def _auth_schema(
     if active_method == "oauth" and store_id in (STORE_EPIC, STORE_UNREAL, STORE_GOG):
         fields[vol.Required("oauth_code", default="")] = str
     elif active_method == "cookie":
-        fields[vol.Required("cookie", default=str(existing.get("cookie", "")))] = TextSelector(
-            TextSelectorConfig(multiline=True)
+        fields[vol.Required("cookie", default=str(existing.get("cookie", "")))] = (
+            TextSelector(TextSelectorConfig(multiline=True))
         )
     elif active_method == "credentials" and store_id == STORE_STEAM:
         if need_guard:
             fields[vol.Required("guard_code", default="")] = str
         else:
-            fields[vol.Required("username", default=str(existing.get("username", "")))] = str
+            fields[
+                vol.Required("username", default=str(existing.get("username", "")))
+            ] = str
             fields[vol.Required("password", default="")] = TextSelector(
                 TextSelectorConfig(type=TextSelectorType.PASSWORD)
             )
@@ -194,7 +199,9 @@ async def _resolve_native_auth(
             qr = flow_state.get("steam_qr") or {}
             if not qr.get("client_id") or not qr.get("request_id"):
                 return {}, "qr_pending"
-            res = await steam_poll_and_finalize(session, qr["client_id"], qr["request_id"])
+            res = await steam_poll_and_finalize(
+                session, qr["client_id"], qr["request_id"]
+            )
             if res["status"] == "complete":
                 return res["credentials"], None
             return {}, ("qr_expired" if res["status"] == "expired" else "qr_pending")
@@ -228,7 +235,11 @@ async def _resolve_native_auth(
 
     if store_id in (STORE_EPIC, STORE_UNREAL):
         if method == "epic_link":
-            return (dict(epic_fallback), None) if epic_fallback else ({}, "epic_not_configured")
+            return (
+                (dict(epic_fallback), None)
+                if epic_fallback
+                else ({}, "epic_not_configured")
+            )
         if method == "oauth":
             code = str(user_input.get("oauth_code", "")).strip()
             if not code:
@@ -265,7 +276,9 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
         self._auth_queue: list[str] = []
         self._flow_state: dict[str, Any] = {}
 
-    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def async_step_user(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Handle the initial setup step with automatic legacy add-on detection."""
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
@@ -310,7 +323,9 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 )
 
         default_auto = addon_data.auto_claim if addon_data.found else False
-        default_cron = addon_data.cron_schedule if addon_data.found else DEFAULT_CRON_SCHEDULE
+        default_cron = (
+            addon_data.cron_schedule if addon_data.found else DEFAULT_CRON_SCHEDULE
+        )
 
         schema = vol.Schema(
             {
@@ -347,13 +362,17 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         """Configure authentication for each selected store sequentially."""
         if not self._auth_queue:
-            return await self.async_finish_with_privacy(title="GamesFree", data=self._pending_data)
+            return await self.async_finish_with_privacy(
+                title="GamesFree", data=self._pending_data
+            )
         store_id = self._auth_queue[0]
         errors: dict[str, str] = {}
         browserless_url = str(self._pending_data.get(CONF_BROWSERLESS_URL, ""))
         existing = self._pending_data.get(CONF_CREDENTIALS, {}).get(store_id, {})
         session = async_get_clientsession(self.hass)
-        if store_id == STORE_STEAM and (not self._flow_state.get("steam_qr") or user_input is None):
+        if store_id == STORE_STEAM and (
+            not self._flow_state.get("steam_qr") or user_input is None
+        ):
             try:
                 self._flow_state["steam_qr"] = await steam_qr_start(session)
             except Exception:
@@ -376,7 +395,9 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
                 if not await client.validate_auth():
                     errors["base"] = "invalid_auth"
                 else:
-                    self._pending_data.setdefault(CONF_CREDENTIALS, {})[store_id] = creds
+                    self._pending_data.setdefault(CONF_CREDENTIALS, {})[store_id] = (
+                        creds
+                    )
             if not errors:
                 self._flow_state.clear()
                 self._auth_queue.pop(0)
@@ -440,7 +461,9 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
         """Initialize options flow state."""
         self._flow_state: dict[str, Any] = {}
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
         """Show options menu."""
         return self.async_show_menu(
             step_id="init",
@@ -480,7 +503,9 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
                         mode=SelectSelectorMode.LIST,
                     )
                 ),
-                vol.Required(CONF_AUTO_CLAIM, default=current.get(CONF_AUTO_CLAIM, False)): bool,
+                vol.Required(
+                    CONF_AUTO_CLAIM, default=current.get(CONF_AUTO_CLAIM, False)
+                ): bool,
                 vol.Required(
                     CONF_CRON_SCHEDULE,
                     default=current.get(CONF_CRON_SCHEDULE, DEFAULT_CRON_SCHEDULE),
@@ -493,10 +518,14 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
                     CONF_NOTIFY_SERVICE,
                     default=current.get(CONF_NOTIFY_SERVICE, ""),
                 ): str,
-                vol.Required(CONF_SHOW_PANEL, default=current.get(CONF_SHOW_PANEL, True)): bool,
+                vol.Required(
+                    CONF_SHOW_PANEL, default=current.get(CONF_SHOW_PANEL, True)
+                ): bool,
             }
         )
-        return self.async_show_form(step_id="general", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="general", data_schema=schema, errors=errors
+        )
 
     async def _handle_store_auth(
         self, store_id: str, user_input: dict[str, Any] | None
@@ -506,7 +535,8 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
         browserless_url = str(current.get(CONF_BROWSERLESS_URL, ""))
         if user_input is not None:
             method = str(
-                user_input.get("auth_method") or _default_auth_method(store_id, browserless_url)
+                user_input.get("auth_method")
+                or _default_auth_method(store_id, browserless_url)
             ).strip()
             if method == "disabled":
                 return self.async_show_form(
@@ -520,8 +550,11 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
             self._flow_state = {
                 "store_id": store_id,
                 "method": method,
-                "account_id": str(user_input.get("account_id") or "default").strip() or "default",
-                "account_label": str(user_input.get("account_label") or "Primary").strip(),
+                "account_id": str(user_input.get("account_id") or "default").strip()
+                or "default",
+                "account_label": str(
+                    user_input.get("account_label") or "Primary"
+                ).strip(),
                 "auto_claim": bool(user_input.get("auto_claim", False)),
             }
             return await self.async_step_auth_submit()
@@ -549,7 +582,11 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
         browserless_url = str(current.get(CONF_BROWSERLESS_URL, ""))
         session = async_get_clientsession(self.hass)
 
-        if store_id == STORE_STEAM and method == "qr" and not self._flow_state.get("steam_qr"):
+        if (
+            store_id == STORE_STEAM
+            and method == "qr"
+            and not self._flow_state.get("steam_qr")
+        ):
             try:
                 self._flow_state["steam_qr"] = await steam_qr_start(session)
             except Exception:
@@ -557,8 +594,13 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
 
         if user_input is not None:
             merged_input = {**user_input, "auth_method": method}
-            account_id = str(self._flow_state.get("account_id") or "default").strip() or "default"
-            account_label = str(self._flow_state.get("account_label") or account_id).strip()
+            account_id = (
+                str(self._flow_state.get("account_id") or "default").strip()
+                or "default"
+            )
+            account_label = str(
+                self._flow_state.get("account_label") or account_id
+            ).strip()
             auto_claim = bool(self._flow_state.get("auto_claim", False))
             epic_fb = get_epic_fallback_credentials(self.config_entry)
             creds, err_key = await _resolve_native_auth(
@@ -586,7 +628,9 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
                     "credentials": creds,
                 }
                 updated_list = [
-                    a for a in store_accounts if isinstance(a, dict) and a.get("id") != account_id
+                    a
+                    for a in store_accounts
+                    if isinstance(a, dict) and a.get("id") != account_id
                 ]
                 if creds or account_id == "default":
                     updated_list.append(new_acct)

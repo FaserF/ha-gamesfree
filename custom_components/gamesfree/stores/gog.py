@@ -9,7 +9,13 @@ import aiohttp
 
 from ..auth_helpers import refresh_gog_token
 from ..const import STORE_GOG
-from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_cookie_header
+from .base import (
+    DEFAULT_USER_AGENT,
+    ClaimResult,
+    FreeGame,
+    StoreClient,
+    parse_cookie_header,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -44,7 +50,10 @@ class GogStoreClient(StoreClient):
         try:
             async with self._session.get(
                 GOG_CATALOG_URL,
-                headers={"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"},
+                headers={
+                    "User-Agent": DEFAULT_USER_AGENT,
+                    "Accept": "application/json",
+                },
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as resp:
                 if resp.status != 200:
@@ -61,7 +70,9 @@ class GogStoreClient(StoreClient):
             if discount != 100:
                 continue
             slug = str(product.get("slug", "")).replace("-", "_")
-            cover = str(product.get("coverHorizontal") or product.get("coverVertical") or "")
+            cover = str(
+                product.get("coverHorizontal") or product.get("coverVertical") or ""
+            )
             if cover.startswith("//"):
                 cover = f"https:{cover}"
             games.append(
@@ -88,7 +99,9 @@ class GogStoreClient(StoreClient):
                 self._credentials.update(refreshed)
                 self._credentials["_refreshed"] = True
                 return await self._check_session()
-            self.last_error = "GOG OAuth refresh token expired or rejected. Please reconnect."
+            self.last_error = (
+                "GOG OAuth refresh token expired or rejected. Please reconnect."
+            )
         return False
 
     async def _check_session(self) -> bool:
@@ -116,9 +129,7 @@ class GogStoreClient(StoreClient):
                 if data.get("isLoggedIn") or data.get("userId"):
                     self.last_error = ""
                     return True
-                self.last_error = (
-                    "GOG returned an anonymous session. Reconnect via OAuth or paste fresh cookies."
-                )
+                self.last_error = "GOG returned an anonymous session. Reconnect via OAuth or paste fresh cookies."
                 return False
         except (aiohttp.ClientError, TimeoutError) as err:
             self.last_error = f"GOG session check error: {type(err).__name__}: {err}"

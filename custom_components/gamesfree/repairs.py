@@ -31,7 +31,9 @@ def _async_create_issue(
     ir.async_create_issue(hass, domain, issue_id, **kwargs)
 
 
-def create_auth_expired_issue(hass: HomeAssistant, entry_id: str, store_id: str) -> None:
+def create_auth_expired_issue(
+    hass: HomeAssistant, entry_id: str, store_id: str
+) -> None:
     """Create a repair issue when a store's authentication has expired."""
     _async_create_issue(
         hass,
@@ -75,7 +77,9 @@ def clear_legacy_addon_issue(hass: HomeAssistant, entry_id: str) -> None:
 class LegacyAddonMigrationFlow(RepairsFlow):
     """Unified fix flow to import legacy add-on data and stop the add-on."""
 
-    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> RepairsFlowResult:
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
         """Confirm migration options (import data & stop legacy add-on)."""
         if user_input is not None:
             entry_id = str((self.data or {}).get("entry_id", ""))

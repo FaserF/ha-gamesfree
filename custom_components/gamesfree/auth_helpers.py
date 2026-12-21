@@ -56,14 +56,18 @@ STEAM_FINALIZE_URL = "https://login.steampowered.com/jwt/finalizelogin"
 STEAM_REFERER = "https://steamcommunity.com/"
 
 _HEX_CODE_RE = re.compile(r"\b([a-fA-F0-9]{32})\b")
-_JSON_AUTH_CODE_RE = re.compile(r'"(?:authorizationCode|code|exchangeCode)"\s*:\s*"([a-fA-F0-9]{32})"')
+_JSON_AUTH_CODE_RE = re.compile(
+    r'"(?:authorizationCode|code|exchangeCode)"\s*:\s*"([a-fA-F0-9]{32})"'
+)
 _URL_CODE_RE = re.compile(r"code=([a-fA-F0-9]{32})")
 
 
 def qr_to_svg_data_uri(data: str) -> str:
     """Render a QR code string into an inline SVG data URI."""
     qr = segno.make(data, error="m")
-    svg_bytes = qr.svg_inline(scale=5, border=2, dark="#0f172a", light="#ffffff").encode("utf-8")
+    svg_bytes = qr.svg_inline(
+        scale=5, border=2, dark="#0f172a", light="#ffffff"
+    ).encode("utf-8")
     encoded = base64.b64encode(svg_bytes).decode("ascii")
     return f"data:image/svg+xml;base64,{encoded}"
 
@@ -111,7 +115,9 @@ def extract_epic_auth_code(raw: str) -> str:
     return text
 
 
-async def verify_epic_oauth_token(session: aiohttp.ClientSession, token: str) -> dict[str, Any]:
+async def verify_epic_oauth_token(
+    session: aiohttp.ClientSession, token: str
+) -> dict[str, Any]:
     """Verify an Epic Games OAuth2 Bearer access token against the OAuth verify endpoint."""
     clean = token.strip()
     if clean.lower().startswith("bearer "):
@@ -179,11 +185,17 @@ async def _extract_http_error(resp: aiohttp.ClientResponse) -> str:
     return text[:200]
 
 
-async def exchange_epic_code_detailed(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+async def exchange_epic_code_detailed(
+    session: aiohttp.ClientSession, code: str
+) -> dict[str, Any]:
     """Exchange an Epic Games authorizationCode and return credentials plus error diagnostics."""
     clean_code = extract_epic_auth_code(code)
     if not clean_code:
-        return {"ok": False, "credentials": {}, "error": "No Epic authorization code detected."}
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": "No Epic authorization code detected.",
+        }
     headers = {
         "Authorization": _epic_basic_header(),
         "Content-Type": "application/x-www-form-urlencoded",
@@ -198,7 +210,9 @@ async def exchange_epic_code_detailed(session: aiohttp.ClientSession, code: str)
         ) as resp:
             if resp.status != 200:
                 detail = await _extract_http_error(resp)
-                _LOGGER.warning("Epic OAuth exchange failed: HTTP %s (%s)", resp.status, detail)
+                _LOGGER.warning(
+                    "Epic OAuth exchange failed: HTTP %s (%s)", resp.status, detail
+                )
                 return {
                     "ok": False,
                     "credentials": {},
@@ -221,13 +235,17 @@ async def exchange_epic_code_detailed(session: aiohttp.ClientSession, code: str)
     return {"ok": True, "credentials": creds, "error": ""}
 
 
-async def exchange_epic_code(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+async def exchange_epic_code(
+    session: aiohttp.ClientSession, code: str
+) -> dict[str, Any]:
     """Exchange an Epic Games authorizationCode for access + refresh tokens."""
     res = await exchange_epic_code_detailed(session, code)
     return dict(res.get("credentials") or {})
 
 
-async def refresh_epic_token(session: aiohttp.ClientSession, refresh_token: str) -> dict[str, Any]:
+async def refresh_epic_token(
+    session: aiohttp.ClientSession, refresh_token: str
+) -> dict[str, Any]:
     """Refresh an Epic Games OAuth2 session using refresh_token."""
     if not refresh_token:
         return {}
@@ -277,11 +295,17 @@ def extract_gog_auth_code(raw: str) -> str:
     return text
 
 
-async def exchange_gog_code_detailed(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+async def exchange_gog_code_detailed(
+    session: aiohttp.ClientSession, code: str
+) -> dict[str, Any]:
     """Exchange a GOG OAuth authorization code and return credentials plus error diagnostics."""
     clean_code = extract_gog_auth_code(code)
     if not clean_code:
-        return {"ok": False, "credentials": {}, "error": "No GOG authorization code detected."}
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": "No GOG authorization code detected.",
+        }
     params = {
         "client_id": GOG_CLIENT_ID,
         "client_secret": _GOG_PUBLIC_PART,
@@ -297,7 +321,9 @@ async def exchange_gog_code_detailed(session: aiohttp.ClientSession, code: str) 
         ) as resp:
             if resp.status != 200:
                 detail = await _extract_http_error(resp)
-                _LOGGER.warning("GOG OAuth exchange failed: HTTP %s (%s)", resp.status, detail)
+                _LOGGER.warning(
+                    "GOG OAuth exchange failed: HTTP %s (%s)", resp.status, detail
+                )
                 return {
                     "ok": False,
                     "credentials": {},
@@ -320,13 +346,17 @@ async def exchange_gog_code_detailed(session: aiohttp.ClientSession, code: str) 
     return {"ok": True, "credentials": creds, "error": ""}
 
 
-async def exchange_gog_code(session: aiohttp.ClientSession, code: str) -> dict[str, Any]:
+async def exchange_gog_code(
+    session: aiohttp.ClientSession, code: str
+) -> dict[str, Any]:
     """Exchange a GOG OAuth authorization code for access + refresh tokens."""
     res = await exchange_gog_code_detailed(session, code)
     return dict(res.get("credentials") or {})
 
 
-async def refresh_gog_token(session: aiohttp.ClientSession, refresh_token: str) -> dict[str, Any]:
+async def refresh_gog_token(
+    session: aiohttp.ClientSession, refresh_token: str
+) -> dict[str, Any]:
     """Refresh a GOG OAuth2 session using refresh_token."""
     if not refresh_token:
         return {}
@@ -538,7 +568,6 @@ async def steam_refresh_cookies(
     if account_name:
         creds["username"] = account_name
     return creds
-
 
 
 from .auth_guides import (

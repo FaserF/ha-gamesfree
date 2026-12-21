@@ -21,12 +21,7 @@ requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.ruff]
-line-length = 100
-target-version = "py312"
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "C4"]
-ignore = ["E501", "B008", "SIM102", "SIM105", "SIM117", "E402", "B017", "ARG001", "RUF012", "BLE001"]
+extend = ".github/faserf/ruff.toml"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

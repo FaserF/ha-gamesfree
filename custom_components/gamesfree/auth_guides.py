@@ -18,8 +18,12 @@ def persist_refreshed_credentials(
     creds: dict[str, Any],
 ) -> None:
     """Persist refreshed credentials back into ConfigEntry options if changed."""
-    all_creds = dict(entry.options.get(CONF_CREDENTIALS, entry.data.get(CONF_CREDENTIALS, {})))
-    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})))
+    all_creds = dict(
+        entry.options.get(CONF_CREDENTIALS, entry.data.get(CONF_CREDENTIALS, {}))
+    )
+    raw_accounts = dict(
+        entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {}))
+    )
     store_list = list(raw_accounts.get(store_id) or [])
 
     changed = False
@@ -56,7 +60,9 @@ def get_epic_fallback_credentials(entry: ConfigEntry) -> dict[str, Any]:
         for acct in epic_list:
             if isinstance(acct, dict) and acct.get("credentials"):
                 return dict(acct["credentials"])
-    all_creds = entry.options.get(CONF_CREDENTIALS, entry.data.get(CONF_CREDENTIALS, {}))
+    all_creds = entry.options.get(
+        CONF_CREDENTIALS, entry.data.get(CONF_CREDENTIALS, {})
+    )
     return dict(all_creds.get(STORE_EPIC) or {})
 
 
@@ -69,14 +75,20 @@ def remove_account_from_entry(
     credentials: dict[str, dict[str, Any]],
 ) -> None:
     """Remove an account from config entry options."""
-    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {})
+    raw_accounts = dict(
+        entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {}
+    )
     raw_accounts[store_id] = [a for a in accounts if a["id"] != account_id]
     new_creds = dict(credentials)
     if account_id == "default":
         new_creds.pop(store_id, None)
     hass.config_entries.async_update_entry(
         entry,
-        options={**entry.options, CONF_ACCOUNTS: raw_accounts, CONF_CREDENTIALS: new_creds},
+        options={
+            **entry.options,
+            CONF_ACCOUNTS: raw_accounts,
+            CONF_CREDENTIALS: new_creds,
+        },
     )
 
 
@@ -92,7 +104,9 @@ def upsert_account_in_entry(
     auto_claim: bool | None = None,
 ) -> None:
     """Insert or update a store account in config entry options."""
-    raw_accounts = dict(entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {})
+    raw_accounts = dict(
+        entry.options.get(CONF_ACCOUNTS, entry.data.get(CONF_ACCOUNTS, {})) or {}
+    )
     found = False
     updated: list[dict[str, Any]] = []
     for acct in accounts:
@@ -127,7 +141,11 @@ def upsert_account_in_entry(
         new_creds[store_id] = dict(credentials)
     hass.config_entries.async_update_entry(
         entry,
-        options={**entry.options, CONF_ACCOUNTS: raw_accounts, CONF_CREDENTIALS: new_creds},
+        options={
+            **entry.options,
+            CONF_ACCOUNTS: raw_accounts,
+            CONF_CREDENTIALS: new_creds,
+        },
     )
 
 
@@ -143,7 +161,10 @@ def auth_guide_text(
     if store_id == "steam":
         if method == "qr":
             qr_block = f"\n\n![Steam QR Code]({qr_uri})\n" if qr_uri else ""
-            return "Scan the QR code with your Steam Mobile App, then click Submit." + qr_block
+            return (
+                "Scan the QR code with your Steam Mobile App, then click Submit."
+                + qr_block
+            )
         if method == "credentials":
             return "Enter your Steam username and password. On the next submit you can provide a Steam Guard 2FA code if required."
         if method == "steam_online":

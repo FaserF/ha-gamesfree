@@ -105,7 +105,9 @@ class StoreClient(ABC):
     @property
     def has_credentials(self) -> bool:
         """Return True if any non-empty credential is configured."""
-        return any(bool(v) for k, v in self._credentials.items() if not str(k).startswith("_"))
+        return any(
+            bool(v) for k, v in self._credentials.items() if not str(k).startswith("_")
+        )
 
     async def diagnose_auth(self) -> dict[str, Any]:
         """Validate authentication and return structured diagnostics."""
@@ -149,7 +151,9 @@ class StoreClient(ABC):
 
         parsed = urlparse(self._browserless_url)
         if parsed.scheme not in ("http", "https") or not parsed.hostname:
-            _LOGGER.warning("Rejected invalid Browserless URL scheme for %s", self.store_id)
+            _LOGGER.warning(
+                "Rejected invalid Browserless URL scheme for %s", self.store_id
+            )
             return None
         endpoint = f"{self._browserless_url}/function"
         context: dict[str, Any] = {"url": url}
@@ -171,5 +175,7 @@ class StoreClient(ABC):
                     self.store_id,
                 )
         except aiohttp.ClientError as err:
-            _LOGGER.warning("Browserless fallback failed for %s: %s", self.store_id, err)
+            _LOGGER.warning(
+                "Browserless fallback failed for %s: %s", self.store_id, err
+            )
         return None

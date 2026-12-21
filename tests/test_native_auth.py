@@ -43,13 +43,18 @@ def test_extract_epic_auth_code() -> None:
     code = "a" * 32
     assert extract_epic_auth_code(code) == code
     assert extract_epic_auth_code(f'{{"authorizationCode": "{code}"}}') == code
-    assert extract_epic_auth_code(f"https://www.epicgames.com/id/api/redirect?code={code}") == code
+    assert (
+        extract_epic_auth_code(f"https://www.epicgames.com/id/api/redirect?code={code}")
+        == code
+    )
 
 
 def test_extract_gog_auth_code() -> None:
     """Test GOG authorization code extraction from redirect URL and raw string."""
     assert (
-        extract_gog_auth_code("https://embed.gog.com/on_login_success?origin=client&code=xyz123")
+        extract_gog_auth_code(
+            "https://embed.gog.com/on_login_success?origin=client&code=xyz123"
+        )
         == "xyz123"
     )
     assert extract_gog_auth_code("raw_code_456") == "raw_code_456"
@@ -67,7 +72,12 @@ async def test_epic_auto_refresh() -> None:
     session.get = MagicMock(side_effect=[_mock_resp(401), _mock_resp(200)])
     session.post = MagicMock(
         return_value=_mock_resp(
-            200, {"access_token": "new_tok", "refresh_token": "new_ref", "displayName": "Fabian"}
+            200,
+            {
+                "access_token": "new_tok",
+                "refresh_token": "new_ref",
+                "displayName": "Fabian",
+            },
         )
     )
     creds = {"token": "old_tok", "refresh_token": "old_ref"}
@@ -85,7 +95,12 @@ async def test_gog_bearer_and_refresh() -> None:
         side_effect=[
             _mock_resp(401),
             _mock_resp(
-                200, {"access_token": "gog_new", "refresh_token": "gog_ref2", "user_id": "99"}
+                200,
+                {
+                    "access_token": "gog_new",
+                    "refresh_token": "gog_ref2",
+                    "user_id": "99",
+                },
             ),
             _mock_resp(200, {"isLoggedIn": True}),
         ]
@@ -101,7 +116,9 @@ async def test_unreal_validates_against_fab_api() -> None:
     """Test UnrealStoreClient validates against Fab user endpoint with Bearer token."""
     session = MagicMock()
     session.get = MagicMock(return_value=_mock_resp(200, {"id": "epic-123"}))
-    client = UnrealStoreClient(session=session, credentials={"token": "epic_access_token"})
+    client = UnrealStoreClient(
+        session=session, credentials={"token": "epic_access_token"}
+    )
     assert await client.validate_auth() is True
     session.get.assert_called_once()
 
@@ -163,10 +180,15 @@ async def test_resolve_native_auth_paths() -> None:
     """Test _resolve_native_auth for Unreal epic_link, Prime disabled, and Steam QR pending."""
     fake_hass = MagicMock()
     with patch(
-        "custom_components.gamesfree.config_flow.async_get_clientsession", return_value=MagicMock()
+        "custom_components.gamesfree.config_flow.async_get_clientsession",
+        return_value=MagicMock(),
     ):
         creds, err = await _resolve_native_auth(
-            fake_hass, STORE_UNREAL, {"auth_method": "epic_link"}, {}, {"token": "epic_tok"}
+            fake_hass,
+            STORE_UNREAL,
+            {"auth_method": "epic_link"},
+            {},
+            {"token": "epic_tok"},
         )
         assert err is None
         assert creds == {"token": "epic_tok"}

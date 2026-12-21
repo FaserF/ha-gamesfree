@@ -21,7 +21,9 @@ from custom_components.gamesfree.stores import FreeGame, create_store_client
 from custom_components.gamesfree.stores.base import parse_cookie_header
 
 
-def _mock_response(status: int = 200, json_data: object = None, text_data: str = "") -> MagicMock:
+def _mock_response(
+    status: int = 200, json_data: object = None, text_data: str = ""
+) -> MagicMock:
     resp = MagicMock()
     resp.status = status
     resp.raise_for_status = MagicMock()
@@ -54,8 +56,12 @@ async def test_epic_fetch_and_claim() -> None:
                             "namespace": "ns-1",
                             "title": "Test Epic Game",
                             "productSlug": "test-epic-game",
-                            "keyImages": [{"type": "OfferImageWide", "url": "https://img/1.jpg"}],
-                            "price": {"totalPrice": {"fmtPrice": {"originalPrice": "€19.99"}}},
+                            "keyImages": [
+                                {"type": "OfferImageWide", "url": "https://img/1.jpg"}
+                            ],
+                            "price": {
+                                "totalPrice": {"fmtPrice": {"originalPrice": "€19.99"}}
+                            },
                             "promotions": {
                                 "promotionalOffers": [
                                     {
@@ -63,7 +69,9 @@ async def test_epic_fetch_and_claim() -> None:
                                             {
                                                 "startDate": "2026-12-10T16:00:00Z",
                                                 "endDate": "2026-12-17T16:00:00Z",
-                                                "discountSetting": {"discountPercentage": 0},
+                                                "discountSetting": {
+                                                    "discountPercentage": 0
+                                                },
                                             }
                                         ]
                                     }
@@ -76,7 +84,9 @@ async def test_epic_fetch_and_claim() -> None:
         }
     }
     session.get = MagicMock(return_value=_mock_response(200, json_data=epic_payload))
-    session.post = MagicMock(return_value=_mock_response(200, text_data='{"syncToken":"ok"}'))
+    session.post = MagicMock(
+        return_value=_mock_response(200, text_data='{"syncToken":"ok"}')
+    )
 
     client = create_store_client(STORE_EPIC, session, {"token": "epic_tok"})
     games = await client.fetch_free_games()
@@ -107,7 +117,9 @@ async def test_prime_gog_steam_unreal_fetch() -> None:
                                 "eligibility": {"isClaimed": False},
                                 "claimedOffer": {"claimCode": "ABCD-1234"},
                             },
-                            "assets": [{"type": "CARD_COVER", "location": "https://img/p.jpg"}],
+                            "assets": [
+                                {"type": "CARD_COVER", "location": "https://img/p.jpg"}
+                            ],
                             "endTime": "2026-12-31T00:00:00Z",
                         }
                     ]
@@ -188,7 +200,9 @@ async def test_prime_gog_steam_unreal_fetch() -> None:
 async def test_legacy_addon_migration_and_stop(tmp_path: Path) -> None:
     """Test detecting legacy epicgamesfree add-on and stopping it."""
     session_file = tmp_path / "session.json"
-    session_file.write_text(json.dumps({"token": "tok123", "username": "fabian"}), encoding="utf-8")
+    session_file.write_text(
+        json.dumps({"token": "tok123", "username": "fabian"}), encoding="utf-8"
+    )
 
     session = MagicMock()
     session.get = MagicMock(
@@ -203,7 +217,9 @@ async def test_legacy_addon_migration_and_stop(tmp_path: Path) -> None:
             },
         )
     )
-    session.post = MagicMock(return_value=_mock_response(200, json_data={"result": "ok"}))
+    session.post = MagicMock(
+        return_value=_mock_response(200, json_data={"result": "ok"})
+    )
 
     with (
         patch.dict("os.environ", {"SUPERVISOR_TOKEN": "sup-tok"}),
@@ -245,7 +261,9 @@ async def test_ensure_marketplace_repo() -> None:
     hass.data = {"marketplace": manager}
 
     assert await async_ensure_marketplace_repo(hass) is True
-    manager.async_register_repository.assert_awaited_once_with("FaserF/ha-gamesfree", "integration")
+    manager.async_register_repository.assert_awaited_once_with(
+        "FaserF/ha-gamesfree", "integration"
+    )
 
 
 def test_gamesfree_entity_device_hierarchy() -> None:

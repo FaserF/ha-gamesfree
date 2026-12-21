@@ -81,7 +81,9 @@ async def test_epic_claim_uses_quick_purchase_for_oauth() -> None:
     res = await client.claim_game(game)
     assert res.success is True
     assert session.post.call_count == 1
-    assert session.post.call_args.args[0] == EPIC_QUICK_PURCHASE_URL.format(account_id="acc-42")
+    assert session.post.call_args.args[0] == EPIC_QUICK_PURCHASE_URL.format(
+        account_id="acc-42"
+    )
 
 
 async def test_epic_claim_skips_code_redemption_only() -> None:
@@ -95,7 +97,11 @@ async def test_epic_claim_skips_code_redemption_only() -> None:
         store=STORE_EPIC,
         title="Holiday Placeholder",
         url="https://store.epicgames.com/en-US/p/placeholder",
-        extra={"namespace": "ns-2", "offer_id": "offer-2", "code_redemption_only": True},
+        extra={
+            "namespace": "ns-2",
+            "offer_id": "offer-2",
+            "code_redemption_only": True,
+        },
     )
     res = await client.claim_game(game)
     assert res.success is False
@@ -153,5 +159,10 @@ def test_extract_epic_auth_code_full_and_broken_json() -> None:
         + '"}'
     )
     assert extract_epic_auth_code(broken_ocr) == dummy
-    assert extract_epic_auth_code(f"https://www.epicgames.com/id/api/redirect?code={dummy}") == dummy
+    assert (
+        extract_epic_auth_code(
+            f"https://www.epicgames.com/id/api/redirect?code={dummy}"
+        )
+        == dummy
+    )
     assert extract_epic_auth_code(dummy) == dummy

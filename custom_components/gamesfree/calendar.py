@@ -62,7 +62,9 @@ class GamesFreeCalendar(GamesFreeEntity, CalendarEntity):
             label = STORE_LABELS.get(store_id, store_id)
             for game in store_data.get("games") or []:
                 start = _parse_dt(str(game.get("start_date", "")), now)
-                end = _parse_dt(str(game.get("end_date", "")), start + timedelta(days=7))
+                end = _parse_dt(
+                    str(game.get("end_date", "")), start + timedelta(days=7)
+                )
                 if end <= start:
                     end = start + timedelta(hours=1)
                 events.append(
@@ -89,4 +91,8 @@ class GamesFreeCalendar(GamesFreeEntity, CalendarEntity):
         end_date: datetime,
     ) -> list[CalendarEvent]:
         """Return calendar events within a datetime range."""
-        return [ev for ev in self._build_events() if ev.end >= start_date and ev.start <= end_date]
+        return [
+            ev
+            for ev in self._build_events()
+            if ev.end >= start_date and ev.start <= end_date
+        ]

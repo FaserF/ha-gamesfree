@@ -45,8 +45,12 @@ class OpenHandsResolverTests(unittest.TestCase):
             self.assertIn("resolver_status=blocked", txt)
             self.assertIn("OMNIROUTE_BASE_URL", txt)
             self.assertIn("OMNIROUTE_OPENHANDS_API_KEY", txt)
-            self.assertIn("https://github.com/FaserF/example-repo/settings/secrets/actions", txt)
-            self.assertIn("https://github.com/FaserF/example-repo/actions/runs/12345", txt)
+            self.assertIn(
+                "https://github.com/FaserF/example-repo/settings/secrets/actions", txt
+            )
+            self.assertIn(
+                "https://github.com/FaserF/example-repo/actions/runs/12345", txt
+            )
 
     def test_main_handles_timeout_from_agent_loop_cleanly(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -63,7 +67,9 @@ class OpenHandsResolverTests(unittest.TestCase):
             with (
                 patch.dict(os.environ, env_updates, clear=False),
                 patch.object(resolver, "count_recent_auto_commits", return_value=0),
-                patch.object(resolver, "build_context_prompt", return_value=("prompt", [])),
+                patch.object(
+                    resolver, "build_context_prompt", return_value=("prompt", [])
+                ),
                 patch.object(
                     resolver,
                     "run_agent_loop",
@@ -74,7 +80,9 @@ class OpenHandsResolverTests(unittest.TestCase):
             txt = out.read_text(encoding="utf-8")
             self.assertIn("resolver_status=blocked", txt)
             self.assertIn("TimeoutError", txt)
-            self.assertIn("https://github.com/FaserF/repo-template/actions/runs/99999", txt)
+            self.assertIn(
+                "https://github.com/FaserF/repo-template/actions/runs/99999", txt
+            )
 
     def test_main_reads_target_body_full_when_target_body_unset(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -94,7 +102,9 @@ class OpenHandsResolverTests(unittest.TestCase):
                 patch.object(
                     resolver, "build_context_prompt", return_value=("prompt", [])
                 ) as build_mock,
-                patch.object(resolver, "run_agent_loop", return_value=("no_changes", "Done")),
+                patch.object(
+                    resolver, "run_agent_loop", return_value=("no_changes", "Done")
+                ),
                 patch.object(resolver, "has_unresolved_conflicts", return_value=False),
                 patch.object(resolver, "has_git_changes", return_value=False),
             ):
@@ -184,7 +194,9 @@ class OpenHandsResolverTests(unittest.TestCase):
                 return_value="step ok\n##[warning]./AegisBot/Dockerfile:20 DL3003 warning\n",
             ),
         ):
-            logs = helpers.fetch_failed_run_logs("FaserF/hassio-addons", "47945326315", "tok")
+            logs = helpers.fetch_failed_run_logs(
+                "FaserF/hassio-addons", "47945326315", "tok"
+            )
         self.assertIn("Lint & Validate (AegisBot)", logs)
         self.assertIn("Hadolint", logs)
         self.assertIn("DL3003 warning", logs)

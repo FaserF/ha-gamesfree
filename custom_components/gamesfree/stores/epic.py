@@ -9,21 +9,33 @@ import aiohttp
 
 from ..auth_helpers import refresh_epic_token, verify_epic_oauth_token
 from ..const import STORE_EPIC
-from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_cookie_header
+from .base import (
+    DEFAULT_USER_AGENT,
+    ClaimResult,
+    FreeGame,
+    StoreClient,
+    parse_cookie_header,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 EPIC_FREE_GAMES_BASE_URL = (
     "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions"
 )
-EPIC_FREE_GAMES_URL = f"{EPIC_FREE_GAMES_BASE_URL}?locale=en-US&country=DE&allowCountries=DE"
+EPIC_FREE_GAMES_URL = (
+    f"{EPIC_FREE_GAMES_BASE_URL}?locale=en-US&country=DE&allowCountries=DE"
+)
 EPIC_ACCOUNT_URL = "https://www.epicgames.com/id/api/authenticate"
 EPIC_QUICK_PURCHASE_URL = (
     "https://orderprocessor-public-service-ecomprod01.ol.epicgames.com"
     "/orderprocessor/api/shared/accounts/{account_id}/orders/quickPurchase"
 )
-EPIC_PURCHASE_PREVIEW_URL = "https://payment-website-pci.ol.epicgames.com/purchase/order-preview"
-EPIC_PURCHASE_CONFIRM_URL = "https://payment-website-pci.ol.epicgames.com/purchase/confirm-order"
+EPIC_PURCHASE_PREVIEW_URL = (
+    "https://payment-website-pci.ol.epicgames.com/purchase/order-preview"
+)
+EPIC_PURCHASE_CONFIRM_URL = (
+    "https://payment-website-pci.ol.epicgames.com/purchase/confirm-order"
+)
 
 
 class EpicStoreClient(StoreClient):
@@ -59,14 +71,21 @@ class EpicStoreClient(StoreClient):
         for country in ("DE", "US"):
             async with self._session.get(
                 EPIC_FREE_GAMES_BASE_URL,
-                params={"locale": "en-US", "country": country, "allowCountries": country},
+                params={
+                    "locale": "en-US",
+                    "country": country,
+                    "allowCountries": country,
+                },
                 headers={"User-Agent": DEFAULT_USER_AGENT},
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as resp:
                 resp.raise_for_status()
                 payload: dict[str, Any] = await resp.json()
             elements = (
-                payload.get("data", {}).get("Catalog", {}).get("searchStore", {}).get("elements", [])
+                payload.get("data", {})
+                .get("Catalog", {})
+                .get("searchStore", {})
+                .get("elements", [])
             )
             if elements:
                 break
@@ -82,7 +101,9 @@ class EpicStoreClient(StoreClient):
             offers = promotional_offers[0].get("promotionalOffers") or []
             if not offers:
                 continue
-            discount_pct = offers[0].get("discountSetting", {}).get("discountPercentage", 100)
+            discount_pct = (
+                offers[0].get("discountSetting", {}).get("discountPercentage", 100)
+            )
             if discount_pct != 0:
                 continue
 
@@ -95,7 +116,11 @@ class EpicStoreClient(StoreClient):
             )
             image_url = ""
             for img in item.get("keyImages", []):
-                if img.get("type") in ("OfferImageWide", "DieselStoreFrontWide", "Thumbnail"):
+                if img.get("type") in (
+                    "OfferImageWide",
+                    "DieselStoreFrontWide",
+                    "Thumbnail",
+                ):
                     image_url = img.get("url", "")
                     break
             if not image_url and item.get("keyImages"):
@@ -135,9 +160,7 @@ class EpicStoreClient(StoreClient):
                 if await self._check_session():
                     return True
             else:
-                self.last_error = (
-                    "Epic OAuth refresh token expired or rejected. Please reconnect via OAuth."
-                )
+                self.last_error = "Epic OAuth refresh token expired or rejected. Please reconnect via OAuth."
         return False
 
     async def _check_session(self) -> bool:
@@ -165,7 +188,10 @@ class EpicStoreClient(StoreClient):
         try:
             async with self._session.get(
                 EPIC_ACCOUNT_URL,
-                headers={"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"},
+                headers={
+                    "User-Agent": DEFAULT_USER_AGENT,
+                    "Accept": "application/json",
+                },
                 cookies=cookies,
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
@@ -223,7 +249,9 @@ class EpicStoreClient(StoreClient):
             "salesChannel": "Launcher-Windows",
             "entitlementSource": "EOS",
             "returnSplitPaymentItems": False,
-            "lineOffers": [{"offerId": offer_id, "quantity": 1, "namespace": namespace}],
+            "lineOffers": [
+                {"offerId": offer_id, "quantity": 1, "namespace": namespace}
+            ],
         }
         headers = {
             "Authorization": f"Bearer {oauth}",

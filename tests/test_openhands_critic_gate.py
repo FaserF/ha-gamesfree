@@ -20,7 +20,9 @@ class OpenHandsCriticGateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             big = root / "big.py"
-            big.write_text("\n".join(f"x_{i} = {i}" for i in range(605)) + "\n", encoding="utf-8")
+            big.write_text(
+                "\n".join(f"x_{i} = {i}" for i in range(605)) + "\n", encoding="utf-8"
+            )
             with patch.object(gate, "_run", return_value=(0, "")):
                 ok, report = gate.run_programmatic_checks(root, ["big.py"])
             self.assertFalse(ok)
@@ -80,7 +82,11 @@ class OpenHandsCriticGateTests(unittest.TestCase):
         with patch(
             "urllib.request.urlopen",
             return_value=FakeResp(
-                {"approved": False, "blocking_issues": ["Missing test"], "summary": "Needs test"}
+                {
+                    "approved": False,
+                    "blocking_issues": ["Missing test"],
+                    "summary": "Needs test",
+                }
             ),
         ):
             ok, msg = gate.run_critic_review(
@@ -91,7 +97,9 @@ class OpenHandsCriticGateTests(unittest.TestCase):
 
         with patch(
             "urllib.request.urlopen",
-            return_value=FakeResp({"approved": True, "blocking_issues": [], "summary": "LGTM"}),
+            return_value=FakeResp(
+                {"approved": True, "blocking_issues": [], "summary": "LGTM"}
+            ),
         ):
             ok, msg = gate.run_critic_review(
                 "https://omni.example/v1", "k", "Fix bug", "+x = 1", "ruff: passed"
@@ -152,7 +160,9 @@ class OpenHandsCriticGateTests(unittest.TestCase):
                     "run_programmatic_checks",
                     side_effect=[(False, "ruff failed"), (True, "ruff: passed")],
                 ),
-                patch.object(resolver, "run_critic_review", return_value=(True, "Approved")),
+                patch.object(
+                    resolver, "run_critic_review", return_value=(True, "Approved")
+                ),
                 patch.object(resolver, "run_cmd", return_value=(0, "+diff", "")),
             ):
                 status, summary = resolver.run_agent_loop(

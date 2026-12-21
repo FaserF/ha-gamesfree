@@ -10,7 +10,13 @@ import aiohttp
 
 from ..auth_helpers import steam_refresh_cookies
 from ..const import STORE_STEAM
-from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_cookie_header
+from .base import (
+    DEFAULT_USER_AGENT,
+    ClaimResult,
+    FreeGame,
+    StoreClient,
+    parse_cookie_header,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -18,9 +24,13 @@ STEAM_SEARCH_URL = (
     "https://store.steampowered.com/search/results/"
     "?query&maxprice=free&specials=1&category1=998&json=1"
 )
-STEAM_ADD_LICENSE_URL = "https://store.steampowered.com/checkout/addfreelicense/{sub_id}"
+STEAM_ADD_LICENSE_URL = (
+    "https://store.steampowered.com/checkout/addfreelicense/{sub_id}"
+)
 STEAM_ACCOUNT_URL = "https://store.steampowered.com/account/"
-STEAM_PLAYER_SUMMARY_URL = "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/"
+STEAM_PLAYER_SUMMARY_URL = (
+    "https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/"
+)
 STEAM_OWNED_GAMES_URL = "https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/"
 
 _APP_ID_RE = re.compile(r"/apps?/(\d+)/")
@@ -72,7 +82,10 @@ class SteamStoreClient(StoreClient):
         try:
             async with self._session.get(
                 STEAM_SEARCH_URL,
-                headers={"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"},
+                headers={
+                    "User-Agent": DEFAULT_USER_AGENT,
+                    "Accept": "application/json",
+                },
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as resp:
                 if resp.status != 200:
@@ -159,12 +172,16 @@ class SteamStoreClient(StoreClient):
                             self.can_claim = False
                             self.last_error = ""
                             return True
-                    self.last_error = f"Steam Web API key check failed (HTTP {resp.status})."
+                    self.last_error = (
+                        f"Steam Web API key check failed (HTTP {resp.status})."
+                    )
             except (aiohttp.ClientError, TimeoutError) as err:
                 self.last_error = f"Steam API check error: {type(err).__name__}: {err}"
                 return False
         if not self.last_error:
-            self.last_error = "Steam cookies expired or missing. Scan the QR code to reconnect."
+            self.last_error = (
+                "Steam cookies expired or missing. Scan the QR code to reconnect."
+            )
         self.auth_mode = ""
         self.can_claim = False
         return False

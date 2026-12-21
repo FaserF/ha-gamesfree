@@ -9,7 +9,13 @@ import aiohttp
 
 from ..auth_helpers import refresh_epic_token
 from ..const import STORE_UNREAL
-from .base import DEFAULT_USER_AGENT, ClaimResult, FreeGame, StoreClient, parse_cookie_header
+from .base import (
+    DEFAULT_USER_AGENT,
+    ClaimResult,
+    FreeGame,
+    StoreClient,
+    parse_cookie_header,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -43,7 +49,10 @@ class UnrealStoreClient(StoreClient):
         try:
             async with self._session.get(
                 FAB_FREE_LISTINGS_URL,
-                headers={"User-Agent": DEFAULT_USER_AGENT, "Accept": "application/json"},
+                headers={
+                    "User-Agent": DEFAULT_USER_AGENT,
+                    "Accept": "application/json",
+                },
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as resp:
                 if resp.status != 200:

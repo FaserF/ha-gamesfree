@@ -100,7 +100,10 @@ def fetch_unresolved_threads(repo: str, pr_num: int, token: str) -> list[str]:
         )
         nodes = (
             (
-                (((data or {}).get("data") or {}).get("repository") or {}).get("pullRequest") or {}
+                (((data or {}).get("data") or {}).get("repository") or {}).get(
+                    "pullRequest"
+                )
+                or {}
             ).get("reviewThreads")
             or {}
         ).get("nodes") or []
@@ -113,7 +116,7 @@ def fetch_unresolved_threads(repo: str, pr_num: int, token: str) -> list[str]:
             body = str(c0.get("body") or "").strip()[:300]
             out.append(f"- [{author}] {n.get('path')}:{n.get('line')} {body}")
         return out[:15]
-    except (urllib.error.URLError, json.JSONDecodeError, OSError):
+    except urllib.error.URLError, json.JSONDecodeError, OSError:
         return []
 
 
@@ -140,15 +143,23 @@ def build_context_prompt(
 
     if is_pr:
         run_cmd(["git", "fetch", "origin", base_ref])
-        merge_res = run_cmd(["git", "merge", f"origin/{base_ref}", "--no-commit", "--no-ff"])
+        merge_res = run_cmd(
+            ["git", "merge", f"origin/{base_ref}", "--no-commit", "--no-ff"]
+        )
         if merge_res[0] != 0:
-            _, status_out, _ = run_cmd(["git", "diff", "--name-only", "--diff-filter=U"])
+            _, status_out, _ = run_cmd(
+                ["git", "diff", "--name-only", "--diff-filter=U"]
+            )
             conflict_files = [f for f in status_out.splitlines() if f.strip()]
-            sections.append(f"MERGE CONFLICTS DETECTED against {base_ref}: {conflict_files}")
+            sections.append(
+                f"MERGE CONFLICTS DETECTED against {base_ref}: {conflict_files}"
+            )
         else:
             run_cmd(["git", "merge", "--abort"])
 
-        _, diff_stat, _ = run_cmd(["git", "diff", f"origin/{base_ref}...HEAD", "--stat"])
+        _, diff_stat, _ = run_cmd(
+            ["git", "diff", f"origin/{base_ref}...HEAD", "--stat"]
+        )
         sections.append(f"PR Diff Stat:\n{diff_stat[:2000]}")
 
         if repo and number > 0:
@@ -167,14 +178,18 @@ def build_context_prompt(
                     )
                 ]
                 if fb_lines:
-                    sections.append("Recent Bot/Maintainer Comments:\n" + "\n".join(fb_lines[:10]))
+                    sections.append(
+                        "Recent Bot/Maintainer Comments:\n" + "\n".join(fb_lines[:10])
+                    )
             except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
                 sections.append(f"(Could not load PR comments cleanly: {exc})")
 
         if failed_run_id:
             log_tail = fetch_failed_run_logs(repo, failed_run_id, token)
             if log_tail:
-                sections.append(f"Failing Workflow Run #{failed_run_id} Log Tail:\n{log_tail}")
+                sections.append(
+                    f"Failing Workflow Run #{failed_run_id} Log Tail:\n{log_tail}"
+                )
     elif repo and number > 0:
         try:
             comments = gh_api(f"repos/{repo}/issues/{number}/comments", token) or []
@@ -208,7 +223,9 @@ def call_omniroute(
     """Call OmniRoute chat completions with Cloudflare 522/5xx/429 retry & model fallback."""
     url = f"{base_url.rstrip('/')}/chat/completions"
     candidates = list(
-        dict.fromkeys([model, "auto/coding", "auto/smart", "auto/fast", "auto/system1-router"])
+        dict.fromkeys(
+            [model, "auto/coding", "auto/smart", "auto/fast", "auto/system1-router"]
+        )
     )
     last_exc: Exception | None = None
     for candidate_model in candidates:
@@ -241,7 +258,9 @@ def call_omniroute(
                     retry_after = 0
                     if exc.code == 429 and exc.headers:
                         try:
-                            retry_after = int(float(exc.headers.get("Retry-After", "0") or 0))
+                            retry_after = int(
+                                float(exc.headers.get("Retry-After", "0") or 0)
+                            )
                         except ValueError:
                             retry_after = 0
                     delay = min(
@@ -353,7 +372,9 @@ def run_agent_loop(
                                 }
                             )
                             continue
-                        req_summary = "Inspection completed with no repository changes applied."
+                        req_summary = (
+                            "Inspection completed with no repository changes applied."
+                        )
                     return req_status, req_summary
                 if not has_git_changes() and not (REPO_ROOT / ".git").exists():
                     # Unit test / non-git temp dir path: run programmatic check on modified files if any
@@ -418,10 +439,14 @@ def run_agent_loop(
                 subprocess.SubprocessError,
             ) as exc:
                 result = f"Tool error: {exc}"
-            messages.append({"role": "tool", "tool_call_id": tc.get("id", ""), "content": result})
+            messages.append(
+                {"role": "tool", "tool_call_id": tc.get("id", ""), "content": result}
+            )
 
     # Final wrap-up call restricted to the finish tool so we return a real summary
-    finish_tools = [t for t in TOOLS if (t.get("function") or {}).get("name") == "finish"]
+    finish_tools = [
+        t for t in TOOLS if (t.get("function") or {}).get("name") == "finish"
+    ]
     if finish_tools:
         messages.append(
             {
@@ -433,7 +458,9 @@ def run_agent_loop(
             }
         )
         try:
-            resp = call_omniroute(base_url, api_key, model, messages, tools=finish_tools)
+            resp = call_omniroute(
+                base_url, api_key, model, messages, tools=finish_tools
+            )
             msg = (resp.get("choices") or [{}])[0].get("message") or {}
             for tc in msg.get("tool_calls") or []:
                 fn = tc.get("function") or {}
@@ -449,7 +476,7 @@ def run_agent_loop(
                         ),
                         str(args.get("summary") or "Completed at iteration budget."),
                     )
-        except (urllib.error.URLError, TimeoutError, OSError):
+        except urllib.error.URLError, TimeoutError, OSError:
             pass
 
     return (
@@ -589,7 +616,9 @@ def main() -> int:
         return 0
     if not is_pr:
         branch_name = (
-            f"openhands/issue-{number}" if number > 0 else f"openhands/ci-fix-{failed_run_id}"
+            f"openhands/issue-{number}"
+            if number > 0
+            else f"openhands/ci-fix-{failed_run_id}"
         )
         code, _, err = run_cmd(["git", "checkout", "-B", branch_name])
         if code != 0:
@@ -672,7 +701,9 @@ def main() -> int:
             msg = _build_blocked_details(
                 "git commit failed",
                 cause=c_err.strip() or f"git commit exited with code {c_code}.",
-                remediation=["Inspect pre-commit/git identity logs in the workflow run."],
+                remediation=[
+                    "Inspect pre-commit/git identity logs in the workflow run."
+                ],
                 repo=repo,
             )
             write_outcome("blocked", msg)
@@ -720,7 +751,7 @@ def main() -> int:
                         },
                     )
                     created_via_api = True
-                except (urllib.error.URLError, json.JSONDecodeError, OSError):
+                except urllib.error.URLError, json.JSONDecodeError, OSError:
                     created_via_api = False
             if not created_via_api:
                 run_cmd(

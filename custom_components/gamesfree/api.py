@@ -104,7 +104,9 @@ class GamesFreeStatusView(HomeAssistantView):
                     "configured": bool(sdata.get("has_credentials")),
                     "authenticated": bool(sdata.get("authenticated")),
                     "auth_mode": sdata.get("auth_mode", ""),
-                    "can_claim": bool(sdata.get("can_claim", sdata.get("authenticated"))),
+                    "can_claim": bool(
+                        sdata.get("can_claim", sdata.get("authenticated"))
+                    ),
                     "auto_claim": coord.is_store_auto_claim(sid),
                     "unclaimed_count": unclaimed,
                     "claimed_count": claimed,
@@ -136,7 +138,8 @@ class GamesFreeStatusView(HomeAssistantView):
                 "browserless_url": coord.browserless_url,
                 "browserless_configured": bool(coord.browserless_url),
                 "epic_configured": bool(
-                    epic_store.get("authenticated") or get_epic_fallback_credentials(coord.entry)
+                    epic_store.get("authenticated")
+                    or get_epic_fallback_credentials(coord.entry)
                 ),
                 "steam_online_available": bool(_extract_steam_online(hass)),
                 "oauth_urls": {
@@ -202,7 +205,9 @@ class GamesFreeAutoClaimView(HomeAssistantView):
             return self.json({"error": "Missing store"}, status_code=400)
         await coordinators[0].async_set_account_auto_claim(store, account_id, enabled)
         await coordinators[0].async_request_refresh()
-        return self.json({"store": store, "account_id": account_id, "auto_claim": enabled})
+        return self.json(
+            {"store": store, "account_id": account_id, "auto_claim": enabled}
+        )
 
 
 class GamesFreeAuthView(HomeAssistantView):
@@ -226,7 +231,9 @@ class GamesFreeAuthView(HomeAssistantView):
             return self.json({"error": "Invalid store"}, status_code=400)
 
         session = async_get_clientsession(hass)
-        oauth_code = str(body.get("oauth_code") or credentials.get("oauth_code") or "").strip()
+        oauth_code = str(
+            body.get("oauth_code") or credentials.get("oauth_code") or ""
+        ).strip()
 
         if store in (STORE_EPIC, STORE_UNREAL) and body.get("use_epic_account"):
             epic_creds = get_epic_fallback_credentials(coord.entry)
@@ -247,7 +254,8 @@ class GamesFreeAuthView(HomeAssistantView):
                         "store": store,
                         "authenticated": False,
                         "error": str(
-                            res.get("error") or "Invalid or expired Epic authorization code."
+                            res.get("error")
+                            or "Invalid or expired Epic authorization code."
                         ),
                     }
                 )
@@ -260,7 +268,8 @@ class GamesFreeAuthView(HomeAssistantView):
                         "store": store,
                         "authenticated": False,
                         "error": str(
-                            res.get("error") or "Invalid or expired GOG authorization code."
+                            res.get("error")
+                            or "Invalid or expired GOG authorization code."
                         ),
                     }
                 )
@@ -276,7 +285,11 @@ class GamesFreeAuthView(HomeAssistantView):
                     }
                 )
             credentials = steam_creds
-        elif store == STORE_PRIME and not credentials.get("cookie") and not coord.browserless_url:
+        elif (
+            store == STORE_PRIME
+            and not credentials.get("cookie")
+            and not coord.browserless_url
+        ):
             return self.json(
                 {
                     "store": store,
@@ -349,7 +362,9 @@ class GamesFreeSteamQRView(HomeAssistantView):
             res = await steam_qr_start(async_get_clientsession(hass))
             return self.json(res)
         except Exception as err:
-            return self.json({"error": f"Failed to start Steam QR login: {err}"}, status_code=502)
+            return self.json(
+                {"error": f"Failed to start Steam QR login: {err}"}, status_code=502
+            )
 
 
 class GamesFreeSteamPollView(HomeAssistantView):
@@ -369,16 +384,23 @@ class GamesFreeSteamPollView(HomeAssistantView):
         client_id = str(body.get("client_id", "")).strip()
         request_id = str(body.get("request_id", "")).strip()
         if not client_id or not request_id:
-            return self.json({"error": "Missing client_id or request_id"}, status_code=400)
+            return self.json(
+                {"error": "Missing client_id or request_id"}, status_code=400
+            )
 
-        res = await steam_poll_and_finalize(async_get_clientsession(hass), client_id, request_id)
+        res = await steam_poll_and_finalize(
+            async_get_clientsession(hass), client_id, request_id
+        )
         if res["status"] != "complete":
             return self.json({"status": res["status"], "authenticated": False})
 
         creds = res["credentials"]
         account_id = str(body.get("account_id") or "default").strip() or "default"
         account_label = str(
-            body.get("account_label") or creds.get("username") or creds.get("steam_id") or "Primary"
+            body.get("account_label")
+            or creds.get("username")
+            or creds.get("steam_id")
+            or "Primary"
         ).strip()
         auto_claim = body.get("auto_claim")
         valid = await coordinators[0].async_upsert_account(
@@ -416,10 +438,15 @@ class GamesFreeSteamCredentialsView(HomeAssistantView):
 
         if client_id and steam_id and guard_code:
             code_type = int(body.get("code_type", 3))
-            ok = await steam_submit_guard_code(session, client_id, steam_id, guard_code, code_type)
+            ok = await steam_submit_guard_code(
+                session, client_id, steam_id, guard_code, code_type
+            )
             if not ok:
                 return self.json(
-                    {"submitted": False, "error": "Steam Guard code rejected. Please try again."},
+                    {
+                        "submitted": False,
+                        "error": "Steam Guard code rejected. Please try again.",
+                    },
                     status_code=400,
                 )
             return self.json({"submitted": True})
@@ -427,7 +454,9 @@ class GamesFreeSteamCredentialsView(HomeAssistantView):
         username = str(body.get("username", "")).strip()
         password = str(body.get("password", ""))
         if not username or not password:
-            return self.json({"error": "Username and password required"}, status_code=400)
+            return self.json(
+                {"error": "Username and password required"}, status_code=400
+            )
         try:
             res = await steam_credentials_start(session, username, password)
             return self.json(res)

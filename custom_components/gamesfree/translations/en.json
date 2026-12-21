@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Set up GamesFree",
-        "description": "{migration_status}",
+        "description": "{start_banner}\n\n{migration_status}",
         "data": {
           "stores": "Enabled stores",
           "auto_claim": "Enable automatic claiming",
@@ -65,7 +65,7 @@
       },
       "privacy": {
         "title": "Data Processing & Privacy",
-        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
         "data": {
           "privacy_accepted": "I understand and accept this data processing"
         }
@@ -81,13 +81,25 @@
       "browserless_required": "Amazon Prime Gaming requires a Browserless URL in Options (Amazon has no public OAuth/QR login).",
       "privacy_required": "Please confirm the data processing notice to continue.",
       "cannot_connect": "Failed to connect. Please check host, network, or service availability.",
-      "unknown": "Unexpected error occurred."
+      "unknown": "Unexpected error occurred.",
+      "timeout": "Connection timed out. Please try again.",
+      "invalid_url": "Invalid URL format.",
+      "no_results": "No matching results found. Please adjust your search."
     },
     "abort": {
-      "already_configured": "GamesFree is already configured."
+      "already_configured": "GamesFree is already configured.",
+      "reauth_successful": "Re-authentication succeeded.",
+      "reconfigure_successful": "Configuration updated successfully.",
+      "single_instance_allowed": "Only a single instance is supported.",
+      "unknown": "Unexpected error occurred."
     },
     "progress": {
-      "connecting": "Connecting and validating configuration..."
+      "connecting": "Connecting and validating configuration...",
+      "discovering": "Searching for local services and devices...",
+      "searching": "Searching available entries...",
+      "validating": "Validating credentials and fetching metadata...",
+      "authenticating": "Authenticating with service...",
+      "loading": "Loading options and service capabilities..."
     }
   },
   "options": {

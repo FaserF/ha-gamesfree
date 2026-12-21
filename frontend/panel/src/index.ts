@@ -54,7 +54,7 @@ export class GamesFreePanel extends HaPanelBase {
   @state() private _auth: AuthModalState = createInitialAuthModalState();
 
   private _pollTimer: number | null = null;
-  private _onLocationChanged = (): void => {
+  private _onGamesFreeLocationChanged = (): void => {
     this._syncRouteFromUrl();
   };
 
@@ -334,16 +334,16 @@ export class GamesFreePanel extends HaPanelBase {
     super.connectedCallback();
     this._syncRouteFromUrl();
     if (typeof window !== "undefined") {
-      window.addEventListener("location-changed", this._onLocationChanged);
-      window.addEventListener("popstate", this._onLocationChanged);
+      window.addEventListener("location-changed", this._onGamesFreeLocationChanged);
+      window.addEventListener("popstate", this._onGamesFreeLocationChanged);
     }
   }
 
   public override disconnectedCallback(): void {
     this._stopPolling();
     if (typeof window !== "undefined") {
-      window.removeEventListener("location-changed", this._onLocationChanged);
-      window.removeEventListener("popstate", this._onLocationChanged);
+      window.removeEventListener("location-changed", this._onGamesFreeLocationChanged);
+      window.removeEventListener("popstate", this._onGamesFreeLocationChanged);
     }
     super.disconnectedCallback();
   }

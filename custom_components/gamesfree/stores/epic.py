@@ -155,7 +155,9 @@ class EpicStoreClient(StoreClient):
         if refresh_token:
             refreshed = await refresh_epic_token(self._session, refresh_token)
             if refreshed:
-                self._credentials.update(refreshed)
+                for key, val in refreshed.items():
+                    if val or key not in self._credentials:
+                        self._credentials[key] = val
                 self._credentials["_refreshed"] = True
                 if await self._check_session():
                     return True

@@ -156,11 +156,13 @@ def auth_guide_text(
     browserless_url: str = "",
     qr_uri: str = "",
     method: str = "",
+    qr_image_url: str = "",
 ) -> str:
     """Return concise user-facing setup instructions for a store config flow step."""
+    img_src = qr_image_url or qr_uri
     if store_id == "steam":
         if method == "qr":
-            qr_block = f"\n\n![Steam QR Code]({qr_uri})\n" if qr_uri else ""
+            qr_block = f"\n\n![Steam QR Code]({img_src})\n" if img_src else ""
             return (
                 "Scan the QR code with your Steam Mobile App, then click Submit."
                 + qr_block
@@ -171,7 +173,7 @@ def auth_guide_text(
             return "Click Submit to import your API key and Steam ID from Home Assistant's official Steam integration (read-only owned-game detection)."
         if method == "cookie":
             return "Paste your `steamLoginSecure=...; sessionid=...` browser cookie header."
-        qr_block = f"\n\n![Steam QR Code]({qr_uri})\n" if qr_uri else ""
+        qr_block = f"\n\n![Steam QR Code]({img_src})\n" if img_src else ""
         return (
             "Choose a Steam login method below. **QR Code** is recommended for full auto-claim."
             + qr_block
@@ -185,12 +187,18 @@ def auth_guide_text(
         )
     if store_id == "unreal":
         if method == "epic_link":
-            return "Click Submit to link your existing Epic Games account to Fab / Unreal Engine."
+            return (
+                "Click Submit to attempt a best-effort **Epic Games SSO exchange** for Fab. "
+                "If Fab rejects or blocks it (HTTP 401/403), paste your **Fab Web Session Cookie** instead."
+            )
         if method == "cookie":
-            return "Paste your Fab (`fab.com`) session cookie header."
+            return (
+                "1. Open [fab.com](https://www.fab.com) and sign in with Epic Games.\n"
+                "2. Open DevTools (`F12`) → **Network**, reload, click any `www.fab.com` request, and copy the **Cookie** request header."
+            )
         return (
             f"1. Open [Epic Games Login]({epic_login_url}) and sign in.\n"
-            "2. Paste the returned `authorizationCode` or JSON below."
+            "2. Paste the returned `authorizationCode` or JSON below (will try best-effort Fab SSO exchange)."
         )
     if store_id == "gog":
         if method == "cookie":

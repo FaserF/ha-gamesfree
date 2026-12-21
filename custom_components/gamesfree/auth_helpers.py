@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import logging
 import re
 import secrets
+import time
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
@@ -31,6 +33,14 @@ EPIC_OAUTH_TOKEN_URL = (
 EPIC_OAUTH_VERIFY_URL = (
     "https://account-public-service-prod.ol.epicgames.com/account/api/oauth/verify"
 )
+EPIC_OAUTH_EXCHANGE_URL = (
+    "https://account-public-service-prod.ol.epicgames.com/account/api/oauth/exchange"
+)
+FAB_AUTH_EXCHANGE_URL = "https://www.fab.com/i/auth/epic/login"
+FAB_USER_ME_URL = "https://www.fab.com/i/users/me"
+
+_QR_CACHE_TTL_SECONDS = 300.0
+_QR_IMAGE_CACHE: dict[str, tuple[float, bytes]] = {}
 
 GOG_CLIENT_ID = "46899977096215655"
 _GOG_PUBLIC_PART = bytes.fromhex(
@@ -70,6 +80,38 @@ def qr_to_svg_data_uri(data: str) -> str:
     ).encode("utf-8")
     encoded = base64.b64encode(svg_bytes).decode("ascii")
     return f"data:image/svg+xml;base64,{encoded}"
+
+
+def qr_to_png_bytes(data: str) -> bytes:
+    """Render a QR code string into PNG bytes."""
+    qr = segno.make(data, error="m")
+    buf = io.BytesIO()
+    qr.save(buf, kind="png", scale=6, border=2, dark="#0f172a", light="#ffffff")
+    return buf.getvalue()
+
+
+def store_qr_image(data: str) -> str:
+    """Cache a PNG QR image under an unguessable ephemeral token and return its API URL."""
+    now = time.monotonic()
+    expired = [k for k, (exp, _) in _QR_IMAGE_CACHE.items() if exp <= now]
+    for key in expired:
+        _QR_IMAGE_CACHE.pop(key, None)
+    token = secrets.token_urlsafe(24)
+    _QR_IMAGE_CACHE[token] = (now + _QR_CACHE_TTL_SECONDS, qr_to_png_bytes(data))
+    return f"/api/gamesfree/auth/steam/qr/{token}.png"
+
+
+def get_qr_image(token: str) -> bytes | None:
+    """Retrieve a cached QR PNG image if present and not expired."""
+    now = time.monotonic()
+    entry = _QR_IMAGE_CACHE.get(token)
+    if not entry:
+        return None
+    expires_at, png_bytes = entry
+    if expires_at <= now:
+        _QR_IMAGE_CACHE.pop(token, None)
+        return None
+    return png_bytes
 
 
 def extract_epic_auth_code(raw: str) -> str:
@@ -282,6 +324,109 @@ def _epic_token_to_creds(payload: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+async def exchange_epic_for_fab_session(
+    session: aiohttp.ClientSession, epic_access_token: str
+) -> dict[str, Any]:
+    """Best-effort exchange of an Epic OAuth token for a Fab web session cookie."""
+    clean = epic_access_token.strip()
+    if clean.lower().startswith("bearer "):
+        clean = clean[7:].strip()
+    if not clean:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": "No Epic OAuth token available for Fab SSO exchange.",
+        }
+    try:
+        async with session.get(
+            EPIC_OAUTH_EXCHANGE_URL,
+            headers={"Authorization": f"Bearer {clean}", "Accept": "application/json"},
+            timeout=aiohttp.ClientTimeout(total=15),
+        ) as ex_resp:
+            if ex_resp.status != 200:
+                detail = await _extract_http_error(ex_resp)
+                return {
+                    "ok": False,
+                    "credentials": {},
+                    "error": f"Epic exchange code failed (HTTP {ex_resp.status}): {detail}. Paste a Fab web session cookie instead.",
+                }
+            ex_data: dict[str, Any] = await ex_resp.json()
+    except (aiohttp.ClientError, TimeoutError) as err:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": f"Epic exchange code error: {type(err).__name__}: {err}",
+        }
+
+    exchange_code = str(ex_data.get("code", "")).strip()
+    if not exchange_code:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": "Epic did not return an exchange code for Fab SSO. Paste a Fab web session cookie instead.",
+        }
+
+    # Try Fab's Epic SSO callback; Cloudflare or missing web OAuth may reject this.
+    try:
+        async with session.get(
+            "https://www.epicgames.com/id/exchange",
+            params={
+                "exchangeCode": exchange_code,
+                "redirectUrl": FAB_AUTH_EXCHANGE_URL,
+            },
+            allow_redirects=True,
+            timeout=aiohttp.ClientTimeout(total=20),
+        ) as fab_resp:
+            fab_cookies: dict[str, str] = {}
+            for hist in (*fab_resp.history, fab_resp):
+                host = (hist.url.host or "").lower()
+                if host == "fab.com" or host.endswith(".fab.com"):
+                    for name, morsel in hist.cookies.items():
+                        if morsel.value:
+                            fab_cookies[name] = morsel.value
+            if fab_cookies:
+                async with session.get(
+                    FAB_USER_ME_URL,
+                    headers={"Accept": "application/json"},
+                    cookies=fab_cookies,
+                    timeout=aiohttp.ClientTimeout(total=15),
+                ) as me_resp:
+                    if me_resp.status == 200:
+                        me_data: dict[str, Any] = await me_resp.json()
+                        cookie_header = "; ".join(
+                            f"{k}={v}" for k, v in fab_cookies.items()
+                        )
+                        return {
+                            "ok": True,
+                            "credentials": {
+                                "cookie": cookie_header,
+                                "username": str(
+                                    me_data.get("displayName")
+                                    or me_data.get("username")
+                                    or ""
+                                ).strip(),
+                            },
+                            "error": "",
+                        }
+            return {
+                "ok": False,
+                "credentials": {},
+                "error": (
+                    f"Fab rejected automatic Epic SSO exchange (HTTP {fab_resp.status}). "
+                    "Please paste your Fab web session cookie (fab.com DevTools) or configure Browserless."
+                ),
+            }
+    except (aiohttp.ClientError, TimeoutError) as err:
+        return {
+            "ok": False,
+            "credentials": {},
+            "error": (
+                f"Fab SSO exchange error ({type(err).__name__}: {err}). "
+                "Please paste your Fab web session cookie or configure Browserless."
+            ),
+        }
+
+
 def extract_gog_auth_code(raw: str) -> str:
     """Extract a GOG OAuth authorization code from redirect URL or raw string."""
     text = raw.strip()
@@ -412,6 +557,7 @@ async def steam_qr_start(session: aiohttp.ClientSession) -> dict[str, Any]:
         "challenge_url": challenge_url,
         "interval": float(data.get("interval", 2.0)),
         "qr_svg_data_uri": qr_to_svg_data_uri(challenge_url) if challenge_url else "",
+        "qr_image_url": store_qr_image(challenge_url) if challenge_url else "",
     }
 
 
@@ -535,12 +681,13 @@ async def steam_refresh_cookies(
         return {}
 
     steam_id = str(payload.get("steamID", "")).strip()
-    cookies_dict: dict[str, str] = {"sessionid": sessionid}
+    # Keep cookies scoped to store.steampowered.com so other subdomains
+    # (e.g. checkout/help/steamcommunity) never overwrite store steamLoginSecure or sessionid.
+    store_cookies: dict[str, str] = {"sessionid": sessionid}
+    fallback_cookies: dict[str, str] = {"sessionid": sessionid}
     for transfer in payload.get("transfer_info") or []:
         url = str(transfer.get("url", ""))
         params = transfer.get("params") or {}
-        from urllib.parse import urlparse
-
         parsed = urlparse(url)
         host = (parsed.hostname or "").lower()
         if parsed.scheme == "https" and (
@@ -552,11 +699,25 @@ async def steam_refresh_cookies(
                     data={**params, "steamID": steam_id},
                     timeout=aiohttp.ClientTimeout(total=15),
                 ) as t_resp:
-                    for name, morsel in t_resp.cookies.items():
-                        cookies_dict[name] = morsel.value
+                    if host == "store.steampowered.com":
+                        for name, morsel in t_resp.cookies.items():
+                            if morsel.value:
+                                store_cookies[name] = morsel.value
+                    else:
+                        for name, morsel in t_resp.cookies.items():
+                            if morsel.value and name not in (
+                                "steamLoginSecure",
+                                "sessionid",
+                            ):
+                                fallback_cookies[name] = morsel.value
+                            elif morsel.value and name not in fallback_cookies:
+                                fallback_cookies[name] = morsel.value
             except aiohttp.ClientError:
                 continue
 
+    cookies_dict = (
+        store_cookies if "steamLoginSecure" in store_cookies else fallback_cookies
+    )
     if "steamLoginSecure" not in cookies_dict:
         return {}
     cookie_header = "; ".join(f"{k}={v}" for k, v in cookies_dict.items())
@@ -579,6 +740,7 @@ from .auth_guides import (  # noqa: E402, I001
 )
 
 __all__ = [
+    "EPIC_OAUTH_EXCHANGE_URL",
     "EPIC_OAUTH_LOGIN_URL",
     "EPIC_OAUTH_TOKEN_URL",
     "EPIC_OAUTH_VERIFY_URL",
@@ -587,12 +749,15 @@ __all__ = [
     "auth_guide_text",
     "exchange_epic_code",
     "exchange_epic_code_detailed",
+    "exchange_epic_for_fab_session",
     "exchange_gog_code",
     "exchange_gog_code_detailed",
     "extract_epic_auth_code",
     "extract_gog_auth_code",
     "get_epic_fallback_credentials",
+    "get_qr_image",
     "persist_refreshed_credentials",
+    "qr_to_png_bytes",
     "qr_to_svg_data_uri",
     "refresh_epic_token",
     "refresh_gog_token",
@@ -602,13 +767,18 @@ __all__ = [
     "steam_qr_start",
     "steam_refresh_cookies",
     "steam_submit_guard_code",
+    "store_qr_image",
     "upsert_account_in_entry",
     "verify_epic_oauth_token",
 ]
 
 
 def auth_guide_text(
-    store_id: str, browserless_url: str = "", qr_uri: str = "", method: str = ""
+    store_id: str,
+    browserless_url: str = "",
+    qr_uri: str = "",
+    method: str = "",
+    qr_image_url: str = "",
 ) -> str:
     """Return user-facing setup instructions for a store config flow step."""
     return _auth_guide_text(
@@ -618,4 +788,5 @@ def auth_guide_text(
         browserless_url=browserless_url,
         qr_uri=qr_uri,
         method=method,
+        qr_image_url=qr_image_url,
     )

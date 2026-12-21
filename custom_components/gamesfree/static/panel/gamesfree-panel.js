@@ -855,7 +855,7 @@ function si(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = ni(e?.getAttribute("data-faserf-theme"));
+	let i = ni(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return A(O, i.theme), A(k, e ? "1" : "0"), {
@@ -1551,7 +1551,7 @@ var oo, so = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -5769,7 +5769,7 @@ var tf = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -5781,7 +5781,7 @@ var tf = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
@@ -6907,31 +6907,47 @@ function ep(e, t, n) {
   `;
 	}(e, n)}
       ${r === "unreal" ? b`
-            ${of([{
-		id: "epic_link",
-		label: "Link Epic Account (1-Click)"
-	}, {
-		id: "oauth",
-		label: "Separate Epic Login"
-	}], e.method, (e) => n.onUpdate({
+            ${of([
+		{
+			id: "cookie",
+			label: "Fab Cookie (Recommended)"
+		},
+		{
+			id: "epic_link",
+			label: "Try Epic SSO"
+		},
+		{
+			id: "oauth",
+			label: "Separate Epic Login"
+		}
+	], e.method, (e) => n.onUpdate({
 		method: e,
 		error: "",
 		info: ""
 	}))}
-            ${e.method === "epic_link" ? b`
-                  <p class="ha-ui-muted">
-                    Fab / Unreal Engine shares authentication with your Epic Games account.
-                    ${t?.epic_configured ? "Your Epic account is ready to link." : "Connect Epic Games Store first, or use Separate Epic Login."}
-                  </p>
-                  <button
-                    type="button"
-                    class="ha-ui-btn primary"
-                    ?disabled=${e.busy || !t?.epic_configured}
-                    @click=${() => n.onLinkEpic()}
-                  >
-                    ${e.busy ? "Linking..." : "Link Epic Games Account"}
-                  </button>
-                ` : lf("unreal", e, t, n)}
+            ${e.method === "cookie" ? b`
+                  <div class="gf-banner info">
+                    <span>
+                      Fab rejects Epic Launcher OAuth tokens (HTTP 401). Sign in at
+                      <a href="https://www.fab.com" target="_blank" rel="noopener noreferrer">fab.com ↗</a>,
+                      open DevTools (<code>F12</code> → Network), and paste the <code>Cookie</code> request header.
+                    </span>
+                  </div>
+                  ${df(e, n, "fab_sessionid=...; fab_csrftoken=...")}
+                ` : e.method === "epic_link" ? b`
+                    <p class="ha-ui-muted">
+                      Attempts a best-effort Epic Games SSO exchange for Fab.
+                      ${t?.epic_configured ? "If Fab blocks it (401/403), use the Fab Cookie tab." : "Connect Epic Games Store first, or use the Fab Cookie tab."}
+                    </p>
+                    <button
+                      type="button"
+                      class="ha-ui-btn primary"
+                      ?disabled=${e.busy || !t?.epic_configured}
+                      @click=${() => n.onLinkEpic()}
+                    >
+                      ${e.busy ? "Exchanging SSO..." : "Try Epic SSO Exchange"}
+                    </button>
+                  ` : lf("unreal", e, t, n)}
           ` : S}
       ${r === "epic" || r === "gog" ? lf(r, e, t, n) : S}
       ${r === "steam" ? uf(e, t, n) : S}
@@ -7356,7 +7372,7 @@ function Q(e) {
 }
 var $ = (lp = class extends X {
 	constructor(...e) {
-		super(...e), this._status = null, this._loading = !0, this._busy = !1, this._customSubTab = "offers", this._offerQuery = "", this._activeStore = "all", this._claimFilter = "unclaimed", this._connectedOnly = null, this._testingKey = "", this._testResults = {}, this._auth = cp(), this._pollTimer = null, this._onLocationChanged = () => {
+		super(...e), this._status = null, this._loading = !0, this._busy = !1, this._customSubTab = "offers", this._offerQuery = "", this._activeStore = "all", this._claimFilter = "unclaimed", this._connectedOnly = null, this._testingKey = "", this._testResults = {}, this._auth = cp(), this._pollTimer = null, this._onGamesFreeLocationChanged = () => {
 			this._syncRouteFromUrl();
 		};
 	}
@@ -7375,10 +7391,10 @@ var $ = (lp = class extends X {
 		};
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._syncRouteFromUrl(), typeof window < "u" && (window.addEventListener("location-changed", this._onLocationChanged), window.addEventListener("popstate", this._onLocationChanged));
+		super.connectedCallback(), this._syncRouteFromUrl(), typeof window < "u" && (window.addEventListener("location-changed", this._onGamesFreeLocationChanged), window.addEventListener("popstate", this._onGamesFreeLocationChanged));
 	}
 	disconnectedCallback() {
-		this._stopPolling(), typeof window < "u" && (window.removeEventListener("location-changed", this._onLocationChanged), window.removeEventListener("popstate", this._onLocationChanged)), super.disconnectedCallback();
+		this._stopPolling(), typeof window < "u" && (window.removeEventListener("location-changed", this._onGamesFreeLocationChanged), window.removeEventListener("popstate", this._onGamesFreeLocationChanged)), super.disconnectedCallback();
 	}
 	_syncRouteFromUrl() {
 		if (typeof window > "u") return;
@@ -7482,7 +7498,7 @@ var $ = (lp = class extends X {
 	}
 	_openAuthModal(e, t = "default", n = "Primary") {
 		this._stopPolling();
-		let r = e.store, i = r === "steam" ? "qr" : r === "unreal" ? this._status?.epic_configured ? "epic_link" : "oauth" : r === "prime" ? "credentials" : "oauth";
+		let r = e.store, i = r === "steam" ? "qr" : r === "unreal" ? "cookie" : r === "prime" ? "credentials" : "oauth";
 		this._auth = {
 			...cp(),
 			open: !0,
@@ -7554,7 +7570,7 @@ var $ = (lp = class extends X {
 				steamClientId: e.client_id,
 				steamRequestId: e.request_id,
 				steamQrUrl: e.challenge_url || "",
-				steamQrImage: e.qr_svg_data_uri || ""
+				steamQrImage: e.qr_image_url || e.qr_svg_data_uri || ""
 			}, this._startSteamPoll();
 		} catch (e) {
 			this._auth = {

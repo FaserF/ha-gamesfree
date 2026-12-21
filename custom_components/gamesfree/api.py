@@ -14,9 +14,10 @@ from .auth_helpers import (
     EPIC_OAUTH_LOGIN_URL,
     GOG_OAUTH_LOGIN_URL,
     exchange_epic_code_detailed,
+    exchange_epic_for_fab_session,
     exchange_gog_code_detailed,
     get_epic_fallback_credentials,
-    persist_refreshed_credentials,
+    get_qr_image,
     steam_credentials_start,
     steam_poll_and_finalize,
     steam_qr_start,
@@ -139,6 +140,7 @@ class GamesFreeStatusView(HomeAssistantView):
                 "browserless_configured": bool(coord.browserless_url),
                 "epic_configured": bool(
                     epic_store.get("authenticated")
+                    or coord.auth_store.get_primary_credentials(STORE_EPIC)
                     or get_epic_fallback_credentials(coord.entry)
                 ),
                 "steam_online_available": bool(_extract_steam_online(hass)),
@@ -236,7 +238,9 @@ class GamesFreeAuthView(HomeAssistantView):
         ).strip()
 
         if store in (STORE_EPIC, STORE_UNREAL) and body.get("use_epic_account"):
-            epic_creds = get_epic_fallback_credentials(coord.entry)
+            epic_creds = coord.auth_store.get_primary_credentials(
+                STORE_EPIC
+            ) or get_epic_fallback_credentials(coord.entry)
             if not epic_creds:
                 return self.json(
                     {
@@ -245,7 +249,24 @@ class GamesFreeAuthView(HomeAssistantView):
                         "error": "Epic Games account not connected yet.",
                     }
                 )
-            credentials = epic_creds
+            if store == STORE_UNREAL:
+                exchanged = await exchange_epic_for_fab_session(
+                    session, str(epic_creds.get("token", ""))
+                )
+                if not exchanged.get("ok"):
+                    return self.json(
+                        {
+                            "store": store,
+                            "authenticated": False,
+                            "error": str(
+                                exchanged.get("error")
+                                or "Fab rejected automatic Epic SSO exchange. Paste a Fab web session cookie instead."
+                            ),
+                        }
+                    )
+                credentials = dict(exchanged.get("credentials") or {})
+            else:
+                credentials = epic_creds
         elif store in (STORE_EPIC, STORE_UNREAL) and oauth_code:
             res = await exchange_epic_code_detailed(session, oauth_code)
             if not res.get("ok"):
@@ -325,12 +346,32 @@ class GamesFreeAuthView(HomeAssistantView):
             browserless_url=coord.browserless_url,
         )
         diag = await client.diagnose_auth()
+        if (
+            not diag.get("ok")
+            and store == STORE_UNREAL
+            and not credentials.get("cookie")
+        ):
+            return self.json(
+                {
+                    "store": store,
+                    "account_id": account_id,
+                    "authenticated": False,
+                    "auth_mode": diag.get("auth_mode", ""),
+                    "can_claim": False,
+                    "error": str(
+                        diag.get("error")
+                        or "Fab requires a valid web session cookie or Browserless."
+                    ),
+                }
+            )
+        credentials.pop("_refreshed", None)
         valid = await coord.async_upsert_account(
             store,
             account_id,
             account_label,
             credentials,
             auto_claim=bool(auto_claim) if auto_claim is not None else None,
+            prevalidated=bool(diag.get("ok")),
         )
         payload: dict[str, Any] = {
             "store": store,
@@ -365,6 +406,25 @@ class GamesFreeSteamQRView(HomeAssistantView):
             return self.json(
                 {"error": f"Failed to start Steam QR login: {err}"}, status_code=502
             )
+
+
+class GamesFreeSteamQRImageView(HomeAssistantView):
+    """Serve an ephemeral token-gated Steam QR PNG for HA Config Flow Markdown."""
+
+    url = "/api/gamesfree/auth/steam/qr/{token}.png"
+    name = "api:gamesfree:auth_steam_qr_image"
+    requires_auth = False
+
+    async def get(self, request: web.Request, token: str) -> web.Response:
+        """Handle GET /api/gamesfree/auth/steam/qr/{token}.png."""
+        png_bytes = get_qr_image(token)
+        if png_bytes is None:
+            return web.Response(status=404, text="QR code expired or not found")
+        return web.Response(
+            body=png_bytes,
+            content_type="image/png",
+            headers={"Cache-Control": "no-store, max-age=0"},
+        )
 
 
 class GamesFreeSteamPollView(HomeAssistantView):
@@ -546,7 +606,7 @@ class GamesFreeAuthTestView(HomeAssistantView):
         )
         diag = await client.diagnose_auth()
         if creds.pop("_refreshed", False):
-            persist_refreshed_credentials(hass, coord.entry, store, account_id, creds)
+            await coord.auth_store.async_update_credentials(store, account_id, creds)
         diag["account_id"] = account_id
         return self.json(diag)
 
@@ -559,6 +619,7 @@ def async_register_api_views(hass: HomeAssistant) -> None:
     hass.http.register_view(GamesFreeAuthView())
     hass.http.register_view(GamesFreeAuthTestView())
     hass.http.register_view(GamesFreeSteamQRView())
+    hass.http.register_view(GamesFreeSteamQRImageView())
     hass.http.register_view(GamesFreeSteamPollView())
     hass.http.register_view(GamesFreeSteamCredentialsView())
     hass.http.register_view(GamesFreeRemoveAccountView())

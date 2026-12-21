@@ -18,7 +18,12 @@ from homeassistant.helpers import entity_registry as er
 from .api import async_register_api_views
 from .const import (
     ALL_STORES,
+    CONF_AUTO_CLAIM,
+    CONF_BROWSERLESS_URL,
+    CONF_CRON_SCHEDULE,
+    CONF_NOTIFY_SERVICE,
     CONF_SHOW_PANEL,
+    CONF_STORES,
     DOMAIN,
     FRONTEND_STATIC_PATH,
     NAME,
@@ -292,12 +297,42 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         entry.async_create_background_task(
             hass, async_ensure_marketplace_repo(hass), "gamesfree_marketplace_check"
         )
+    hass.data.setdefault(_LAST_OPTIONS_KEY, {})[entry.entry_id] = _structural_options(
+        entry
+    )
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     return True
 
 
+_RELOAD_OPTION_KEYS = (
+    CONF_STORES,
+    CONF_AUTO_CLAIM,
+    CONF_CRON_SCHEDULE,
+    CONF_BROWSERLESS_URL,
+    CONF_NOTIFY_SERVICE,
+    CONF_SHOW_PANEL,
+)
+_LAST_OPTIONS_KEY = f"{DOMAIN}_last_structural_options"
+
+
+def _structural_options(entry: ConfigEntry) -> dict[str, object]:
+    return {
+        key: entry.options.get(key, entry.data.get(key)) for key in _RELOAD_OPTION_KEYS
+    }
+
+
 async def _async_update_listener(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload entry when options change."""
+    """Reload entry only when structural options change (never on auth/credential edits)."""
+    last_map: dict[str, dict[str, object]] = hass.data.setdefault(_LAST_OPTIONS_KEY, {})
+    current = _structural_options(entry)
+    previous = last_map.get(entry.entry_id)
+    last_map[entry.entry_id] = current
+    if previous is not None and previous == current:
+        _LOGGER.debug(
+            "Skipping GamesFree reload for %s (non-structural option update)",
+            entry.entry_id,
+        )
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 

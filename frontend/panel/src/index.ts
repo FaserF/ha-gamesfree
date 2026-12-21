@@ -518,9 +518,7 @@ export class GamesFreePanel extends HaPanelBase {
       sid === "steam"
         ? "qr"
         : sid === "unreal"
-          ? this._status?.epic_configured
-            ? "epic_link"
-            : "oauth"
+          ? "cookie"
           : sid === "prime"
             ? "credentials"
             : "oauth";
@@ -583,6 +581,7 @@ export class GamesFreePanel extends HaPanelBase {
         request_id?: string;
         challenge_url?: string;
         qr_svg_data_uri?: string;
+        qr_image_url?: string;
         error?: string;
       }>("/api/gamesfree/auth/steam/qr", "POST", {});
       if (!res?.client_id || !res?.request_id) {
@@ -601,7 +600,7 @@ export class GamesFreePanel extends HaPanelBase {
         steamClientId: res.client_id,
         steamRequestId: res.request_id,
         steamQrUrl: res.challenge_url || "",
-        steamQrImage: res.qr_svg_data_uri || "",
+        steamQrImage: res.qr_image_url || res.qr_svg_data_uri || "",
       };
       this._startSteamPoll();
     } catch (err: unknown) {

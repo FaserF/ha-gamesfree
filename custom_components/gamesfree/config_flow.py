@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import voluptuous as vol
@@ -24,6 +25,7 @@ from .auth_helpers import (
 )
 from .auth_helpers import (
     exchange_epic_code,
+    exchange_epic_for_fab_session,
     exchange_gog_code,
     get_epic_fallback_credentials,
     steam_credentials_start,
@@ -31,6 +33,8 @@ from .auth_helpers import (
     steam_qr_start,
     steam_submit_guard_code,
 )
+
+_LOGGER = logging.getLogger(__name__)
 from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     ALL_STORES,
@@ -76,7 +80,8 @@ def _auth_method_options(
         opts = [("oauth", "Epic Games Login (OAuth Code — Recommended)")]
     elif store_id == STORE_UNREAL:
         opts = [
-            ("epic_link", "Use Epic Games Account (1-Click)"),
+            ("cookie", "Fab Web Session Cookie (Recommended)"),
+            ("epic_link", "Try Epic Games Account SSO (Best-Effort)"),
             ("oauth", "Separate Epic Games Login (OAuth Code)"),
         ]
     elif store_id == STORE_GOG:
@@ -85,7 +90,8 @@ def _auth_method_options(
         opts = [("credentials", "Email + Password + 2FA (Browserless)")]
     else:
         opts = [("disabled", "Requires Browserless URL in Options")]
-    opts.append(("cookie", "Advanced: Manual Cookie Header"))
+    if store_id != STORE_UNREAL:
+        opts.append(("cookie", "Advanced: Manual Cookie Header"))
     return [SelectOptionDict(value=v, label=lbl) for v, lbl in opts]
 
 
@@ -93,7 +99,7 @@ def _default_auth_method(store_id: str, browserless_url: str = "") -> str:
     return {
         STORE_STEAM: "qr",
         STORE_EPIC: "oauth",
-        STORE_UNREAL: "epic_link",
+        STORE_UNREAL: "cookie",
         STORE_GOG: "oauth",
         STORE_PRIME: "credentials" if browserless_url else "disabled",
     }.get(store_id, "cookie")
@@ -235,11 +241,18 @@ async def _resolve_native_auth(
 
     if store_id in (STORE_EPIC, STORE_UNREAL):
         if method == "epic_link":
-            return (
-                (dict(epic_fallback), None)
-                if epic_fallback
-                else ({}, "epic_not_configured")
-            )
+            if not epic_fallback:
+                return {}, "epic_not_configured"
+            if store_id == STORE_UNREAL:
+                exchanged = await exchange_epic_for_fab_session(
+                    session, str(epic_fallback.get("token", ""))
+                )
+                return (
+                    (dict(exchanged["credentials"]), None)
+                    if exchanged.get("ok")
+                    else ({}, "invalid_auth")
+                )
+            return dict(epic_fallback), None
         if method == "oauth":
             code = str(user_input.get("oauth_code", "")).strip()
             if not code:
@@ -375,7 +388,8 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
         ):
             try:
                 self._flow_state["steam_qr"] = await steam_qr_start(session)
-            except Exception:
+            except Exception as err:
+                _LOGGER.warning("Steam QR start failed in config flow: %s", err)
                 self._flow_state["steam_qr"] = {}
 
         if user_input is not None:
@@ -407,13 +421,20 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
                     )
                 return await self.async_step_store_auth()
 
-        qr_uri = (self._flow_state.get("steam_qr") or {}).get("qr_svg_data_uri", "")
+        qr_state = self._flow_state.get("steam_qr") or {}
+        qr_uri = qr_state.get("qr_svg_data_uri", "")
+        qr_image_url = qr_state.get("qr_image_url", "")
         return self.async_show_form(
             step_id=f"auth_{store_id}",
             data_schema=_auth_schema(store_id, existing, browserless_url),
             errors=errors,
             description_placeholders={
-                "auth_guide": _auth_guide_text(store_id, browserless_url, qr_uri)
+                "auth_guide": _auth_guide_text(
+                    store_id,
+                    browserless_url,
+                    qr_uri=qr_uri,
+                    qr_image_url=qr_image_url,
+                )
             },
         )
 
@@ -589,7 +610,8 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
         ):
             try:
                 self._flow_state["steam_qr"] = await steam_qr_start(session)
-            except Exception:
+            except Exception as err:
+                _LOGGER.warning("Steam QR start failed in options flow: %s", err)
                 self._flow_state["steam_qr"] = {}
 
         if user_input is not None:
@@ -602,7 +624,12 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
                 self._flow_state.get("account_label") or account_id
             ).strip()
             auto_claim = bool(self._flow_state.get("auto_claim", False))
-            epic_fb = get_epic_fallback_credentials(self.config_entry)
+            coord = (self.hass.data.get(DOMAIN) or {}).get(self.config_entry.entry_id)
+            epic_fb = (
+                coord.auth_store.get_primary_credentials(STORE_EPIC)
+                if coord is not None
+                else get_epic_fallback_credentials(self.config_entry)
+            )
             creds, err_key = await _resolve_native_auth(
                 self.hass, store_id, merged_input, self._flow_state, epic_fb
             )
@@ -617,8 +644,26 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
                 )
                 if not await client.validate_auth():
                     errors["base"] = "invalid_auth"
+                    _LOGGER.warning(
+                        "Auth validation failed for %s: %s",
+                        store_id,
+                        client.last_error,
+                    )
             if not errors:
                 self._flow_state.clear()
+                creds.pop("_refreshed", None)
+                if coord is not None:
+                    await coord.async_upsert_account(
+                        store_id,
+                        account_id,
+                        account_label,
+                        creds,
+                        auto_claim=auto_claim,
+                        prevalidated=bool(creds),
+                    )
+                    return self.async_create_entry(
+                        title="", data=dict(self.config_entry.options)
+                    )
                 if account_id == "default" or store_id not in all_creds:
                     all_creds[store_id] = creds
                 new_acct = {
@@ -643,7 +688,9 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
                 return self.async_create_entry(title="", data=merged)
 
         need_guard = bool(self._flow_state.get("steam_cred"))
-        qr_uri = (self._flow_state.get("steam_qr") or {}).get("qr_svg_data_uri", "")
+        qr_state = self._flow_state.get("steam_qr") or {}
+        qr_uri = qr_state.get("qr_svg_data_uri", "")
+        qr_image_url = qr_state.get("qr_image_url", "")
         return self.async_show_form(
             step_id="auth_submit",
             data_schema=_auth_schema(
@@ -656,7 +703,11 @@ class GamesFreeOptionsFlow(BaseOptionsFlow):
             errors=errors,
             description_placeholders={
                 "auth_guide": _auth_guide_text(
-                    store_id, browserless_url, qr_uri=qr_uri, method=method
+                    store_id,
+                    browserless_url,
+                    qr_uri=qr_uri,
+                    method=method,
+                    qr_image_url=qr_image_url,
                 )
             },
         )

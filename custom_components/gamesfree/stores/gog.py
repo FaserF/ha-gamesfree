@@ -25,6 +25,8 @@ GOG_CATALOG_URL = (
 )
 GOG_GIVEAWAY_CLAIM_URL = "https://www.gog.com/giveaway/claim"
 GOG_USER_URL = "https://menu.gog.com/v1/account/basic"
+GOG_USERDATA_URL = "https://embed.gog.com/userData.json"
+GOG_API_USER_URL = "https://api.gog.com/users/{user_id}"
 
 
 class GogStoreClient(StoreClient):
@@ -106,20 +108,84 @@ class GogStoreClient(StoreClient):
 
     async def _check_session(self) -> bool:
         cookies = self._cookies()
-        headers = self._headers()
+        headers = self._headers({"Accept": "application/json"})
         if "Authorization" in headers:
             self.auth_mode = "oauth"
-        elif cookies:
-            self.auth_mode = "cookie"
-        else:
-            self.auth_mode = ""
-            self.last_error = "No GOG OAuth token or session cookie configured."
+            if await self._check_oauth_session(headers, cookies or None):
+                return True
+            if cookies:
+                self.auth_mode = "cookie"
+                return await self._check_cookie_session(cookies)
             return False
+        if cookies:
+            self.auth_mode = "cookie"
+            return await self._check_cookie_session(cookies)
+        self.auth_mode = ""
+        self.last_error = "No GOG OAuth token or session cookie configured."
+        return False
+
+    async def _check_oauth_session(
+        self, headers: dict[str, str], cookies: dict[str, str] | None
+    ) -> bool:
+        """Validate a GOG Galaxy OAuth Bearer token via embed.gog.com/userData.json (+ api.gog.com fallback)."""
+        try:
+            async with self._session.get(
+                GOG_USERDATA_URL,
+                headers=headers,
+                cookies=cookies,
+                timeout=aiohttp.ClientTimeout(total=15),
+            ) as resp:
+                if resp.status == 200:
+                    data = await resp.json()
+                    if data.get("isLoggedIn") or data.get("userId"):
+                        self._capture_user_meta(data)
+                        self.last_error = ""
+                        return True
+                last_status = resp.status
+        except (aiohttp.ClientError, TimeoutError) as err:
+            self.last_error = f"GOG OAuth check error: {type(err).__name__}: {err}"
+            last_status = 0
+
+        user_id = str(self._credentials.get("user_id", "")).strip()
+        if user_id:
+            try:
+                async with self._session.get(
+                    GOG_API_USER_URL.format(user_id=user_id),
+                    headers=headers,
+                    timeout=aiohttp.ClientTimeout(total=15),
+                ) as api_resp:
+                    if api_resp.status == 200:
+                        api_data = await api_resp.json()
+                        if api_data.get("id") or api_data.get("username"):
+                            self._capture_user_meta(api_data)
+                            self.last_error = ""
+                            return True
+                    last_status = api_resp.status
+            except (aiohttp.ClientError, TimeoutError) as err:
+                self.last_error = (
+                    f"GOG API fallback check error: {type(err).__name__}: {err}"
+                )
+                return False
+
+        if last_status:
+            self.last_error = (
+                f"GOG OAuth session check failed (HTTP {last_status}). "
+                "Please reconnect via OAuth or paste fresh web cookies."
+            )
+        elif not self.last_error:
+            self.last_error = "GOG returned an anonymous session. Reconnect via OAuth or paste fresh cookies."
+        return False
+
+    async def _check_cookie_session(self, cookies: dict[str, str]) -> bool:
+        """Validate a GOG web session cookie via menu.gog.com."""
         try:
             async with self._session.get(
                 GOG_USER_URL,
-                headers=headers,
-                cookies=cookies or None,
+                headers={
+                    "User-Agent": DEFAULT_USER_AGENT,
+                    "Accept": "application/json",
+                },
+                cookies=cookies,
                 timeout=aiohttp.ClientTimeout(total=15),
             ) as resp:
                 if resp.status != 200:
@@ -127,6 +193,7 @@ class GogStoreClient(StoreClient):
                     return False
                 data = await resp.json()
                 if data.get("isLoggedIn") or data.get("userId"):
+                    self._capture_user_meta(data)
                     self.last_error = ""
                     return True
                 self.last_error = "GOG returned an anonymous session. Reconnect via OAuth or paste fresh cookies."
@@ -134,6 +201,17 @@ class GogStoreClient(StoreClient):
         except (aiohttp.ClientError, TimeoutError) as err:
             self.last_error = f"GOG session check error: {type(err).__name__}: {err}"
             return False
+
+    def _capture_user_meta(self, data: dict[str, Any]) -> None:
+        """Capture user_id and username from GOG user endpoints when available."""
+        username = str(data.get("username") or "").strip()
+        user_id = str(data.get("userId") or data.get("id") or "").strip()
+        if username and self._credentials.get("username") != username:
+            self._credentials["username"] = username
+            self._credentials["_refreshed"] = True
+        if user_id and self._credentials.get("user_id") != user_id:
+            self._credentials["user_id"] = user_id
+            self._credentials["_refreshed"] = True
 
     async def claim_game(self, game: FreeGame) -> ClaimResult:
         """Claim the active GOG giveaway banner."""
@@ -151,7 +229,7 @@ class GogStoreClient(StoreClient):
             async with self._session.post(
                 GOG_GIVEAWAY_CLAIM_URL,
                 headers=headers,
-                cookies=cookies,
+                cookies=cookies or None,
                 timeout=aiohttp.ClientTimeout(total=20),
             ) as resp:
                 if resp.status in (200, 201, 204):
@@ -170,6 +248,18 @@ class GogStoreClient(StoreClient):
                         success=True,
                         already_owned=True,
                         message="Already claimed on GOG.",
+                    )
+                if resp.status in (401, 403) and not cookies:
+                    return ClaimResult(
+                        game_id=game.id,
+                        store=STORE_GOG,
+                        title=game.title,
+                        success=False,
+                        requires_browser=True,
+                        message=(
+                            f"GOG giveaway claim rejected OAuth-only auth (HTTP {resp.status}). "
+                            "Add a GOG web session cookie (Advanced) or configure Browserless."
+                        ),
                     )
                 return ClaimResult(
                     game_id=game.id,

@@ -13,14 +13,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from .auth_helpers import (
-    persist_refreshed_credentials,
-    remove_account_from_entry,
-    upsert_account_in_entry,
-)
+from .auth_storage import GamesFreeAuthStore
 from .const import (
     ALL_STORES,
-    CONF_ACCOUNTS,
     CONF_AUTO_CLAIM,
     CONF_BROWSERLESS_URL,
     CONF_CREDENTIALS,
@@ -59,6 +54,7 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=timedelta(minutes=DEFAULT_SCAN_INTERVAL_MINUTES),
         )
         self.entry = entry
+        self.auth_store = GamesFreeAuthStore(hass, entry)
         self._store: Store[dict[str, Any]] = Store(
             hass, STORAGE_VERSION, f"{STORAGE_KEY}_{entry.entry_id}"
         )
@@ -104,59 +100,27 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     def get_store_accounts(self, store_id: str) -> list[dict[str, Any]]:
-        """Return normalized account list for a store (migrating legacy credentials)."""
-        raw_accounts = self.entry.options.get(
-            CONF_ACCOUNTS, self.entry.data.get(CONF_ACCOUNTS, {})
+        """Return normalized account list for a store from dedicated auth storage."""
+        accounts = self.auth_store.get_accounts(store_id)
+        if accounts:
+            return accounts
+        per_store = self.entry.options.get(
+            CONF_STORE_AUTO_CLAIM,
+            self.entry.data.get(CONF_STORE_AUTO_CLAIM, {}),
         )
-        store_list = (
-            raw_accounts.get(store_id) if isinstance(raw_accounts, dict) else None
+        default_auto = bool(
+            per_store.get(store_id, self.auto_claim_enabled)
+            if isinstance(per_store, dict)
+            else self.auto_claim_enabled
         )
-        accounts: list[dict[str, Any]] = []
-        if isinstance(store_list, list) and store_list:
-            for idx, item in enumerate(store_list):
-                if not isinstance(item, dict):
-                    continue
-                acct_id = str(item.get("id") or f"account_{idx + 1}").strip()
-                acct_creds = dict(item.get("credentials") or {})
-                label = str(
-                    item.get("label")
-                    or acct_creds.get("username")
-                    or acct_creds.get("steam_id")
-                    or acct_id
-                ).strip()
-                accounts.append(
-                    {
-                        "id": acct_id,
-                        "label": label,
-                        "auto_claim": bool(item.get("auto_claim", False)),
-                        "credentials": acct_creds,
-                    }
-                )
-        else:
-            legacy_creds = self.credentials.get(store_id) or {}
-            per_store = self.entry.options.get(
-                CONF_STORE_AUTO_CLAIM,
-                self.entry.data.get(CONF_STORE_AUTO_CLAIM, {}),
-            )
-            default_auto = bool(
-                per_store.get(store_id, self.auto_claim_enabled)
-                if isinstance(per_store, dict)
-                else self.auto_claim_enabled
-            )
-            label = str(
-                legacy_creds.get("username")
-                or legacy_creds.get("steam_id")
-                or "Primary"
-            ).strip()
-            accounts.append(
-                {
-                    "id": "default",
-                    "label": label,
-                    "auto_claim": default_auto,
-                    "credentials": dict(legacy_creds),
-                }
-            )
-        return accounts
+        return [
+            {
+                "id": "default",
+                "label": "Primary",
+                "auto_claim": default_auto,
+                "credentials": {},
+            }
+        ]
 
     def get_all_accounts(self) -> list[tuple[str, dict[str, Any]]]:
         """Return all (store_id, account_dict) pairs across enabled stores."""
@@ -176,23 +140,8 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def async_set_account_auto_claim(
         self, store_id: str, account_id: str, enabled: bool
     ) -> None:
-        """Toggle opt-in auto-claim for a specific store account."""
-        raw_accounts = dict(
-            self.entry.options.get(
-                CONF_ACCOUNTS, self.entry.data.get(CONF_ACCOUNTS, {})
-            )
-            or {}
-        )
-        updated: list[dict[str, Any]] = []
-        for acct in self.get_store_accounts(store_id):
-            entry_acct = dict(acct)
-            if entry_acct["id"] == account_id:
-                entry_acct["auto_claim"] = bool(enabled)
-            updated.append(entry_acct)
-        raw_accounts[store_id] = updated
-        self.hass.config_entries.async_update_entry(
-            self.entry, options={**self.entry.options, CONF_ACCOUNTS: raw_accounts}
-        )
+        """Toggle opt-in auto-claim for a specific store account without reloading."""
+        await self.auth_store.async_set_auto_claim(store_id, account_id, enabled)
 
     @property
     def cron_schedule(self) -> str:
@@ -240,8 +189,6 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 steam_creds = creds.setdefault("steam", {})
                 steam_creds.setdefault("api_key", api_key)
                 steam_creds.setdefault("steam_id", str(steam_id))
-        if not creds.get("unreal") and creds.get("epic"):
-            creds["unreal"] = dict(creds["epic"])
         return creds
 
     @property
@@ -259,6 +206,7 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._next_claim_dt = now + timedelta(days=7)
 
     async def _ensure_storage_loaded(self) -> None:
+        await self.auth_store.async_load()
         if self._loaded_storage:
             return
         stored = await self._store.async_load()
@@ -328,9 +276,7 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     acct_auth = await acct_client.validate_auth()
                     acct_error = acct_client.last_error
                     if acct["credentials"].pop("_refreshed", False):
-                        persist_refreshed_credentials(
-                            self.hass,
-                            self.entry,
+                        await self.auth_store.async_update_credentials(
                             store_id,
                             acct_id,
                             acct["credentials"],
@@ -568,52 +514,42 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         label: str,
         credentials: dict[str, Any],
         auto_claim: bool | None = None,
+        *,
+        prevalidated: bool | None = None,
     ) -> bool:
-        """Add or update an account for a store, validate auth, and refresh."""
-        upsert_account_in_entry(
-            self.hass,
-            self.entry,
+        """Add or update an account in dedicated storage (no reload) and refresh."""
+        valid = prevalidated
+        if valid is None:
+            client = create_store_client(
+                store_id=store_id,
+                session=async_get_clientsession(self.hass),
+                credentials=credentials,
+                browserless_url=self.browserless_url,
+            )
+            valid = await client.validate_auth()
+            credentials.pop("_refreshed", None)
+        await self.auth_store.async_upsert_account(
             store_id,
             account_id,
             label,
-            self.get_store_accounts(store_id),
             credentials,
-            self.credentials,
             auto_claim=auto_claim,
         )
         await self.async_request_refresh()
-        client = create_store_client(
-            store_id=store_id,
-            session=async_get_clientsession(self.hass),
-            credentials=credentials,
-            browserless_url=self.browserless_url,
-        )
-        valid = await client.validate_auth()
-        if credentials.pop("_refreshed", False):
-            persist_refreshed_credentials(
-                self.hass, self.entry, store_id, account_id, credentials
-            )
-        return valid
+        return bool(valid)
 
     async def async_set_store_credentials(
         self, store_id: str, credentials: dict[str, Any]
     ) -> bool:
-        """Update primary credentials for a store in config entry options and validate."""
+        """Update primary credentials for a store in dedicated storage and validate."""
         label = str(
             credentials.get("username") or credentials.get("steam_id") or "Primary"
         ).strip()
         return await self.async_upsert_account(store_id, "default", label, credentials)
 
     async def async_remove_account(self, store_id: str, account_id: str) -> bool:
-        """Remove or clear credentials for a store account."""
-        remove_account_from_entry(
-            self.hass,
-            self.entry,
-            store_id,
-            account_id,
-            self.get_store_accounts(store_id),
-            self.credentials,
-        )
+        """Remove or clear credentials for a store account without reloading."""
+        await self.auth_store.async_remove_account(store_id, account_id)
         await self.async_request_refresh()
         return True
 
@@ -625,21 +561,24 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         addon_data = await detect_legacy_addon(session)
         if not addon_data.found:
             return {"found": False, "imported": False}
-        new_creds = dict(self.credentials)
         if addon_data.epic_token or addon_data.epic_username:
-            epic_creds = dict(new_creds.get("epic", {}))
+            epic_creds = dict(self.auth_store.get_primary_credentials("epic"))
             if addon_data.epic_token:
                 epic_creds["token"] = addon_data.epic_token
             if addon_data.epic_username:
                 epic_creds["username"] = addon_data.epic_username
-            new_creds["epic"] = epic_creds
+            await self.auth_store.async_upsert_account(
+                "epic",
+                "default",
+                addon_data.epic_username or "Primary",
+                epic_creds,
+            )
         self.hass.config_entries.async_update_entry(
             self.entry,
             options={
                 **self.entry.options,
                 CONF_AUTO_CLAIM: addon_data.auto_claim,
                 CONF_CRON_SCHEDULE: addon_data.cron_schedule,
-                CONF_CREDENTIALS: new_creds,
             },
         )
         stopped = bool(

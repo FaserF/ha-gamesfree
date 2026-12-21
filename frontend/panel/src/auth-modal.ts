@@ -288,28 +288,40 @@ export function renderAuthModal(
         ? html`
             ${renderMethodPills(
               [
-                { id: "epic_link", label: "Link Epic Account (1-Click)" },
+                { id: "cookie", label: "Fab Cookie (Recommended)" },
+                { id: "epic_link", label: "Try Epic SSO" },
                 { id: "oauth", label: "Separate Epic Login" },
               ],
               state.method,
               (id) => cb.onUpdate({ method: id, error: "", info: "" }),
             )}
-            ${state.method === "epic_link"
+            ${state.method === "cookie"
               ? html`
-                  <p class="ha-ui-muted">
-                    Fab / Unreal Engine shares authentication with your Epic Games account.
-                    ${status?.epic_configured ? "Your Epic account is ready to link." : "Connect Epic Games Store first, or use Separate Epic Login."}
-                  </p>
-                  <button
-                    type="button"
-                    class="ha-ui-btn primary"
-                    ?disabled=${state.busy || !status?.epic_configured}
-                    @click=${() => cb.onLinkEpic()}
-                  >
-                    ${state.busy ? "Linking..." : "Link Epic Games Account"}
-                  </button>
+                  <div class="gf-banner info">
+                    <span>
+                      Fab rejects Epic Launcher OAuth tokens (HTTP 401). Sign in at
+                      <a href="https://www.fab.com" target="_blank" rel="noopener noreferrer">fab.com ↗</a>,
+                      open DevTools (<code>F12</code> → Network), and paste the <code>Cookie</code> request header.
+                    </span>
+                  </div>
+                  ${renderCookieFallback(state, cb, "fab_sessionid=...; fab_csrftoken=...")}
                 `
-              : renderOAuthBody("unreal", state, status, cb)}
+              : state.method === "epic_link"
+                ? html`
+                    <p class="ha-ui-muted">
+                      Attempts a best-effort Epic Games SSO exchange for Fab.
+                      ${status?.epic_configured ? "If Fab blocks it (401/403), use the Fab Cookie tab." : "Connect Epic Games Store first, or use the Fab Cookie tab."}
+                    </p>
+                    <button
+                      type="button"
+                      class="ha-ui-btn primary"
+                      ?disabled=${state.busy || !status?.epic_configured}
+                      @click=${() => cb.onLinkEpic()}
+                    >
+                      ${state.busy ? "Exchanging SSO..." : "Try Epic SSO Exchange"}
+                    </button>
+                  `
+                : renderOAuthBody("unreal", state, status, cb)}
           `
         : nothing}
       ${store === "epic" || store === "gog" ? renderOAuthBody(store, state, status, cb) : nothing}

@@ -362,7 +362,12 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
             if store_has_creds:
                 if not store_authenticated:
-                    create_auth_expired_issue(self.hass, self.entry.entry_id, store_id)
+                    create_auth_expired_issue(
+                        self.hass,
+                        self.entry.entry_id,
+                        store_id,
+                        error=store_auth_error,
+                    )
                 else:
                     clear_auth_expired_issue(self.hass, self.entry.entry_id, store_id)
 

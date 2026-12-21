@@ -32,19 +32,29 @@ def _async_create_issue(
 
 
 def create_auth_expired_issue(
-    hass: HomeAssistant, entry_id: str, store_id: str
+    hass: HomeAssistant,
+    entry_id: str,
+    store_id: str,
+    error: str = "",
 ) -> None:
-    """Create a repair issue when a store's authentication has expired."""
+    """Create a fixable repair issue when a store's authentication has expired."""
+    store_label = STORE_LABELS.get(store_id, store_id)
     _async_create_issue(
         hass,
         DOMAIN,
         f"{ISSUE_AUTH_EXPIRED}_{entry_id}_{store_id}",
         config_entry_id=entry_id,
-        is_fixable=False,
+        is_fixable=True,
         is_persistent=True,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_AUTH_EXPIRED,
-        translation_placeholders={"store": STORE_LABELS.get(store_id, store_id)},
+        translation_placeholders={"store": store_label},
+        data={
+            "entry_id": entry_id,
+            "store_id": store_id,
+            "store": store_label,
+            "error": error,
+        },
     )
 
 
@@ -72,6 +82,82 @@ def create_legacy_addon_issue(hass: HomeAssistant, entry_id: str, slug: str) -> 
 def clear_legacy_addon_issue(hass: HomeAssistant, entry_id: str) -> None:
     """Clear the legacy add-on repair issue."""
     ir.async_delete_issue(hass, DOMAIN, f"{ISSUE_LEGACY_ADDON_RUNNING}_{entry_id}")
+
+
+class StoreAuthExpiredRepairFlow(RepairsFlow):
+    """Actionable fix flow for expired or missing store authentication."""
+
+    async def async_step_init(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Show remediation menu for the affected store."""
+        data = self.data or {}
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["retry", "reauth", "dismiss"],
+            description_placeholders={
+                "store": str(data.get("store") or data.get("store_id") or "Store"),
+                "error": str(data.get("error") or "Session missing or expired."),
+            },
+        )
+
+    async def async_step_retry(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Refresh coordinator and clear the repair if the store validates."""
+        data = self.data or {}
+        entry_id = str(data.get("entry_id", ""))
+        store_id = str(data.get("store_id", ""))
+        coord = self.hass.data.get(DOMAIN, {}).get(entry_id)
+        if coord is not None:
+            await coord.async_request_refresh()
+            store_state = (coord.data or {}).get("stores", {}).get(store_id, {})
+            if store_state.get("authenticated"):
+                clear_auth_expired_issue(self.hass, entry_id, store_id)
+                return self.async_create_entry(data={})
+            return self.async_show_form(
+                step_id="retry",
+                data_schema=vol.Schema({}),
+                errors={"base": "still_expired"},
+                description_placeholders={
+                    "store": str(data.get("store") or store_id),
+                    "error": str(store_state.get("auth_error") or "Still unauthenticated."),
+                },
+            )
+        if entry_id and store_id:
+            clear_auth_expired_issue(self.hass, entry_id, store_id)
+        return self.async_create_entry(data={})
+
+    async def async_step_reauth(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Open re-auth / store configuration for the affected config entry."""
+        data = self.data or {}
+        entry_id = str(data.get("entry_id", ""))
+        entry = self.hass.config_entries.async_get_entry(entry_id) if entry_id else None
+        if entry is not None and hasattr(entry, "async_start_reauth"):
+            entry.async_start_reauth(self.hass)
+            return self.async_create_entry(data={})
+        if user_input is not None:
+            return self.async_create_entry(data={})
+        return self.async_show_form(
+            step_id="reauth",
+            data_schema=vol.Schema({}),
+            description_placeholders={
+                "store": str(data.get("store") or data.get("store_id") or "Store"),
+            },
+        )
+
+    async def async_step_dismiss(
+        self, user_input: dict[str, Any] | None = None
+    ) -> RepairsFlowResult:
+        """Dismiss the auth repair issue without deleting credentials."""
+        data = self.data or {}
+        entry_id = str(data.get("entry_id", ""))
+        store_id = str(data.get("store_id", ""))
+        if entry_id and store_id:
+            clear_auth_expired_issue(self.hass, entry_id, store_id)
+        return self.async_create_entry(data={})
 
 
 class LegacyAddonMigrationFlow(RepairsFlow):
@@ -116,4 +202,7 @@ async def async_create_fix_flow(
     hass: HomeAssistant, issue_id: str, data: dict[str, Any] | None
 ) -> RepairsFlow:
     """Create repair fix flow for GamesFree."""
+    del hass, data
+    if issue_id.startswith(f"{ISSUE_AUTH_EXPIRED}_"):
+        return StoreAuthExpiredRepairFlow()
     return LegacyAddonMigrationFlow()

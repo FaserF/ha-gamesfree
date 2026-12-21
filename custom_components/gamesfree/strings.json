@@ -260,7 +260,30 @@
   "issues": {
     "auth_expired": {
       "title": "{store} authentication expired",
-      "description": "Your session or cookies for {store} are missing or expired. Open the GamesFree sidebar panel or Integration Options to update your credentials."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Fix {store} authentication",
+            "description": "Your session or cookies for {store} are missing or expired ({error}). Choose how to resolve this:",
+            "menu_options": {
+              "retry": "Re-check connection & clear if fixed",
+              "reauth": "Reconnect {store} account",
+              "dismiss": "Dismiss this repair"
+            }
+          },
+          "retry": {
+            "title": "Retry {store} authentication",
+            "description": "{store} is still unauthenticated ({error}). Reconnect via the GamesFree panel (**Games & Accounts → Stores & Accounts**) and try again."
+          },
+          "reauth": {
+            "title": "Reconnect {store}",
+            "description": "Open the **GamesFree** sidebar panel → **Games & Accounts → Stores & Accounts → {store} → Connect** to sign in again."
+          }
+        },
+        "error": {
+          "still_expired": "Authentication is still expired. Please reconnect the account first."
+        }
+      }
     },
     "legacy_addon_running": {
       "title": "Legacy add-on ({slug}) is still running",

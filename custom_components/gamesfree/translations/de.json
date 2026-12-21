@@ -260,7 +260,30 @@
   "issues": {
     "auth_expired": {
       "title": "{store} Authentifizierung abgelaufen",
-      "description": "Die Session oder Cookies für {store} fehlen oder sind abgelaufen. Öffne das GamesFree-Panel in der Seitenleiste oder die Integrations-Optionen, um die Zugangsdaten zu aktualisieren."
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "{store}-Anmeldung beheben",
+            "description": "Die Session oder Cookies für {store} fehlen oder sind abgelaufen ({error}). Wähle eine Aktion:",
+            "menu_options": {
+              "retry": "Verbindung erneut prüfen & Repair schließen",
+              "reauth": "{store}-Konto neu verbinden",
+              "dismiss": "Hinweis verwerfen"
+            }
+          },
+          "retry": {
+            "title": "{store}-Anmeldung erneut prüfen",
+            "description": "{store} ist weiterhin nicht angemeldet ({error}). Verbinde das Konto im GamesFree-Panel (**Games & Accounts → Stores & Accounts**) neu."
+          },
+          "reauth": {
+            "title": "{store} neu verbinden",
+            "description": "Öffne das **GamesFree**-Seitenleisten-Panel → **Games & Accounts → Stores & Accounts → {store} → Connect**, um dich neu anzumelden."
+          }
+        },
+        "error": {
+          "still_expired": "Die Anmeldung ist weiterhin abgelaufen. Bitte verbinde das Konto zuerst neu."
+        }
+      }
     },
     "legacy_addon_running": {
       "title": "Veraltetes Add-on ({slug}) läuft noch",

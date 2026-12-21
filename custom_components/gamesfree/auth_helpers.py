@@ -570,7 +570,7 @@ async def steam_refresh_cookies(
     return creds
 
 
-from .auth_guides import (  # noqa: E402
+from .auth_guides import (  # noqa: E402, I001
     auth_guide_text as _auth_guide_text,
     get_epic_fallback_credentials,
     persist_refreshed_credentials,

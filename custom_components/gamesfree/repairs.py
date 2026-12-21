@@ -121,7 +121,9 @@ class StoreAuthExpiredRepairFlow(RepairsFlow):
                 errors={"base": "still_expired"},
                 description_placeholders={
                     "store": str(data.get("store") or store_id),
-                    "error": str(store_state.get("auth_error") or "Still unauthenticated."),
+                    "error": str(
+                        store_state.get("auth_error") or "Still unauthenticated."
+                    ),
                 },
             )
         if entry_id and store_id:

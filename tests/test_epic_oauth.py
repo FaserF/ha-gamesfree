@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, MagicMock
 from custom_components.gamesfree.auth_helpers import (
     EPIC_OAUTH_VERIFY_URL,
     exchange_epic_code_detailed,
+    extract_epic_auth_code,
 )
 from custom_components.gamesfree.const import STORE_EPIC
 from custom_components.gamesfree.stores.base import FreeGame
@@ -131,3 +132,26 @@ async def test_epic_web_cookie_fallback_runs_preview_then_confirm() -> None:
     assert session.post.call_count == 2
     assert session.post.call_args_list[0].args[0] == EPIC_PURCHASE_PREVIEW_URL
     assert session.post.call_args_list[1].args[0] == EPIC_PURCHASE_CONFIRM_URL
+
+
+def test_extract_epic_auth_code_full_and_broken_json() -> None:
+    """extract_epic_auth_code must handle full JSON, broken OCR JSON, and redirect URLs."""
+    dummy = "b" * 32
+    full_json = (
+        '{"warning":"Do not share","redirectUrl":"https://localhost/authorize?code='
+        + dummy
+        + '","authorizationCode":"'
+        + dummy
+        + '","exchangeCode":null,"sid":null}'
+    )
+    assert extract_epic_auth_code(full_json) == dummy
+    broken_ocr = (
+        '{"redirectUrl":"https://localhost/] uthorize code='
+        + dummy
+        + '", "authorizationCode":"'
+        + dummy
+        + '"}'
+    )
+    assert extract_epic_auth_code(broken_ocr) == dummy
+    assert extract_epic_auth_code(f"https://www.epicgames.com/id/api/redirect?code={dummy}") == dummy
+    assert extract_epic_auth_code(dummy) == dummy

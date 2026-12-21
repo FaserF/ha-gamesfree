@@ -159,6 +159,7 @@ describe("gamesfree-panel", () => {
 
     expect(el.shadowRoot?.textContent).toContain("Settings");
     expect(el.shadowRoot?.querySelector(".ha-dock-action.active")).not.toBeNull();
+    expect(el.shadowRoot?.querySelector(".ha-nav-strip button.active")).toBeNull();
     el.remove();
     window.history.replaceState({}, "", "/");
   });

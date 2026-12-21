@@ -734,6 +734,22 @@ export class GamesFreePanel extends HaPanelBase {
       oldSvg.innerHTML =
         '<path d="M7.97 16L5 19c-.74.74-2 .22-2-.83V10c0-3.31 2.69-6 6-6h6c3.31 0 6 2.69 6 6v8.17c0 1.05-1.26 1.57-2 .83l-2.97-3H7.97zM7 9v2h2v2h2v-2h2V9h-2V7H9v2H7zm9.5 1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm2-2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>';
     }
+    this._syncNavHighlight();
+  }
+
+  protected override updated(changed: Map<string, unknown>): void {
+    super.updated(changed);
+    this._syncNavHighlight();
+  }
+
+  private _syncNavHighlight(): void {
+    // On older @faserf/ha-ui builds, Overview stays marked active while Settings is open.
+    if (this._tab === "system") {
+      this.shadowRoot?.querySelectorAll(".ha-nav-strip button.active").forEach((btn) => {
+        btn.classList.remove("active");
+        btn.setAttribute("aria-current", "false");
+      });
+    }
   }
 
   protected override renderHomeSection(): TemplateResult | typeof nothing {

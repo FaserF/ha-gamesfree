@@ -56,6 +56,8 @@ STEAM_FINALIZE_URL = "https://login.steampowered.com/jwt/finalizelogin"
 STEAM_REFERER = "https://steamcommunity.com/"
 
 _HEX_CODE_RE = re.compile(r"\b([a-fA-F0-9]{32})\b")
+_JSON_AUTH_CODE_RE = re.compile(r'"(?:authorizationCode|code|exchangeCode)"\s*:\s*"([a-fA-F0-9]{32})"')
+_URL_CODE_RE = re.compile(r"code=([a-fA-F0-9]{32})")
 
 
 def qr_to_svg_data_uri(data: str) -> str:
@@ -67,19 +69,37 @@ def qr_to_svg_data_uri(data: str) -> str:
 
 
 def extract_epic_auth_code(raw: str) -> str:
-    """Extract an Epic Games authorizationCode from raw code, JSON, or redirect URL."""
+    """Extract an Epic Games authorizationCode from raw code, full/partial JSON, or redirect URL."""
     text = raw.strip()
     if not text:
         return ""
-    if text.startswith("{"):
+    if "{" in text and "}" in text:
+        start = text.find("{")
+        end = text.rfind("}") + 1
         try:
-            data = json.loads(text)
+            data = json.loads(text[start:end])
             if isinstance(data, dict):
-                code = str(data.get("authorizationCode") or data.get("code") or "").strip()
+                code = str(
+                    data.get("authorizationCode")
+                    or data.get("code")
+                    or data.get("exchangeCode")
+                    or ""
+                ).strip()
                 if code:
                     return code
+                redirect_val = str(data.get("redirectUrl") or "").strip()
+                if "code=" in redirect_val:
+                    m = _URL_CODE_RE.search(redirect_val)
+                    if m:
+                        return m.group(1)
         except json.JSONDecodeError:
             pass
+    json_match = _JSON_AUTH_CODE_RE.search(text)
+    if json_match:
+        return json_match.group(1)
+    url_match = _URL_CODE_RE.search(text)
+    if url_match:
+        return url_match.group(1)
     if "code=" in text:
         parsed = urlparse(text)
         qs = parse_qs(parsed.query)

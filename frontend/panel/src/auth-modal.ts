@@ -49,6 +49,20 @@ function renderAccountMeta(state: AuthModalState, cb: AuthModalCallbacks): Templ
   `;
 }
 
+const EPIC_REDIRECT_DIRECT_URL =
+  "https://www.epicgames.com/id/api/redirect?clientId=34a02cf8f4414e29b15921876da36f9a&responseType=code";
+
+function detectEpicCode(raw: string): string {
+  const text = raw.trim();
+  if (!text) return "";
+  const jsonMatch = text.match(/"(?:authorizationCode|code|exchangeCode)"\s*:\s*"([a-fA-F0-9]{32})"/);
+  if (jsonMatch) return jsonMatch[1];
+  const urlMatch = text.match(/code=([a-fA-F0-9]{32})/);
+  if (urlMatch) return urlMatch[1];
+  const hexMatch = text.match(/\b([a-fA-F0-9]{32})\b/);
+  return hexMatch ? hexMatch[1] : "";
+}
+
 function renderOAuthBody(
   store: string,
   state: AuthModalState,
@@ -57,8 +71,9 @@ function renderOAuthBody(
 ): TemplateResult {
   const loginUrl = status?.oauth_urls?.[store] || "";
   const isEpic = store === "epic" || store === "unreal";
+  const detectedCode = isEpic ? detectEpicCode(state.oauthCode) : "";
   const step2Hint = isEpic
-    ? "Paste the authorizationCode or the full JSON shown after signing in:"
+    ? "Paste the entire JSON response, redirect URL, or raw 32-char authorizationCode:"
     : "After redirect to the blank embed.gog.com page, copy the full URL from your address bar and paste it here:";
 
   return html`
@@ -66,37 +81,58 @@ function renderOAuthBody(
       <div class="gf-step-num">Step 1</div>
       <div class="gf-step-body">
         <p class="ha-ui-muted">Sign in with your ${state.label} account in a new browser tab.</p>
-        ${loginUrl
-          ? html`
-              <a
-                class="ha-ui-btn primary"
-                href=${loginUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                @click=${(e: Event) => e.stopPropagation()}
-              >
-                Open ${isEpic ? "Epic Games" : "GOG"} Login ↗
-              </a>
-            `
-          : html`<span class="gf-banner warn">Login URL unavailable — refresh status and try again.</span>`}
+        <div class="gf-actions">
+          ${loginUrl
+            ? html`
+                <a
+                  class="ha-ui-btn primary"
+                  href=${loginUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  @click=${(e: Event) => e.stopPropagation()}
+                >
+                  Open ${isEpic ? "Epic Games" : "GOG"} Login ↗
+                </a>
+              `
+            : html`<span class="gf-banner warn">Login URL unavailable — refresh status and try again.</span>`}
+          ${isEpic
+            ? html`
+                <a
+                  class="ha-ui-btn"
+                  href=${EPIC_REDIRECT_DIRECT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  @click=${(e: Event) => e.stopPropagation()}
+                >
+                  Already signed in? Get Code JSON ↗
+                </a>
+              `
+            : nothing}
+        </div>
       </div>
     </div>
     <div class="gf-step-box">
       <div class="gf-step-num">Step 2</div>
       <div class="gf-step-body">
         <p class="ha-ui-muted">${step2Hint}</p>
-        <input
+        <textarea
           class="ha-cfg-input"
-          type="text"
+          rows="3"
           .value=${state.oauthCode}
-          placeholder=${isEpic ? "e.g. a1b2c3d4... or {\"authorizationCode\":...}" : "https://embed.gog.com/on_login_success?code=..."}
-          @input=${(e: Event) => cb.onUpdate({ oauthCode: (e.target as HTMLInputElement).value })}
-        />
+          placeholder=${isEpic ? '{"authorizationCode":"..."} or code=... or 32-char hex' : "https://embed.gog.com/on_login_success?code=..."}
+          @input=${(e: Event) => cb.onUpdate({ oauthCode: (e.target as HTMLTextAreaElement).value })}
+        ></textarea>
+        ${isEpic && detectedCode
+          ? html`<div class="gf-banner info"><span>${renderStatusPill("Code detected", "pos")} <code>${detectedCode.slice(0, 6)}…${detectedCode.slice(-4)}</code></span></div>`
+          : nothing}
         <button
           type="button"
           class="ha-ui-btn primary"
           ?disabled=${state.busy || !state.oauthCode.trim()}
-          @click=${() => cb.onSubmitOAuth()}
+          @click=${(e: Event) => {
+            e.stopPropagation();
+            cb.onSubmitOAuth();
+          }}
         >
           ${state.busy ? "Validating..." : `Connect ${state.label}`}
         </button>

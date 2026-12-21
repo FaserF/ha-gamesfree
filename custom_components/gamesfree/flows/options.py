@@ -20,10 +20,10 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .auth_helpers import (
+from ..auth_helpers import (
     auth_guide_text as _auth_guide_text,
 )
-from .auth_helpers import (
+from ..auth_helpers import (
     exchange_epic_code,
     exchange_epic_for_fab_session,
     exchange_gog_code,
@@ -35,8 +35,8 @@ from .auth_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
-from .const import (
+from ..config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from ..const import (
     ALL_STORES,
     CONF_ACCOUNTS,
     CONF_AUTO_CLAIM,
@@ -56,8 +56,8 @@ from .const import (
     STORE_STEAM,
     STORE_UNREAL,
 )
-from .migration import detect_legacy_addon, stop_legacy_addon
-from .stores import create_store_client
+from ..migration import detect_legacy_addon, stop_legacy_addon
+from ..stores import create_store_client
 
 
 def _store_options() -> list[SelectOptionDict]:

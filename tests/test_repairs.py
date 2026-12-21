@@ -44,7 +44,9 @@ def test_create_auth_expired_issue_is_fixable() -> None:
     repairs = _load_repairs_module()
     hass = MagicMock()
     with patch.object(repairs.ir, "async_create_issue") as mock_create:
-        repairs.create_auth_expired_issue(hass, "entry1", "steam", error="Cookie expired")
+        repairs.create_auth_expired_issue(
+            hass, "entry1", "steam", error="Cookie expired"
+        )
     mock_create.assert_called_once()
     kwargs = mock_create.call_args.kwargs
     assert kwargs["is_fixable"] is True
@@ -58,8 +60,12 @@ async def test_async_create_fix_flow_routes_auth_and_legacy() -> None:
     """async_create_fix_flow must dispatch auth_expired and legacy_addon issues properly."""
     repairs = _load_repairs_module()
     hass = MagicMock()
-    auth_flow = await repairs.async_create_fix_flow(hass, f"{ISSUE_AUTH_EXPIRED}_e1_steam", {})
-    legacy_flow = await repairs.async_create_fix_flow(hass, f"{ISSUE_LEGACY_ADDON_RUNNING}_e1", {})
+    auth_flow = await repairs.async_create_fix_flow(
+        hass, f"{ISSUE_AUTH_EXPIRED}_e1_steam", {}
+    )
+    legacy_flow = await repairs.async_create_fix_flow(
+        hass, f"{ISSUE_LEGACY_ADDON_RUNNING}_e1", {}
+    )
     assert isinstance(auth_flow, repairs.StoreAuthExpiredRepairFlow)
     assert isinstance(legacy_flow, repairs.LegacyAddonMigrationFlow)
 

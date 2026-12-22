@@ -88,7 +88,9 @@ async def test_epic_fetch_and_claim() -> None:
         return_value=_mock_response(200, text_data='{"syncToken":"ok"}')
     )
 
-    client = create_store_client(STORE_EPIC, session, {"token": "epic_tok"})
+    client = create_store_client(
+        STORE_EPIC, session, {"token": "epic_tok", "account_id": "acc-1"}
+    )
     games = await client.fetch_free_games()
     assert len(games) == 1
     assert games[0].title == "Test Epic Game"

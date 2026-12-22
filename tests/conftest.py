@@ -49,6 +49,7 @@ if "segno" not in sys.modules:
             qr = MagicMock()
             qr.svg_inline.return_value = "<svg/>"
             qr.svg_data_uri.return_value = "data:image/svg+xml;base64,PHN2Zy8+"
+            qr.save.side_effect = lambda buf, **_kw: buf.write(b"\x89PNG\r\n\x1a\n")
             return qr
 
         _segno_mod.make = _fake_make_qr  # type: ignore[attr-defined]

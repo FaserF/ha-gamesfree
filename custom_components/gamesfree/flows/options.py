@@ -278,7 +278,6 @@ async def _resolve_native_auth(
     return ({"cookie": cookie} if cookie else {}), None
 
 
-
 class GamesFreeOptionsFlow(BaseOptionsFlow):
     """Handle GamesFree options with menu for general settings and store logins."""
 

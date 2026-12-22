@@ -475,5 +475,4 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
         return GamesFreeOptionsFlow()
 
 
-
 from .flows.options import GamesFreeOptionsFlow  # noqa: E402, F401

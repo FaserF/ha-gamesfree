@@ -7,8 +7,8 @@ from typing import Any
 
 import voluptuous as vol
 from croniter import croniter
-from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
@@ -35,7 +35,7 @@ from ..auth_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-from ..config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from ..config_flow_base import BaseOptionsFlow
 from ..const import (
     ALL_STORES,
     CONF_ACCOUNTS,
@@ -43,7 +43,6 @@ from ..const import (
     CONF_BROWSERLESS_URL,
     CONF_CREDENTIALS,
     CONF_CRON_SCHEDULE,
-    CONF_MIGRATED_FROM_ADDON,
     CONF_NOTIFY_SERVICE,
     CONF_SHOW_PANEL,
     CONF_STORES,
@@ -56,7 +55,6 @@ from ..const import (
     STORE_STEAM,
     STORE_UNREAL,
 )
-from ..migration import detect_legacy_addon, stop_legacy_addon
 from ..stores import create_store_client
 
 

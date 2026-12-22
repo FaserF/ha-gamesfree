@@ -27,7 +27,6 @@ from .auth_helpers import (
     exchange_epic_code,
     exchange_epic_for_fab_session,
     exchange_gog_code,
-    get_epic_fallback_credentials,
     steam_credentials_start,
     steam_poll_and_finalize,
     steam_qr_start,
@@ -35,10 +34,9 @@ from .auth_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from .config_flow_base import BaseConfigFlow
 from .const import (
     ALL_STORES,
-    CONF_ACCOUNTS,
     CONF_AUTO_CLAIM,
     CONF_BROWSERLESS_URL,
     CONF_CREDENTIALS,

@@ -34,8 +34,8 @@ from .auth_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-from .config_flow_base import BaseConfigFlow
-from .const import (
+from .config_flow_base import BaseConfigFlow  # noqa: E402
+from .const import (  # noqa: E402
     ALL_STORES,
     CONF_AUTO_CLAIM,
     CONF_BROWSERLESS_URL,
@@ -54,8 +54,8 @@ from .const import (
     STORE_STEAM,
     STORE_UNREAL,
 )
-from .migration import detect_legacy_addon, stop_legacy_addon
-from .stores import create_store_client
+from .migration import detect_legacy_addon, stop_legacy_addon  # noqa: E402
+from .stores import create_store_client  # noqa: E402
 
 
 def _store_options() -> list[SelectOptionDict]:

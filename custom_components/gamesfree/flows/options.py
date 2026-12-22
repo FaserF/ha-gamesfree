@@ -35,8 +35,8 @@ from ..auth_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-from ..config_flow_base import BaseOptionsFlow
-from ..const import (
+from ..config_flow_base import BaseOptionsFlow  # noqa: E402
+from ..const import (  # noqa: E402
     ALL_STORES,
     CONF_ACCOUNTS,
     CONF_AUTO_CLAIM,
@@ -55,7 +55,7 @@ from ..const import (
     STORE_STEAM,
     STORE_UNREAL,
 )
-from ..stores import create_store_client
+from ..stores import create_store_client  # noqa: E402
 
 
 def _store_options() -> list[SelectOptionDict]:

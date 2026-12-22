@@ -179,9 +179,15 @@ async def test_prime_browserless_gate_and_login() -> None:
 async def test_resolve_native_auth_paths() -> None:
     """Test _resolve_native_auth for Unreal epic_link, Prime disabled, and Steam QR pending."""
     fake_hass = MagicMock()
-    with patch(
-        "custom_components.gamesfree.config_flow.async_get_clientsession",
-        return_value=MagicMock(),
+    with (
+        patch(
+            "custom_components.gamesfree.config_flow.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+        patch(
+            "custom_components.gamesfree.config_flow.exchange_epic_for_fab_session",
+            AsyncMock(return_value={"ok": True, "credentials": {"token": "epic_tok"}}),
+        ),
     ):
         creds, err = await _resolve_native_auth(
             fake_hass,

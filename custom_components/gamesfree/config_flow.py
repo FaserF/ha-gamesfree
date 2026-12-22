@@ -27,7 +27,6 @@ from .auth_helpers import (
     exchange_epic_code,
     exchange_epic_for_fab_session,
     exchange_gog_code,
-    get_epic_fallback_credentials,
     steam_credentials_start,
     steam_poll_and_finalize,
     steam_qr_start,
@@ -35,10 +34,9 @@ from .auth_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
-from .const import (
+from .config_flow_base import BaseConfigFlow  # noqa: E402
+from .const import (  # noqa: E402
     ALL_STORES,
-    CONF_ACCOUNTS,
     CONF_AUTO_CLAIM,
     CONF_BROWSERLESS_URL,
     CONF_CREDENTIALS,
@@ -56,8 +54,8 @@ from .const import (
     STORE_STEAM,
     STORE_UNREAL,
 )
-from .migration import detect_legacy_addon, stop_legacy_addon
-from .stores import create_store_client
+from .migration import detect_legacy_addon, stop_legacy_addon  # noqa: E402
+from .stores import create_store_client  # noqa: E402
 
 
 def _store_options() -> list[SelectOptionDict]:
@@ -473,7 +471,6 @@ class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
         """Return the options flow."""
         return GamesFreeOptionsFlow()
-
 
 
 from .flows.options import GamesFreeOptionsFlow  # noqa: E402, F401

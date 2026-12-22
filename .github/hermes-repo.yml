@@ -1,0 +1,32 @@
+line_limit:
+  exclude:
+  - path: custom_components/gamesfree/static/panel/gamesfree-panel.js
+    reason: legacy pre-v8 file pending modular split
+  - path: scripts/fleet_template_sync.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/panel/src/index.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/gamesfree/auth_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: scripts/openhands_resolver.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/gamesfree/api.py
+    reason: legacy pre-v8 file pending modular split
+  - path: scripts/template_sync_lib.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/gamesfree/coordinator.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/gamesfree/config_flow_introspection.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/overview-view.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/chat.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/gamesfree/config_flow_helpers.py
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/gamesfree/config_flow_base.py
+    reason: legacy pre-v8 file pending modular split
+  - path: frontend/shared/ha-ui/panel-shell/styles.ts
+    reason: legacy pre-v8 file pending modular split
+  - path: custom_components/gamesfree/flows/options.py
+    reason: legacy pre-v8 file pending modular split

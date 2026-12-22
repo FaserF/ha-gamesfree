@@ -7,8 +7,8 @@ from typing import Any
 
 import voluptuous as vol
 from croniter import croniter
-from homeassistant.config_entries import ConfigEntry, ConfigFlowResult, OptionsFlow
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.config_entries import ConfigFlowResult
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     SelectOptionDict,
@@ -35,15 +35,14 @@ from ..auth_helpers import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-from ..config_flow_base import BaseConfigFlow, BaseOptionsFlow
-from ..const import (
+from ..config_flow_base import BaseOptionsFlow  # noqa: E402
+from ..const import (  # noqa: E402
     ALL_STORES,
     CONF_ACCOUNTS,
     CONF_AUTO_CLAIM,
     CONF_BROWSERLESS_URL,
     CONF_CREDENTIALS,
     CONF_CRON_SCHEDULE,
-    CONF_MIGRATED_FROM_ADDON,
     CONF_NOTIFY_SERVICE,
     CONF_SHOW_PANEL,
     CONF_STORES,
@@ -56,8 +55,7 @@ from ..const import (
     STORE_STEAM,
     STORE_UNREAL,
 )
-from ..migration import detect_legacy_addon, stop_legacy_addon
-from ..stores import create_store_client
+from ..stores import create_store_client  # noqa: E402
 
 
 def _store_options() -> list[SelectOptionDict]:
@@ -276,7 +274,6 @@ async def _resolve_native_auth(
         return {"email": email, "username": email, "password": pw, "otp": otp}, None
 
     return ({"cookie": cookie} if cookie else {}), None
-
 
 
 class GamesFreeOptionsFlow(BaseOptionsFlow):

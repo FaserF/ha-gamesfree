@@ -109,12 +109,18 @@ class WorkflowPermissionsTests(unittest.TestCase):
                     )
 
     def test_reusable_release_verifies_hacs_manifest_version(self) -> None:
-        txt = (WF_DIR / "reusable-release.yml").read_text(encoding="utf-8")
+        p = WF_DIR / "reusable-release.yml"
+        if not p.exists():
+            self.skipTest("reusable-release.yml lives in FaserF/repo-template")
+        txt = p.read_text(encoding="utf-8")
         self.assertIn("ref: ${{ inputs.tag_name || '' }}", txt)
         self.assertIn("Manifest version mismatch", txt)
 
     def test_reusable_triage_version_regex_avoids_words(self) -> None:
-        txt = (WF_DIR / "reusable-issue-triage.yml").read_text(encoding="utf-8")
+        p = WF_DIR / "reusable-issue-triage.yml"
+        if not p.exists():
+            self.skipTest("reusable-issue-triage.yml lives in FaserF/repo-template")
+        txt = p.read_text(encoding="utf-8")
         self.assertNotIn(r"([\w\.\-]+)", txt)
         self.assertIn(r"(v?\d+\.\d+", txt)
         self.assertIn(r"-\s*\[[xX]\]", txt)

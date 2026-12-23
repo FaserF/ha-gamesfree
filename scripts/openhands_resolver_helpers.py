@@ -331,9 +331,9 @@ def fetch_failed_run_logs(repo: str, failed_run_id: str, token: str) -> str:
                     ]
                     chosen = important[-25:] if important else lines[-40:]
                     log_tail = "\n".join(chosen)[-2000:]
-                except urllib.error.URLError, OSError:
+                except (urllib.error.URLError, OSError):
                     log_tail = "(unable to fetch job log)"
             snippets.append(f"{header}\n{log_tail}".strip())
         return "\n\n".join(snippets)[-5000:]
-    except urllib.error.URLError, json.JSONDecodeError, OSError:
+    except (urllib.error.URLError, json.JSONDecodeError, OSError):
         return ""

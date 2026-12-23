@@ -116,7 +116,7 @@ class UnrealStoreClient(StoreClient):
                         if uname and self._credentials.get("username") != uname:
                             self._credentials["username"] = uname
                             self._credentials["_refreshed"] = True
-                    except ValueError, aiohttp.ContentTypeError:
+                    except (ValueError, aiohttp.ContentTypeError):
                         pass
                     self.last_error = ""
                     return True

@@ -170,7 +170,7 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
             p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
         ):
             kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         pass
     await panel_custom.async_register_panel(hass, **kwargs)  # type: ignore[arg-type]
 

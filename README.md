@@ -44,7 +44,6 @@ Home Assistant custom integration to automatically track and claim free games fr
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-gamesfree`
 - **HA Domain:** `gamesfree` (`cloud_polling`)
-- **Detected CLI Flags:** 5 option(s)
 
 ## 📋 Prerequisites
 
@@ -96,7 +95,7 @@ Home Assistant custom integration to automatically track and claim free games fr
 - `cannot_connect`: Failed to connect. Please check host, network, or service availability.
 - `epic_not_configured`: Epic Games account is not connected yet. Connect Epic Games first or choose Separate Epic Login.
 - `invalid_auth`: Authentication failed. Please verify your code or credentials.
-- `invalid_cron`: Invalid cron expression (expected 5 fields, e.g. '10 17 ** 4').
+- `invalid_cron`: Invalid cron expression (expected 5 fields, e.g. `10 17 * * 4`).
 - `invalid_url`: Invalid URL format.
 - `no_results`: No matching results found. Please adjust your search.
 - `privacy_required`: Please confirm the data processing notice to continue.

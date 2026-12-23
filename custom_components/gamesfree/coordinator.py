@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -249,12 +250,13 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             games: list[FreeGame] = []
             error_msg = ""
             try:
-                games = await client.fetch_free_games()
+                async with asyncio.timeout(25):
+                    games = await client.fetch_free_games()
             except Exception as err:
                 error_msg = (
                     f"{type(err).__name__}: {err}" if str(err) else type(err).__name__
                 )
-                _LOGGER.warning("Failed to fetch %s games: %s", store_id, error_msg)
+                _LOGGER.debug("Failed to fetch %s games: %s", store_id, error_msg)
 
             store_authenticated = False
             store_has_creds = False

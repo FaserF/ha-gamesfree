@@ -116,6 +116,15 @@
           "auth_gog": "Login: GOG",
           "auth_steam": "Login: Steam",
           "auth_unreal": "Login: Unreal Engine / Fab"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       },
       "general": {

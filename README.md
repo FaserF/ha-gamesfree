@@ -76,6 +76,8 @@ Home Assistant custom integration to automatically track and claim free games fr
 | `username` | `config:auth_steam, options:auth_steam, options:auth_submit` | `string/auto` | Steam Username (for Password login) |
 | `guard_code` | `config:auth_steam, options:auth_steam, options:auth_submit` | `string/auto` | Steam Guard 2FA Code (if prompted) |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `account_id` | `options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `option` | Account ID (e.g. default, alt) |
 | `account_label` | `options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `option` | Account Display Name |
 

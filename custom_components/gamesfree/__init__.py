@@ -41,6 +41,7 @@ PLATFORMS: list[Platform] = [
     Platform.SWITCH,
     Platform.BUTTON,
     Platform.CALENDAR,
+    Platform.UPDATE,
 ]
 
 _LOGGER = logging.getLogger(__name__)

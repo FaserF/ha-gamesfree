@@ -35,12 +35,77 @@ Home Assistant custom integration to automatically track and claim free games fr
 [🛡️ Security](https://faserf.github.io/ha-gamesfree/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-## ✨ Features
+<!-- readme:auto-start -->
 
-- Automatically tracks and claims free games across Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.
-- Unified HA-UI Web Panel with dynamic entity overview, multi-step settings with info buttons, and documentation.
-<!-- readme:custom-end -->
+## 🏗️ Architecture Overview
+
+Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab. (`v0.1.0`)
+
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-gamesfree`
+- **HA Domain:** `gamesfree` (`cloud_polling`)
+- **Detected CLI Flags:** 5 option(s)
+
+## 📋 Prerequisites
+
+- Home Assistant `2026.12.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
+
+## 🚀 Quickstart
+
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/gamesfree` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **GamesFree**.
+
+## ⚙️ Configuration
+
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `stores` | `config:user, options:general` | `string/auto` | Enabled stores |
+| `auto_claim` | `config:user, options:general, options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `string/auto` | Enable automatic claiming |
+| `cron_schedule` | `config:user, options:general` | `string/auto` | Claim schedule (cron expression) |
+| `browserless_url` | `config:user, options:general` | `string/auto` | Optional Browserless/Playwright URL |
+| `notify_service` | `config:user, options:general` | `string/auto` | Optional notification service (e.g. notify.mobile_app_pixel) |
+| `show_panel` | `config:user, options:general` | `string/auto` | Show GamesFree in Home Assistant sidebar |
+| `configure_auth_now` | `config:user` | `string/auto` | Configure store logins right now |
+| `auth_method` | `config:auth_epic, config:auth_prime, config:auth_gog, config:auth_steam, config:auth_unreal, options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `string/auto` | Login Method |
+| `oauth_code` | `config:auth_epic, config:auth_gog, config:auth_unreal, options:auth_epic, options:auth_gog, options:auth_unreal, options:auth_submit` | `string/auto` | Epic Authorization Code (or JSON) |
+| `cookie` | `config:auth_epic, config:auth_prime, config:auth_gog, config:auth_steam, config:auth_unreal, options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal, options:auth_submit` | `string/auto` | Advanced: Manual Cookie Header (optional) |
+| `email` | `config:auth_prime, options:auth_prime, options:auth_submit` | `string/auto` | Amazon Email |
+| `password` | `config:auth_prime, config:auth_steam, options:auth_prime, options:auth_steam, options:auth_submit` | `string/auto` | Password |
+| `otp` | `config:auth_prime, options:auth_prime, options:auth_submit` | `string/auto` | 2FA / OTP Code (optional) |
+| `username` | `config:auth_steam, options:auth_steam, options:auth_submit` | `string/auto` | Steam Username (for Password login) |
+| `guard_code` | `config:auth_steam, options:auth_steam, options:auth_submit` | `string/auto` | Steam Guard 2FA Code (if prompted) |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `account_id` | `options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `option` | Account ID (e.g. default, alt) |
+| `account_label` | `options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `option` | Account Display Name |
+
+## 🔌 Services & Endpoints
+
+**Home Assistant Services:** `gamesfree.claim_games`, `gamesfree.import_addon_data`, `gamesfree.refresh_games`, `gamesfree.set_account_auto_claim`
+
+## 🔗 Automatic FaserF Ecosystem Connectors
+
+| Connector | Protocol | Integration |
+| :--- | :--- | :--- |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
+
+## 🛠️ Troubleshooting
+
+- `browserless_required`: Amazon Prime Gaming requires a Browserless URL in Options (Amazon has no public OAuth/QR login).
+- `cannot_connect`: Failed to connect. Please check host, network, or service availability.
+- `epic_not_configured`: Epic Games account is not connected yet. Connect Epic Games first or choose Separate Epic Login.
+- `invalid_auth`: Authentication failed. Please verify your code or credentials.
+- `invalid_cron`: Invalid cron expression (expected 5 fields, e.g. '10 17 * * 4').
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `qr_expired`: QR code expired. A fresh QR code has been generated — please scan again.
+- `qr_pending`: QR code not scanned/confirmed yet. Scan it with the Steam Mobile App, then click Submit.
+- `steam_guard_required`: Please enter your Steam Guard 2FA code (or confirm in the Steam Mobile App) and click Submit.
+- `timeout`: Connection timed out. Please try again.
+
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->

@@ -21,6 +21,7 @@ readme:
   repo_name: ha-gamesfree
   banner:
     mode: capsule
+  mode: auto
 pages:
   enabled: true
 issue_templates:

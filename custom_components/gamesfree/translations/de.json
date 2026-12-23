@@ -72,7 +72,7 @@
       }
     },
     "error": {
-      "invalid_cron": "Ungültiger Cron-Ausdruck (5 Felder erwartet, z.B. '10 17 * * 4').",
+      "invalid_cron": "Ungültiger Cron-Ausdruck (5 Felder erwartet, z.B. `10 17 * * 4`).",
       "invalid_auth": "Anmeldung fehlgeschlagen. Bitte prüfe deinen Code oder deine Zugangsdaten.",
       "qr_pending": "QR-Code noch nicht gescannt/bestätigt. Scanne ihn mit der Steam Mobile App und klicke dann auf Weiter.",
       "qr_expired": "QR-Code abgelaufen. Ein neuer QR-Code wurde erzeugt — bitte erneut scannen.",

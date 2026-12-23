@@ -72,7 +72,7 @@
       }
     },
     "error": {
-      "invalid_cron": "Invalid cron expression (expected 5 fields, e.g. '10 17 * * 4').",
+      "invalid_cron": "Invalid cron expression (expected 5 fields, e.g. `10 17 * * 4`).",
       "invalid_auth": "Authentication failed. Please verify your code or credentials.",
       "qr_pending": "QR code not scanned/confirmed yet. Scan it with the Steam Mobile App, then click Submit.",
       "qr_expired": "QR code expired. A fresh QR code has been generated — please scan again.",

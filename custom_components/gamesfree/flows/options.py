@@ -20,6 +20,7 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
+from ..auth_guides import get_epic_fallback_credentials
 from ..auth_helpers import (
     auth_guide_text as _auth_guide_text,
 )
@@ -27,7 +28,6 @@ from ..auth_helpers import (
     exchange_epic_code,
     exchange_epic_for_fab_session,
     exchange_gog_code,
-    get_epic_fallback_credentials,
     steam_credentials_start,
     steam_poll_and_finalize,
     steam_qr_start,

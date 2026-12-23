@@ -1,3 +1,4 @@
+# ruff: noqa: E402
 """Extracted helpers (extra) for auth_helpers."""
 
 from __future__ import annotations

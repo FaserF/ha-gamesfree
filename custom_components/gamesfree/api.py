@@ -10,13 +10,13 @@ from homeassistant.components.http import HomeAssistantView
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .auth_guides import get_epic_fallback_credentials
 from .auth_helpers import (
     EPIC_OAUTH_LOGIN_URL,
     GOG_OAUTH_LOGIN_URL,
     exchange_epic_code_detailed,
     exchange_epic_for_fab_session,
     exchange_gog_code_detailed,
-    get_epic_fallback_credentials,
 )
 from .const import (
     ALL_STORES,
@@ -383,6 +383,7 @@ class GamesFreeAuthView(HomeAssistantView):
             )
         return self.json(payload)
 
+
 from .api_steam import (  # noqa: E402,F401
     GamesFreeAuthTestView,
     GamesFreeMigrateView,
@@ -391,4 +392,5 @@ from .api_steam import (  # noqa: E402,F401
     GamesFreeSteamPollView,
     GamesFreeSteamQRImageView,
     GamesFreeSteamQRView,
+    async_register_api_views,
 )

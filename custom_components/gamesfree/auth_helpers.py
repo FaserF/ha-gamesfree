@@ -425,6 +425,7 @@ async def exchange_epic_for_fab_session(
             ),
         }
 
+
 from .auth_helpers_extra import (  # noqa: E402,F401
     _gog_token_to_creds,
     auth_guide_text,

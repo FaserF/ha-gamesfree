@@ -23,8 +23,8 @@ Home Assistant custom integration to automatically track and claim free games fr
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [ðŸ“– Docs](https://faserf.github.io/ha-gamesfree/) | [âœ¨ Features](#-features) | [ðŸ“¦ Installation](#-installation) | [ðŸ› Issues](https://github.com/FaserF/ha-gamesfree/issues) |
-| [ðŸ  All HA Projects](https://fabiseitz.de/ha) | [ðŸ¤ Contributing](#-contributing) | [â¤ï¸ Support](#-support-this-project) | [ðŸ“„ License](#-license) |
+| [📖 Docs](https://faserf.github.io/ha-gamesfree/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-gamesfree/issues) |
+| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
@@ -32,12 +32,12 @@ Home Assistant custom integration to automatically track and claim free games fr
 
 > Browse the interactive documentation UI at **[https://faserf.github.io/ha-gamesfree/](https://faserf.github.io/ha-gamesfree/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
-[ðŸ›¡ï¸ Security](https://faserf.github.io/ha-gamesfree/security/)
+[🛡️ Security](https://faserf.github.io/ha-gamesfree/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 
-## ðŸ—ï¸ Architecture Overview
+## 🏗️ Architecture Overview
 
 Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab. (`v0.1.0`)
 
@@ -57,7 +57,7 @@ Home Assistant custom integration to automatically track and claim free games fr
 2. Restart Home Assistant.
 3. Go to **Settings → Devices & Services → Add Integration** and select **GamesFree**.
 
-## âš™ï¸ Configuration
+## ⚙️ Configuration
 
 | Key | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
@@ -90,7 +90,7 @@ Home Assistant custom integration to automatically track and claim free games fr
 | :--- | :--- | :--- |
 | **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
-## ðŸ› ï¸ Troubleshooting
+## 🛠️ Troubleshooting
 
 - `browserless_required`: Amazon Prime Gaming requires a Browserless URL in Options (Amazon has no public OAuth/QR login).
 - `cannot_connect`: Failed to connect. Please check host, network, or service availability.
@@ -124,7 +124,7 @@ Home Assistant custom integration to automatically track and claim free games fr
 <!-- readme:install-end -->
 
 <!-- readme:support-start -->
-## â¤ï¸ Support This Project
+## ❤️ Support This Project
 
 > I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.
 
@@ -147,7 +147,7 @@ Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
 - `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
 - `@faserf-hermes-agent help` — Display supported commands and capabilities.
 
-## ðŸ¤ Contributing
+## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-gamesfree/issues).
 

@@ -19,25 +19,25 @@
 
 Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.
 
-## 🧭 Quick Links
+## ðŸ§­ Quick Links
 
 | | | | |
 | :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-gamesfree/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-gamesfree/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+| [ðŸ“– Docs](https://faserf.github.io/ha-gamesfree/) | [âœ¨ Features](#-features) | [ðŸ“¦ Installation](#-installation) | [ðŸ› Issues](https://github.com/FaserF/ha-gamesfree/issues) |
+| [ðŸ  All HA Projects](https://fabiseitz.de/ha) | [ðŸ¤ Contributing](#-contributing) | [â¤ï¸ Support](#-support-this-project) | [ðŸ“„ License](#-license) |
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
-## 📖 Documentation & Guides
+## ðŸ“– Documentation & Guides
 
-> Browse the interactive documentation UI at **[https://faserf.github.io/ha-gamesfree/](https://faserf.github.io/ha-gamesfree/)** — featuring full-text search, dark/light mode, configuration guides, and FAQ.
+> Browse the interactive documentation UI at **[https://faserf.github.io/ha-gamesfree/](https://faserf.github.io/ha-gamesfree/)** â€” featuring full-text search, dark/light mode, configuration guides, and FAQ.
 
-[🛡️ Security](https://faserf.github.io/ha-gamesfree/security/)
+[ðŸ›¡ï¸ Security](https://faserf.github.io/ha-gamesfree/security/)
 <!-- readme:docs-end -->
 
 <!-- readme:auto-start -->
 
-## 🏗️ Architecture Overview
+## ðŸ—ï¸ Architecture Overview
 
 Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab. (`v0.1.0`)
 
@@ -46,18 +46,18 @@ Home Assistant custom integration to automatically track and claim free games fr
 - **HA Domain:** `gamesfree` (`cloud_polling`)
 - **Detected CLI Flags:** 5 option(s)
 
-## 📋 Prerequisites
+## ðŸ“‹ Prerequisites
 
 - Home Assistant `2026.12.0+`
 - HACS / Home Assistant Marketplace (recommended) or manual copy
 
-## 🚀 Quickstart
+## ðŸš€ Quickstart
 
 1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/gamesfree` into your HA `/config/custom_components/`.
 2. Restart Home Assistant.
-3. Go to **Settings → Devices & Services → Add Integration** and select **GamesFree**.
+3. Go to **Settings â†’ Devices & Services â†’ Add Integration** and select **GamesFree**.
 
-## ⚙️ Configuration
+## âš™ï¸ Configuration
 
 | Key | Scope | Type | Description |
 | :--- | :--- | :--- | :--- |
@@ -80,27 +80,27 @@ Home Assistant custom integration to automatically track and claim free games fr
 | `account_id` | `options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `option` | Account ID (e.g. default, alt) |
 | `account_label` | `options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal` | `option` | Account Display Name |
 
-## 🔌 Services & Endpoints
+## ðŸ”Œ Services & Endpoints
 
 **Home Assistant Services:** `gamesfree.claim_games`, `gamesfree.import_addon_data`, `gamesfree.refresh_games`, `gamesfree.set_account_auto_claim`
 
-## 🔗 Automatic FaserF Ecosystem Connectors
+## ðŸ”— Automatic FaserF Ecosystem Connectors
 
 | Connector | Protocol | Integration |
 | :--- | :--- | :--- |
 | **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
-## 🛠️ Troubleshooting
+## ðŸ› ï¸ Troubleshooting
 
 - `browserless_required`: Amazon Prime Gaming requires a Browserless URL in Options (Amazon has no public OAuth/QR login).
 - `cannot_connect`: Failed to connect. Please check host, network, or service availability.
 - `epic_not_configured`: Epic Games account is not connected yet. Connect Epic Games first or choose Separate Epic Login.
 - `invalid_auth`: Authentication failed. Please verify your code or credentials.
-- `invalid_cron`: Invalid cron expression (expected 5 fields, e.g. '10 17 * * 4').
+- `invalid_cron`: Invalid cron expression (expected 5 fields, e.g. '10 17 ** 4').
 - `invalid_url`: Invalid URL format.
 - `no_results`: No matching results found. Please adjust your search.
 - `privacy_required`: Please confirm the data processing notice to continue.
-- `qr_expired`: QR code expired. A fresh QR code has been generated — please scan again.
+- `qr_expired`: QR code expired. A fresh QR code has been generated â€” please scan again.
 - `qr_pending`: QR code not scanned/confirmed yet. Scan it with the Steam Mobile App, then click Submit.
 - `steam_guard_required`: Please enter your Steam Guard 2FA code (or confirm in the Steam Mobile App) and click Submit.
 - `timeout`: Connection timed out. Please try again.
@@ -109,24 +109,24 @@ Home Assistant custom integration to automatically track and claim free games fr
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
-## 📦 Installation
+## ðŸ“¦ Installation
 
 ### Home Assistant Marketplace (fka HACS) (Recommended)
 
 1. Open **Home Assistant Marketplace** (or **HACS**) in Home Assistant.
 2. Search for **ha-gamesfree** (or add `https://github.com/FaserF/ha-gamesfree` as a custom repository).
 3. Download the integration and restart Home Assistant.
-4. Add the integration via **Settings → Devices & Services → Add Integration** (`gamesfree`).
+4. Add the integration via **Settings â†’ Devices & Services â†’ Add Integration** (`gamesfree`).
 
-> 💡 **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
+> ðŸ’¡ **Browse all FaserF Home Assistant integrations & add-ons:** [https://fabiseitz.de/ha](https://fabiseitz.de/ha)
 
 <!-- ha-marketplace:exclude-end -->
 <!-- readme:install-end -->
 
 <!-- readme:support-start -->
-## ❤️ Support This Project
+## â¤ï¸ Support This Project
 
-> I maintain this project in my **free time** — bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.
+> I maintain this project in my **free time** â€” bug hunting, new features, and testing on real hardware. Every donation helps keep open-source projects independent and 100% free.
 
 <div align="center">
 
@@ -139,19 +139,19 @@ More sponsorship options: [https://github.com/sponsors/FaserF](https://github.co
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
-## 🤖 Autonomous Agent Commands
+## ðŸ¤– Autonomous Agent Commands
 
 Interact with `faserf-hermes-agent[bot]` in issues and pull requests:
 
-- `@faserf-hermes-agent review` — Request an on-demand automated code review.
-- `@faserf-hermes-agent resolve` — Request autonomous investigation and bugfix PR generation.
-- `@faserf-hermes-agent help` — Display supported commands and capabilities.
+- `@faserf-hermes-agent review` â€” Request an on-demand automated code review.
+- `@faserf-hermes-agent resolve` â€” Request autonomous investigation and bugfix PR generation.
+- `@faserf-hermes-agent help` â€” Display supported commands and capabilities.
 
-## 🤝 Contributing
+## ðŸ¤ Contributing
 
 Contributions, issues, and feature requests are welcome via the [issues page](https://github.com/FaserF/ha-gamesfree/issues).
 
-## 📄 License
+## ðŸ“„ License
 
 Distributed under the [MIT License](LICENSE).
 <!-- readme:footer-end -->

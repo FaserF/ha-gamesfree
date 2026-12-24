@@ -439,4 +439,5 @@ from .auth_helpers_extra import (  # noqa: E402,F401
     steam_qr_start,
     steam_refresh_cookies,
     steam_submit_guard_code,
+    upsert_account_in_entry,
 )

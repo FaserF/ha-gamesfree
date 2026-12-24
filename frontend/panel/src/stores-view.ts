@@ -14,21 +14,21 @@ export interface StoresViewOptions {
   onTestAccount: (store: string, accountId: string) => void;
 }
 
-const STORE_BADGE_META: Record<string, { code: string; color: string }> = {
-  epic: { code: "EG", color: "#3b82f6" },
-  prime: { code: "PG", color: "#8b5cf6" },
-  gog: { code: "GO", color: "#a855f7" },
-  steam: { code: "ST", color: "#0ea5e9" },
-  unreal: { code: "FB", color: "#14b8a6" },
+const STORE_BADGE_META: Record<string, { code: string; mod: string }> = {
+  epic: { code: "EG", mod: "gf-monogram-epic" },
+  prime: { code: "PG", mod: "gf-monogram-prime" },
+  gog: { code: "GO", mod: "gf-monogram-gog" },
+  steam: { code: "ST", mod: "gf-monogram-steam" },
+  unreal: { code: "FB", mod: "gf-monogram-unreal" },
 };
 
 function renderStoreMonogram(storeId: string): TemplateResult {
   const meta = STORE_BADGE_META[storeId] || {
     code: storeId.slice(0, 2).toUpperCase(),
-    color: "var(--accent)",
+    mod: "gf-monogram-default",
   };
   return html`
-    <span class="gf-monogram" style=${`--gf-store-color:${meta.color}`} aria-hidden="true">
+    <span class="gf-monogram ${meta.mod}" aria-hidden="true">
       ${meta.code}
     </span>
   `;
@@ -189,12 +189,11 @@ export function renderStoresAccountsView(opts: StoresViewOptions): TemplateResul
                     ${tr || a.error
                       ? html`
                           <div
-                            class="gf-banner ${tr
+                            class="gf-banner gf-full-width ${tr
                               ? tr.ok
                                 ? "info"
                                 : "error"
                               : "warn"}"
-                            style="width:100%"
                           >
                             <span>
                               ${tr

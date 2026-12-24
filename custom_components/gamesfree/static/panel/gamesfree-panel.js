@@ -1,4 +1,4 @@
-// node_modules/@lit/reactive-element/css-tag.js
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/css-tag.js
 var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, n = Symbol(), r = /* @__PURE__ */ new WeakMap(), i = class {
 	constructor(e, t, r) {
 		if (this._$cssResult$ = !0, r !== n) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
@@ -29,11 +29,11 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
 	return a(t);
-})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: p, getPrototypeOf: m } = Object, h = globalThis, ee = h.trustedTypes, te = ee ? ee.emptyScript : "", ne = h.reactiveElementPolyfillSupport, re = (e, t) => e, ie = {
+})(e) : e, { is: l, defineProperty: u, getOwnPropertyDescriptor: d, getOwnPropertyNames: f, getOwnPropertySymbols: p, getPrototypeOf: m } = Object, h = globalThis, g = h.trustedTypes, _ = g ? g.emptyScript : "", ee = h.reactiveElementPolyfillSupport, v = (e, t) => e, y = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
-				e = e ? te : null;
+				e = e ? _ : null;
 				break;
 			case Object:
 			case Array: e = e == null ? e : JSON.stringify(e);
@@ -58,23 +58,23 @@ var e = globalThis, t = e.ShadowRoot && (e.ShadyCSS === void 0 || e.ShadyCSS.nat
 		}
 		return n;
 	}
-}, ae = (e, t) => !l(e, t), oe = {
+}, b = (e, t) => !l(e, t), te = {
 	attribute: !0,
 	type: String,
-	converter: ie,
+	converter: y,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: ae
+	hasChanged: b
 };
 Symbol.metadata ??= Symbol("metadata"), h.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var g = class extends HTMLElement {
+var x = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = oe) {
+	static createProperty(e, t = te) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
 			r !== void 0 && u(this.prototype, e, r);
@@ -100,16 +100,16 @@ var g = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? oe;
+		return this.elementProperties.get(e) ?? te;
 	}
 	static _$Ei() {
-		if (this.hasOwnProperty(re("elementProperties"))) return;
+		if (this.hasOwnProperty(v("elementProperties"))) return;
 		let e = m(this);
 		e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
 	}
 	static finalize() {
-		if (this.hasOwnProperty(re("finalized"))) return;
-		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(re("properties"))) {
+		if (this.hasOwnProperty(v("finalized"))) return;
+		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(v("properties"))) {
 			let e = this.properties, t = [...f(e), ...p(e)];
 			for (let n of t) this.createProperty(n, e[n]);
 		}
@@ -171,14 +171,14 @@ var g = class extends HTMLElement {
 	_$ET(e, t) {
 		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
 		if (r !== void 0 && !0 === n.reflect) {
-			let i = (n.converter?.toAttribute === void 0 ? ie : n.converter).toAttribute(t, n.type);
+			let i = (n.converter?.toAttribute === void 0 ? y : n.converter).toAttribute(t, n.type);
 			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
 		}
 	}
 	_$AK(e, t) {
 		let n = this.constructor, r = n._$Eh.get(e);
 		if (r !== void 0 && this._$Em !== r) {
-			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? ie : e.converter;
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? y : e.converter;
 			this._$Em = r;
 			let a = i.fromAttribute(t, e.type);
 			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
@@ -187,7 +187,7 @@ var g = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? ae)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? b)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -251,89 +251,89 @@ var g = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-g.elementStyles = [], g.shadowRootOptions = { mode: "open" }, g[re("elementProperties")] = /* @__PURE__ */ new Map(), g[re("finalized")] = /* @__PURE__ */ new Map(), ne?.({ ReactiveElement: g }), (h.reactiveElementVersions ??= []).push("2.1.2");
-// node_modules/lit-html/lit-html.js
-var se = globalThis, ce = (e) => e, le = se.trustedTypes, ue = le ? le.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, de = "$lit$", _ = `lit$${Math.random().toFixed(9).slice(2)}$`, et = "?" + _, tt = `<${et}>`, v = document, nt = () => v.createComment(""), rt = (e) => e === null || typeof e != "object" && typeof e != "function", it = Array.isArray, at = (e) => it(e) || typeof e?.[Symbol.iterator] == "function", ot = "[ 	\n\f\r]", st = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ct = /-->/g, lt = />/g, y = RegExp(`>|${ot}(?:([^\\s"'>=/]+)(${ot}*=${ot}*(?:[^ 	
-\r"'\`<>=]|("|')|))|$)`, "g"), ut = /'/g, dt = /"/g, en = /^(?:script|style|textarea|title)$/i, tn = (e) => (t, ...n) => ({
+x.elementStyles = [], x.shadowRootOptions = { mode: "open" }, x[v("elementProperties")] = /* @__PURE__ */ new Map(), x[v("finalized")] = /* @__PURE__ */ new Map(), ee?.({ ReactiveElement: x }), (h.reactiveElementVersions ??= []).push("2.1.2");
+// ../../repo-template/frontend-template/node_modules/lit-html/lit-html.js
+var S = globalThis, ne = (e) => e, re = S.trustedTypes, ie = re ? re.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ae = "$lit$", oe = `lit$${Math.random().toFixed(9).slice(2)}$`, C = "?" + oe, se = `<${C}>`, w = document, ce = () => w.createComment(""), le = (e) => e === null || typeof e != "object" && typeof e != "function", ue = Array.isArray, de = (e) => ue(e) || typeof e?.[Symbol.iterator] == "function", fe = "[ 	\n\f\r]", pe = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, me = /-->/g, he = />/g, ge = RegExp(`>|${fe}(?:([^\\s"'>=/]+)(${fe}*=${fe}*(?:[^ 	
+\r"'\`<>=]|("|')|))|$)`, "g"), _e = /'/g, et = /"/g, tt = /^(?:script|style|textarea|title)$/i, nt = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}), b = tn(1), nn = tn(2), x = Symbol.for("lit-noChange"), S = Symbol.for("lit-nothing"), rn = /* @__PURE__ */ new WeakMap(), C = v.createTreeWalker(v, 129);
-function an(e, t) {
-	if (!it(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return ue === void 0 ? t : ue.createHTML(t);
+}), T = nt(1), E = nt(2), rt = Symbol.for("lit-noChange"), D = Symbol.for("lit-nothing"), it = /* @__PURE__ */ new WeakMap(), at = w.createTreeWalker(w, 129);
+function ot(e, t) {
+	if (!ue(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return ie === void 0 ? t : ie.createHTML(t);
 }
-var on = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = st;
+var st = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = pe;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === st ? c[1] === "!--" ? o = ct : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = y) : (en.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = y) : o = lt : o === y ? c[0] === ">" ? (o = i ?? st, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? y : c[3] === "\"" ? dt : ut) : o === dt || o === ut ? o = y : o === ct || o === lt ? o = st : (o = y, i = void 0);
-		let d = o === y && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === st ? n + tt : l >= 0 ? (r.push(s), n.slice(0, l) + de + n.slice(l) + _ + d) : n + _ + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === pe ? c[1] === "!--" ? o = me : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = ge) : (tt.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = ge) : o = he : o === ge ? c[0] === ">" ? (o = i ?? pe, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? ge : c[3] === "\"" ? et : _e) : o === et || o === _e ? o = ge : o === me || o === he ? o = pe : (o = ge, i = void 0);
+		let d = o === ge && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === pe ? n + se : l >= 0 ? (r.push(s), n.slice(0, l) + ae + n.slice(l) + oe + d) : n + oe + (l === -2 ? t : d);
 	}
-	return [an(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, sn = class e {
+	return [ot(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, ct = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = on(t, n);
-		if (this.el = e.createElement(l, r), C.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = st(t, n);
+		if (this.el = e.createElement(l, r), at.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = C.nextNode()) !== null && c.length < s;) {
+		for (; (i = at.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(de)) {
-					let t = u[o++], n = i.getAttribute(e).split(_), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(ae)) {
+					let t = u[o++], n = i.getAttribute(e).split(oe), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? dn : r[1] === "?" ? er : r[1] === "@" ? tr : un
+						ctor: r[1] === "." ? k : r[1] === "?" ? ft : r[1] === "@" ? pt : dt
 					}), i.removeAttribute(e);
-				} else e.startsWith(_) && (c.push({
+				} else e.startsWith(oe) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (en.test(i.tagName)) {
-					let e = i.textContent.split(_), t = e.length - 1;
+				if (tt.test(i.tagName)) {
+					let e = i.textContent.split(oe), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = le ? le.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], nt()), C.nextNode(), c.push({
+						i.textContent = re ? re.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], ce()), at.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], nt());
+						i.append(e[t], ce());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === et) c.push({
+				if (i.data === C) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(_, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(oe, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += _.length - 1;
+					}), e += oe.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = v.createElement("template");
+		let n = w.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function w(e, t, n = e, r) {
-	if (t === x) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = rt(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = w(e, i._$AS(e, t.values), i, r)), t;
+function lt(e, t, n = e, r) {
+	if (t === rt) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = le(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = lt(e, i._$AS(e, t.values), i, r)), t;
 }
-var cn = class {
+var ut = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -344,28 +344,28 @@ var cn = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? v).importNode(t, !0);
-		C.currentNode = r;
-		let i = C.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? w).importNode(t, !0);
+		at.currentNode = r;
+		let i = at.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new ln(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new nr(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new O(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new mt(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = C.nextNode(), a++);
+			a !== s?.index && (i = at.nextNode(), a++);
 		}
-		return C.currentNode = v, r;
+		return at.currentNode = w, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, ln = class e {
+}, O = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = S, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = D, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -378,7 +378,7 @@ var cn = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = w(this, e, t), rt(e) ? e === S || e == null || e === "" ? (this._$AH !== S && this._$AR(), this._$AH = S) : e !== this._$AH && e !== x && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? at(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = lt(this, e, t), le(e) ? e === D || e == null || e === "" ? (this._$AH !== D && this._$AR(), this._$AH = D) : e !== this._$AH && e !== rt && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? de(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -387,36 +387,36 @@ var cn = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== S && rt(this._$AH) ? this._$AA.nextSibling.data = e : this.T(v.createTextNode(e)), this._$AH = e;
+		this._$AH !== D && le(this._$AH) ? this._$AA.nextSibling.data = e : this.T(w.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = sn.createElement(an(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = ct.createElement(ot(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new cn(r, this), n = e.u(this.options);
+			let e = new ut(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = rn.get(e.strings);
-		return t === void 0 && rn.set(e.strings, t = new sn(e)), t;
+		let t = it.get(e.strings);
+		return t === void 0 && it.set(e.strings, t = new ct(e)), t;
 	}
 	k(t) {
-		it(this._$AH) || (this._$AH = [], this._$AR());
+		ue(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(nt()), this.O(nt()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(ce()), this.O(ce()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = ce(e).nextSibling;
-			ce(e).remove(), e = t;
+			let t = ne(e).nextSibling;
+			ne(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, un = class {
+}, dt = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -424,47 +424,47 @@ var cn = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = S, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = S;
+		this.type = 1, this._$AH = D, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = D;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = w(this, e, t, 0), (a = !rt(e) || e !== this._$AH && e !== x) && (this._$AH = e);
+		if (i === void 0) e = lt(this, e, t, 0), (a = !le(e) || e !== this._$AH && e !== rt) && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) (s = w(this, r[n + o], t, o)) === x && (s = this._$AH[o]), a ||= !rt(s) || s !== this._$AH[o], s === S ? e = S : e !== S && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) (s = lt(this, r[n + o], t, o)) === rt && (s = this._$AH[o]), a ||= !le(s) || s !== this._$AH[o], s === D ? e = D : e !== D && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === S ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === D ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, dn = class extends un {
+}, k = class extends dt {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === S ? void 0 : e;
+		this.element[this.name] = e === D ? void 0 : e;
 	}
-}, er = class extends un {
+}, ft = class extends dt {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== S);
+		this.element.toggleAttribute(this.name, !!e && e !== D);
 	}
-}, tr = class extends un {
+}, pt = class extends dt {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = w(this, e, t, 0) ?? S) === x) return;
-		let n = this._$AH, r = e === S && n !== S || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== S && (n === S || r);
+		if ((e = lt(this, e, t, 0) ?? D) === rt) return;
+		let n = this._$AH, r = e === D && n !== D || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== D && (n === D || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, nr = class {
+}, mt = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -472,18 +472,18 @@ var cn = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		w(this, e);
+		lt(this, e);
 	}
 };
-(0, se.litHtmlPolyfillSupport)?.(sn, ln), (se.litHtmlVersions ??= []).push("3.3.3");
-var rr = (e, t, n) => {
+(0, S.litHtmlPolyfillSupport)?.(ct, O), (S.litHtmlVersions ??= []).push("3.3.3");
+var ht = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new ln(t.insertBefore(nt(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new O(t.insertBefore(ce(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
-}, ir = globalThis, T = class extends g {
+}, gt = globalThis, A = class extends x {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -493,7 +493,7 @@ var rr = (e, t, n) => {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = rr(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ht(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -502,22 +502,22 @@ var rr = (e, t, n) => {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return x;
+		return rt;
 	}
 };
-T._$litElement$ = !0, T.finalized = !0, ir.litElementHydrateSupport?.({ LitElement: T }), (0, ir.litElementPolyfillSupport)?.({ LitElement: T }), (ir.litElementVersions ??= []).push("4.2.2");
-// node_modules/@lit/reactive-element/decorators/custom-element.js
-var ar = (e) => (t, n) => {
+A._$litElement$ = !0, A.finalized = !0, gt.litElementHydrateSupport?.({ LitElement: A }), (0, gt.litElementPolyfillSupport)?.({ LitElement: A }), (gt.litElementVersions ??= []).push("4.2.2");
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/custom-element.js
+var _t = (e) => (t, n) => {
 	n === void 0 ? customElements.define(e, t) : n.addInitializer(() => {
 		customElements.define(e, t);
 	});
-}, or = {
+}, en = {
 	attribute: !0,
 	type: String,
-	converter: ie,
+	converter: y,
 	reflect: !1,
-	hasChanged: ae
-}, sr = (e = or, t, n) => {
+	hasChanged: b
+}, tn = (e = en, t, n) => {
 	let { kind: r, metadata: i } = n, a = globalThis.litPropertyMetadata.get(i);
 	if (a === void 0 && globalThis.litPropertyMetadata.set(i, a = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), a.set(n.name, e), r === "accessor") {
 		let { name: r } = n;
@@ -540,22 +540,22 @@ var ar = (e) => (t, n) => {
 	}
 	throw Error("Unsupported decorator location: " + r);
 };
-function E(e) {
-	return (t, n) => typeof n == "object" ? sr(e, t, n) : ((e, t, n) => {
+function j(e) {
+	return (t, n) => typeof n == "object" ? tn(e, t, n) : ((e, t, n) => {
 		let r = t.hasOwnProperty(n);
 		return t.constructor.createProperty(n, e), r ? Object.getOwnPropertyDescriptor(t, n) : void 0;
 	})(e, t, n);
 }
-// node_modules/@lit/reactive-element/decorators/state.js
-function D(e) {
-	return E({
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/state.js
+function M(e) {
+	return j({
 		...e,
 		state: !0,
 		attribute: !1
 	});
 }
-// node_modules/@lit/reactive-element/decorators/base.js
-var cr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, n), n), lr = {
+// ../../repo-template/frontend-template/node_modules/@lit/reactive-element/decorators/base.js
+var nn = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate && typeof t != "object" && Object.defineProperty(e, t, n), n), rn = {
 	name: "GamesFree",
 	domain: "gamesfree",
 	version: "0.1.0",
@@ -577,14 +577,44 @@ var cr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			html: "<p>| | | | |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <a href=\"https://faserf.github.io/ha-gamesfree/\" target=\"_blank\" rel=\"noopener noreferrer\">📖 Docs</a> | [✨ Features](#-features) | [📦 Installation](#-installation) | <a href=\"https://github.com/FaserF/ha-gamesfree/issues\" target=\"_blank\" rel=\"noopener noreferrer\">🐛 Issues</a> |</p>\n<p>| <a href=\"https://fabiseitz.de/ha\" target=\"_blank\" rel=\"noopener noreferrer\">🏠 All HA Projects</a> | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |</p>"
 		},
 		{
-			id: "documentation-guides",
-			title: "📖 Documentation & Guides",
-			html: "<p>&gt; Browse the interactive documentation UI at <strong><a href=\"https://faserf.github.io/ha-gamesfree/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-gamesfree/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-gamesfree/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
+			id: "website-live-demo-documentation",
+			title: "📖 Website, Live Demo & Documentation",
+			html: "<p>&gt; Explore the website &amp; interactive documentation at <strong><a href=\"https://faserf.github.io/ha-gamesfree/\" target=\"_blank\" rel=\"noopener noreferrer\">https://faserf.github.io/ha-gamesfree/</a></strong> — featuring full-text search, dark/light mode, configuration guides, and FAQ.</p>\n<p><a href=\"https://faserf.github.io/ha-gamesfree/security/\" target=\"_blank\" rel=\"noopener noreferrer\">🛡️ Security</a></p>"
 		},
 		{
-			id: "features",
-			title: "✨ Features",
-			html: "<ul>\n<li>Automatically tracks and claims free games across Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab.</li>\n<li>Unified HA-UI Web Panel with dynamic entity overview, multi-step settings with info buttons, and documentation.</li>\n</ul>"
+			id: "architecture-overview",
+			title: "🏗️ Architecture Overview",
+			html: "<p>Home Assistant custom integration to automatically track and claim free games from Epic Games, Amazon Prime Gaming, GOG, Steam, and Unreal Engine / Fab. (<code>v0.1.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-gamesfree</code></li>\n<li><strong>HA Domain:</strong> <code>gamesfree</code> (<code>cloud_polling</code>)</li>\n</ul>"
+		},
+		{
+			id: "prerequisites",
+			title: "📋 Prerequisites",
+			html: "<ul>\n<li>Home Assistant <code>2026.12.0+</code></li>\n<li>HACS / Home Assistant Marketplace (recommended) or manual copy</li>\n</ul>"
+		},
+		{
+			id: "quickstart",
+			title: "🚀 Quickstart",
+			html: "<p>1. Install via <strong>Home Assistant Marketplace (fka HACS)</strong> or copy <code>custom_components/gamesfree</code> into your HA <code>/config/custom_components/</code>.</p>\n<p>2. Restart Home Assistant.</p>\n<p>3. Go to <strong>Settings → Devices &amp; Services → Add Integration</strong> and select <strong>GamesFree</strong>.</p>"
+		},
+		{
+			id: "configuration",
+			title: "⚙️ Configuration",
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>stores</code> | <code>config:user, options:general</code> | <code>string/auto</code> | Enabled stores |</p>\n<p>| <code>auto_claim</code> | <code>config:user, options:general, options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal</code> | <code>string/auto</code> | Enable automatic claiming |</p>\n<p>| <code>cron_schedule</code> | <code>config:user, options:general</code> | <code>string/auto</code> | Claim schedule (cron expression) |</p>\n<p>| <code>browserless_url</code> | <code>config:user, options:general</code> | <code>string/auto</code> | Optional Browserless/Playwright URL |</p>\n<p>| <code>notify_service</code> | <code>config:user, options:general</code> | <code>string/auto</code> | Optional notification service (e.g. notify.mobile_app_pixel) |</p>\n<p>| <code>show_panel</code> | <code>config:user, options:general</code> | <code>string/auto</code> | Show GamesFree in Home Assistant sidebar |</p>\n<p>| <code>configure_auth_now</code> | <code>config:user</code> | <code>string/auto</code> | Configure store logins right now |</p>\n<p>| <code>auth_method</code> | <code>config:auth_epic, config:auth_prime, config:auth_gog, config:auth_steam, config:auth_unreal, options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal</code> | <code>string/auto</code> | Login Method |</p>\n<p>| <code>oauth_code</code> | <code>config:auth_epic, config:auth_gog, config:auth_unreal, options:auth_epic, options:auth_gog, options:auth_unreal, options:auth_submit</code> | <code>string/auto</code> | Epic Authorization Code (or JSON) |</p>\n<p>| <code>cookie</code> | <code>config:auth_epic, config:auth_prime, config:auth_gog, config:auth_steam, config:auth_unreal, options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal, options:auth_submit</code> | <code>string/auto</code> | Advanced: Manual Cookie Header (optional) |</p>\n<p>| <code>email</code> | <code>config:auth_prime, options:auth_prime, options:auth_submit</code> | <code>string/auto</code> | Amazon Email |</p>\n<p>| <code>password</code> | <code>config:auth_prime, config:auth_steam, options:auth_prime, options:auth_steam, options:auth_submit</code> | <code>string/auto</code> | Password |</p>\n<p>| <code>otp</code> | <code>config:auth_prime, options:auth_prime, options:auth_submit</code> | <code>string/auto</code> | 2FA / OTP Code (optional) |</p>\n<p>| <code>username</code> | <code>config:auth_steam, options:auth_steam, options:auth_submit</code> | <code>string/auto</code> | Steam Username (for Password login) |</p>\n<p>| <code>guard_code</code> | <code>config:auth_steam, options:auth_steam, options:auth_submit</code> | <code>string/auto</code> | Steam Guard 2FA Code (if prompted) |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>sentinel_issues_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share redacted error &amp; diagnostic reports via HA Sentinel |</p>\n<p>| <code>sentinel_analytics_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share anonymous usage counters via HA Sentinel |</p>\n<p>| <code>account_id</code> | <code>options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal</code> | <code>option</code> | Account ID (e.g. default, alt) |</p>\n<p>| <code>account_label</code> | <code>options:auth_epic, options:auth_prime, options:auth_gog, options:auth_steam, options:auth_unreal</code> | <code>option</code> | Account Display Name |</p>"
+		},
+		{
+			id: "services-endpoints",
+			title: "🔌 Services & Endpoints",
+			html: "<p><strong>Home Assistant Services:</strong> <code>gamesfree.claim_games</code>, <code>gamesfree.import_addon_data</code>, <code>gamesfree.refresh_games</code>, <code>gamesfree.set_account_auto_claim</code></p>"
+		},
+		{
+			id: "automatic-faserf-ecosystem-connectors",
+			title: "🔗 Automatic FaserF Ecosystem Connectors",
+			html: "<p>| Connector | Protocol | Integration |</p>\n<p>| :--- | :--- | :--- |</p>\n<p>| <strong>Home Assistant Supervisor / Core</strong> | <code>native</code> | Standardized <code>faserf-ha-templates</code> / <code>faserf-addon-sdk</code> lifecycle &amp; repairs |</p>"
+		},
+		{
+			id: "troubleshooting",
+			title: "🛠️ Troubleshooting",
+			html: "<ul>\n<li><code>browserless_required</code>: Amazon Prime Gaming requires a Browserless URL in Options (Amazon has no public OAuth/QR login).</li>\n<li><code>cannot_connect</code>: Failed to connect. Please check host, network, or service availability.</li>\n<li><code>epic_not_configured</code>: Epic Games account is not connected yet. Connect Epic Games first or choose Separate Epic Login.</li>\n<li><code>invalid_auth</code>: Authentication failed. Please verify your code or credentials.</li>\n<li><code>invalid_cron</code>: Invalid cron expression (expected 5 fields, e.g. <code>10 17 * * 4</code>).</li>\n<li><code>invalid_url</code>: Invalid URL format.</li>\n<li><code>no_results</code>: No matching results found. Please adjust your search.</li>\n<li><code>privacy_required</code>: Please confirm the data processing notice to continue.</li>\n<li><code>qr_expired</code>: QR code expired. A fresh QR code has been generated — please scan again.</li>\n<li><code>qr_pending</code>: QR code not scanned/confirmed yet. Scan it with the Steam Mobile App, then click Submit.</li>\n<li><code>steam_guard_required</code>: Please enter your Steam Guard 2FA code (or confirm in the Steam Mobile App) and click Submit.</li>\n<li><code>timeout</code>: Connection timed out. Please try again.</li>\n</ul>"
 		},
 		{
 			id: "installation",
@@ -612,7 +642,7 @@ var cr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			html: "<p>Distributed under the [MIT License](LICENSE).</p>"
 		}
 	],
-	readmeConfigSectionId: "overview",
+	readmeConfigSectionId: "configuration",
 	panelConfig: {
 		showInSidebar: !1,
 		startTab: "overview",
@@ -639,7 +669,7 @@ var cr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 				},
 				dataDescriptions: {},
 				title: "Set up GamesFree",
-				description: "{migration_status}"
+				description: "{start_banner}\n\n{migration_status}"
 			},
 			auth_epic: {
 				data: {
@@ -711,10 +741,14 @@ var cr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 				description: "{auth_guide}"
 			},
 			privacy: {
-				data: { privacy_accepted: "I understand and accept this data processing" },
+				data: {
+					privacy_accepted: "I understand and accept this data processing",
+					sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+					sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel"
+				},
 				dataDescriptions: {},
 				title: "Data Processing & Privacy",
-				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}"
+				description: "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}"
 			},
 			init: {
 				data: {},
@@ -766,18 +800,20 @@ var cr = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 			username: "Username",
 			guard_code: "Steam Guard 2FA Code",
 			privacy_accepted: "I understand and accept this data processing",
+			sentinel_issues_opt_in: "Optional: Share redacted error & diagnostic reports via HA Sentinel",
+			sentinel_analytics_opt_in: "Optional: Share anonymous usage counters via HA Sentinel",
 			account_id: "Account ID (e.g. default, alt)",
 			account_label: "Account Display Name"
 		},
 		flatDescriptions: {}
 	}
-}, O = "faserf-theme", k = "faserf-oled", ur = "data-faserf-eco", dr = "data-faserf-theme", ei = "data-faserf-oled", ti = [
+}, an = "faserf-theme", on = "faserf-oled", sn = "data-faserf-eco", cn = "data-faserf-brand", ln = "data-faserf-theme", un = "data-faserf-oled", dn = [
 	"faserf_addon_theme",
 	"faserf_theme",
 	"faserf-theme-pref",
 	"theme"
 ];
-function ni(e) {
+function fn(e) {
 	if (!e) return null;
 	let t = e.trim().toLowerCase();
 	return t === "auto" ? { theme: "auto" } : t === "light" ? {
@@ -794,19 +830,19 @@ function ni(e) {
 		oled: !0
 	} : null;
 }
-function ri(e) {
+function pn(e) {
 	try {
 		return globalThis.localStorage?.getItem(e) ?? null;
 	} catch {
 		return null;
 	}
 }
-function A(e, t) {
+function mn(e, t) {
 	try {
 		globalThis.localStorage?.setItem(e, t);
 	} catch {}
 }
-function ii(e) {
+function hn(e) {
 	let t = e.trim().toLowerCase();
 	if (!t) return null;
 	let n = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(t);
@@ -819,46 +855,56 @@ function ii(e) {
 		let e = Number(r[1]) / 255, t = Number(r[2]) / 255, n = Number(r[3]) / 255;
 		return .2126 * e + .7152 * t + .0722 * n;
 	}
+	let i = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/.exec(t);
+	if (i) {
+		let e = i[2] === "%" ? Number(i[1]) / 100 : Number(i[1]);
+		return Math.max(0, Math.min(1, e * e));
+	}
+	let a = /^hsla?\(\s*[\d.]+(?:deg|rad|turn|grad)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/.exec(t);
+	if (a) {
+		let e = Number(a[2]) / 100;
+		return Math.max(0, Math.min(1, e));
+	}
 	return null;
 }
-function ai(e, t) {
+function gn(e, t) {
 	if (typeof e?.themes?.darkMode == "boolean") return e.themes.darkMode;
 	let n = t ?? globalThis.document?.documentElement;
 	if (n && typeof globalThis.getComputedStyle == "function") {
-		let e = ii(globalThis.getComputedStyle(n).getPropertyValue("--primary-background-color"));
+		let e = hn(globalThis.getComputedStyle(n).getPropertyValue("--primary-background-color"));
 		if (e !== null) return e < .5;
 	}
 	return null;
 }
-function oi(e, t, n) {
+function _n(e, t, n) {
 	if (e === "light") return "light";
 	if (e === "dark") return "dark";
-	let r = ai(t, n);
+	let r = gn(t, n);
 	return r === null ? typeof globalThis.matchMedia == "function" && globalThis.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark" : r ? "dark" : "light";
 }
-function si(e = globalThis.document?.documentElement ?? null) {
-	let t = ri(O), n = ri(k), r = ni(t);
+function er(e = globalThis.document?.documentElement ?? null) {
+	let t = pn(an), n = pn(on), r = fn(t);
 	if (r) {
 		let e = n === "1" || n !== "0" && !!r.oled;
-		return t !== r.theme && A(O, r.theme), n === null && r.oled !== void 0 && A(k, e ? "1" : "0"), {
+		return t !== r.theme && mn(an, r.theme), n === null && r.oled !== void 0 && mn(on, e ? "1" : "0"), {
 			theme: r.theme,
 			oled: e
 		};
 	}
-	for (let e of ti) {
-		let t = ni(ri(e));
+	for (let e of dn) {
+		let t = fn(pn(e));
 		if (t) {
 			let e = !!t.oled;
-			return A(O, t.theme), A(k, e ? "1" : "0"), {
+			return mn(an, t.theme), mn(on, e ? "1" : "0"), {
 				theme: t.theme,
 				oled: e
 			};
 		}
 	}
-	let i = ni(e?.getAttribute("data-faserf-theme"));
+	let i = fn(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
-		return A(O, i.theme), A(k, e ? "1" : "0"), {
+		return mn(an, i.theme), mn(on, e ? "1" : "0"), {
 			theme: i.theme,
 			oled: e
 		};
@@ -868,9 +914,9 @@ function si(e = globalThis.document?.documentElement ?? null) {
 		oled: n === "1"
 	};
 }
-function j(e, t, n) {
-	let r = n?.root ?? globalThis.document?.documentElement ?? null, i = oi(e, n?.hass, r), a = i === "dark" && t;
-	return n?.persist !== !1 && (A(O, e), A(k, t ? "1" : "0")), r && (r.setAttribute(dr, e), r.style.colorScheme = i, a ? r.setAttribute(ei, "") : r.removeAttribute(ei), n?.eco && r.setAttribute(ur, n.eco), r.dispatchEvent(new CustomEvent("faserf:theme-change", {
+function N(e, t, n) {
+	let r = n?.root ?? globalThis.document?.documentElement ?? null, i = _n(e, n?.hass, r), a = i === "dark" && t;
+	return n?.persist !== !1 && (mn(an, e), mn(on, t ? "1" : "0")), r && (r.setAttribute(ln, e), r.style.colorScheme = i, a ? r.setAttribute(un, "") : r.removeAttribute(un), n?.eco && r.setAttribute(sn, n.eco), n?.brand && r.setAttribute(cn, n.brand), r.dispatchEvent(new CustomEvent("faserf:theme-change", {
 		bubbles: !0,
 		detail: {
 			theme: e,
@@ -883,11 +929,11 @@ function j(e, t, n) {
 		resolved: i
 	};
 }
-function ci(e, t) {
+function tr(e, t) {
 	if (typeof globalThis.matchMedia != "function") return () => void 0;
 	let n = globalThis.matchMedia("(prefers-color-scheme: light)"), r = () => {
-		let n = si(t?.root);
-		n.theme === "auto" && e(j("auto", n.oled, {
+		let n = er(t?.root);
+		n.theme === "auto" && e(N("auto", n.oled, {
 			root: t?.root,
 			hass: t?.hass,
 			persist: !1
@@ -895,13 +941,13 @@ function ci(e, t) {
 	};
 	return n.addEventListener?.("change", r), () => n.removeEventListener?.("change", r);
 }
-function li(e) {
+function nr(e) {
 	if (e && typeof e == "string") try {
 		return Intl.getCanonicalLocales(e.replace("_", "-"))[0];
 	} catch {}
 }
-function ui(e) {
-	if (typeof e == "string") return li(e) ?? ui();
+function rr(e) {
+	if (typeof e == "string") return nr(e) ?? rr();
 	let t = e ?? {}, n = t.hass ?? (t.locale && typeof t.locale == "object" ? t : void 0), r = [
 		typeof t.locale == "string" ? t.locale : void 0,
 		n?.locale && typeof n.locale == "object" ? n.locale.language : void 0,
@@ -910,15 +956,15 @@ function ui(e) {
 		typeof navigator < "u" ? navigator.language : void 0
 	];
 	for (let e of r) {
-		let t = li(e);
+		let t = nr(e);
 		if (t) return t;
 	}
 	return "en";
 }
-function di(e) {
+function ir(e) {
 	return e == null ? !0 : typeof e == "string" ? e.trim() === "" : typeof e == "number" ? !Number.isFinite(e) : e instanceof Date && Number.isNaN(e.getTime());
 }
-function ea(e) {
+function ar(e) {
 	if (typeof e == "number") return Number.isFinite(e) ? e : null;
 	if (typeof e == "bigint") return Number(e);
 	if (typeof e == "string" && e.trim() !== "") {
@@ -927,15 +973,15 @@ function ea(e) {
 	}
 	return null;
 }
-function ta(e) {
+function or(e) {
 	if (e == null || e === "") return null;
 	let t = e instanceof Date ? e : new Date(e);
 	return Number.isNaN(t.getTime()) ? null : t;
 }
-function na(e) {
+function sr(e) {
 	let { locale: t, hass: n, fallback: r, ...i } = e ?? {};
 	return {
-		locale: ui({
+		locale: rr({
 			locale: t,
 			hass: n
 		}),
@@ -943,8 +989,8 @@ function na(e) {
 		intl: i
 	};
 }
-function ra(e, t) {
-	let { locale: n, fallback: r, intl: i } = na(t), a = ea(e);
+function cr(e, t) {
+	let { locale: n, fallback: r, intl: i } = sr(t), a = ar(e);
 	if (a === null) return r;
 	try {
 		return new Intl.NumberFormat(n, {
@@ -955,8 +1001,8 @@ function ra(e, t) {
 		return String(a);
 	}
 }
-function ia(e, t) {
-	let { locale: n, fallback: r, intl: i } = na(t), a = ta(e);
+function lr(e, t) {
+	let { locale: n, fallback: r, intl: i } = sr(t), a = or(e);
 	if (!a) return r;
 	let o = Object.keys(i).some((e) => e !== "timeZone" && e !== "hour12");
 	try {
@@ -968,24 +1014,24 @@ function ia(e, t) {
 		return a.toISOString();
 	}
 }
-function M(e, t) {
+function ur(e, t) {
 	let n = t?.fallback ?? "—";
-	if (di(e)) return n;
+	if (ir(e)) return n;
 	if (typeof e == "string") {
 		let t = e.trim();
 		return t === "undefined" || t === "null" || t === "NaN" || t === "Invalid Date" || t === "[object Object]" ? n : e;
 	}
-	if (typeof e == "number" || typeof e == "bigint") return ra(e, t);
+	if (typeof e == "number" || typeof e == "bigint") return cr(e, t);
 	if (typeof e == "boolean") return e ? "✓" : "✗";
 	if (e instanceof Date) return function(e, t) {
-		return ia(e, {
+		return lr(e, {
 			dateStyle: "medium",
 			timeStyle: "short",
 			...t
 		});
 	}(e, t);
 	if (Array.isArray(e)) {
-		let r = e.map((e) => M(e, {
+		let r = e.map((e) => ur(e, {
 			...t,
 			fallback: ""
 		})).filter(Boolean);
@@ -999,7 +1045,7 @@ function M(e, t) {
 			"title",
 			"value",
 			"state"
-		]) if (e in r && !di(r[e]) && typeof r[e] != "object") return M(r[e], t);
+		]) if (e in r && !ir(r[e]) && typeof r[e] != "object") return ur(r[e], t);
 		let i = e.toString;
 		if (i && i !== Object.prototype.toString) {
 			let t = String(e);
@@ -1009,8 +1055,8 @@ function M(e, t) {
 	}
 	return n;
 }
-function aa(e, t = "Unexpected error") {
-	if (di(e)) return t;
+function dr(e, t = "Unexpected error") {
+	if (ir(e)) return t;
 	if (typeof e == "string") return e;
 	if (e instanceof Error) return e.message || e.name || t;
 	if (typeof e == "object") {
@@ -1025,31 +1071,31 @@ function aa(e, t = "Unexpected error") {
 			let n = t[e];
 			if (typeof n == "string" && n.trim()) return n;
 			if (n && typeof n == "object") {
-				let e = aa(n, "");
+				let e = dr(n, "");
 				if (e) return e;
 			}
 		}
 		if (typeof t.status == "number") return `HTTP ${t.status}`;
 	}
-	return M(e, { fallback: t });
+	return ur(e, { fallback: t });
 }
-// node_modules/@faserf/ui-core/dist/components/states.js
-var oa, sa, ca, N = function(e, t, n, r) {
+// ../../repo-template/frontend-template/ui-core/dist/components/states.js
+var fr, pr, mr, P = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, P = class extends T {
+}, hr = class extends A {
 	constructor() {
 		super(...arguments), this.heading = "No data available", this.description = "", this.actionLabel = "";
 	}
 	render() {
-		return b`
+		return T`
       <div class="wrap" role="status" data-faserf-empty>
         <h3>${this.heading}</h3>
-        ${this.description ? b`<p>${this.description}</p>` : null}
+        ${this.description ? T`<p>${this.description}</p>` : null}
         <slot></slot>
-        ${this.actionLabel ? b`
+        ${this.actionLabel ? T`
               <button
                 type="button"
                 @click=${() => this.dispatchEvent(new CustomEvent("action", {
@@ -1064,7 +1110,7 @@ var oa, sa, ca, N = function(e, t, n, r) {
     `;
 	}
 };
-oa = P, oa.styles = o`
+fr = hr, fr.styles = o`
     :host {
       display: block;
     }
@@ -1110,11 +1156,11 @@ oa = P, oa.styles = o`
       outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
       outline-offset: 2px;
     }
-  `, N([E({ type: String })], P.prototype, "heading", void 0), N([E({ type: String })], P.prototype, "description", void 0), N([E({
+  `, P([j({ type: String })], hr.prototype, "heading", void 0), P([j({ type: String })], hr.prototype, "description", void 0), P([j({
 	type: String,
 	attribute: "action-label"
-})], P.prototype, "actionLabel", void 0);
-var F = class extends T {
+})], hr.prototype, "actionLabel", void 0);
+var gr = class extends A {
 	constructor() {
 		super(...arguments), this.heading = "Something went wrong", this.message = "", this.retryLabel = "Retry", this.hideRetry = !1;
 	}
@@ -1128,17 +1174,17 @@ var F = class extends T {
 		}));
 	}
 	render() {
-		return b`
+		return T`
       <div class="wrap" role="alert" data-faserf-error>
         <h3>${this.heading}</h3>
-        ${this.message ? b`<p>${this.message}</p>` : null}
+        ${this.message ? T`<p>${this.message}</p>` : null}
         <slot></slot>
-        ${this.hideRetry ? null : b`<button type="button" data-retry-btn @click=${this._onRetry}>${this.retryLabel}</button>`}
+        ${this.hideRetry ? null : T`<button type="button" data-retry-btn @click=${this._onRetry}>${this.retryLabel}</button>`}
       </div>
     `;
 	}
 };
-sa = F, sa.styles = o`
+pr = gr, pr.styles = o`
     :host {
       display: block;
     }
@@ -1185,27 +1231,27 @@ sa = F, sa.styles = o`
       outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
       outline-offset: 2px;
     }
-  `, N([E({ type: String })], F.prototype, "heading", void 0), N([E({ type: String })], F.prototype, "message", void 0), N([E({
+  `, P([j({ type: String })], gr.prototype, "heading", void 0), P([j({ type: String })], gr.prototype, "message", void 0), P([j({
 	type: String,
 	attribute: "retry-label"
-})], F.prototype, "retryLabel", void 0), N([E({
+})], gr.prototype, "retryLabel", void 0), P([j({
 	type: Boolean,
 	attribute: "hide-retry"
-})], F.prototype, "hideRetry", void 0);
-var la = class extends T {
+})], gr.prototype, "hideRetry", void 0);
+var _r = class extends A {
 	constructor() {
 		super(...arguments), this.count = 3, this.height = "1.25rem", this.label = "Loading…";
 	}
 	render() {
 		let e = Array.from({ length: Math.max(1, this.count) });
-		return b`
+		return T`
       <div class="stack" role="status" aria-busy="true" aria-label=${this.label} data-faserf-skeleton>
-        ${e.map(() => b`<div class="bar" style=${`--skeleton-height:${this.height}`}></div>`)}
+        ${e.map(() => T`<div class="bar" style=${`--skeleton-height:${this.height}`}></div>`)}
       </div>
     `;
 	}
 };
-ca = la, ca.styles = o`
+mr = _r, mr.styles = o`
     :host {
       display: block;
     }
@@ -1246,26 +1292,447 @@ ca = la, ca.styles = o`
         animation: none;
       }
     }
-  `, N([E({ type: Number })], la.prototype, "count", void 0), N([E({ type: String })], la.prototype, "height", void 0), N([E({ type: String })], la.prototype, "label", void 0), customElements.get("faserf-empty-state") || customElements.define("faserf-empty-state", P), customElements.get("faserf-error-state") || customElements.define("faserf-error-state", F), customElements.get("faserf-skeleton") || customElements.define("faserf-skeleton", la);
-// node_modules/@faserf/ui-core/dist/components/app-shell.js
-var ua, da = function(e, t, n, r) {
+  `, P([j({ type: Number })], _r.prototype, "count", void 0), P([j({ type: String })], _r.prototype, "height", void 0), P([j({ type: String })], _r.prototype, "label", void 0), customElements.get("faserf-empty-state") || customElements.define("faserf-empty-state", hr), customElements.get("faserf-error-state") || customElements.define("faserf-error-state", gr), customElements.get("faserf-skeleton") || customElements.define("faserf-skeleton", _r);
+// ../../repo-template/frontend-template/ui-core/dist/motion.js
+function ei(e, t, n = 1) {
+	return Number((2 * e * Math.sqrt(t * n)).toFixed(2));
+}
+ei(.78, 520), ei(.86, 320), ei(.58, 420);
+// ../../repo-template/frontend-template/ui-core/dist/components/connector-badge.js
+var F, ti = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, eo = class extends T {
+}, ni = {
+	connected: {
+		label: "Connected",
+		icon: "●",
+		tone: "ok"
+	},
+	degraded: {
+		label: "Degraded",
+		icon: "◐",
+		tone: "warn"
+	},
+	auth_required: {
+		label: "Auth Required",
+		icon: "!",
+		tone: "err"
+	},
+	discovering: {
+		label: "Discovering…",
+		icon: "○",
+		tone: "info"
+	},
+	unconfigured: {
+		label: "Not Linked",
+		icon: "○",
+		tone: "muted"
+	}
+}, ri = class extends A {
 	constructor() {
-		super(...arguments), this.heading = "", this.subtitle = "", this.hasNav = !1;
+		super(...arguments), this.service = "", this.label = "", this.status = "unconfigured", this.href = "", this.actionLabel = "";
+	}
+	_emit(e) {
+		this.dispatchEvent(new CustomEvent(e, {
+			bubbles: !0,
+			composed: !0,
+			detail: {
+				service: this.service,
+				status: this.status,
+				href: this.href
+			}
+		}));
 	}
 	render() {
-		return b`
+		let e = ni[this.status] ?? ni.unconfigured, t = this.label || this.service || "Service", n = typeof this.latencyMs == "number" && Number.isFinite(this.latencyMs) && this.latencyMs >= 0, r = this.status === "auth_required" ? "Re-auth" : this.status === "unconfigured" ? "Connect" : this.href ? "Open" : "", i = this.actionLabel || r, a = this.status === "auth_required" ? "reauth" : "connect";
+		return T`
+      <span
+        class=${`badge ${e.tone}`}
+        role="status"
+        data-faserf-connector=${this.service || t}
+        data-status=${this.status}
+      >
+        <span class="dot" aria-hidden="true">${e.icon}</span>
+        <span class="label">${t}</span>
+        <span class="meta">${e.label}${n ? ` · ${Math.round(this.latencyMs)}ms` : ""}</span>
+        ${i && this.href && this.status === "connected" ? T`<a class="link" href=${this.href}>${i}</a>` : i ? T`
+                <button type="button" class="action" @click=${() => this._emit(a)}>
+                  ${i}
+                </button>
+              ` : null}
+      </span>
+    `;
+	}
+};
+F = ri, F.styles = o`
+    :host {
+      display: inline-block;
+      max-width: 100%;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--faserf-space-xs, 0.5rem);
+      max-width: 100%;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--faserf-radius-full, 999px);
+      border: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.28));
+      background: var(--faserf-surface, rgba(25, 32, 46, 0.92));
+      color: var(--faserf-text, #f3f6fb);
+      font-size: var(--faserf-text-xs, 0.78rem);
+      line-height: 1.25;
+      vertical-align: middle;
+    }
+    .badge.ok {
+      border-color: color-mix(in oklch, var(--faserf-ok, #22c55e) 42%, transparent);
+      background: var(--faserf-ok-soft, rgba(34, 197, 94, 0.12));
+    }
+    .badge.warn {
+      border-color: color-mix(in oklch, var(--faserf-warn, #f59e0b) 45%, transparent);
+      background: var(--faserf-warn-soft, rgba(245, 158, 11, 0.12));
+    }
+    .badge.err {
+      border-color: color-mix(in oklch, var(--faserf-err, #ef4444) 48%, transparent);
+      background: var(--faserf-err-soft, rgba(239, 68, 68, 0.12));
+    }
+    .badge.info {
+      border-color: color-mix(in oklch, var(--faserf-info, #38bdf8) 45%, transparent);
+      background: var(--faserf-info-soft, rgba(56, 189, 248, 0.12));
+    }
+    .dot {
+      font-size: 0.7rem;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+    .ok .dot {
+      color: var(--faserf-ok, #22c55e);
+    }
+    .warn .dot {
+      color: var(--faserf-warn, #f59e0b);
+    }
+    .err .dot {
+      color: var(--faserf-err, #ef4444);
+    }
+    .info .dot {
+      color: var(--faserf-info, #38bdf8);
+    }
+    .muted .dot {
+      color: var(--faserf-text-muted, #94a3b8);
+    }
+    .label {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .meta {
+      color: var(--faserf-text-muted, #94a3b8);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .action,
+    a.link {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: var(--faserf-tap-min, 44px);
+      min-width: var(--faserf-tap-min, 44px);
+      margin-block: -0.35rem;
+      margin-inline-end: -0.5rem;
+      padding: 0 0.7rem;
+      border: 1px solid var(--faserf-border-strong, rgba(127, 127, 127, 0.35));
+      border-radius: var(--faserf-radius-full, 999px);
+      background: var(--faserf-surface-2, rgba(127, 127, 127, 0.16));
+      color: var(--faserf-text, #f3f6fb);
+      font: inherit;
+      font-size: var(--faserf-text-xs, 0.76rem);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .action:hover,
+    a.link:hover {
+      border-color: var(--faserf-accent, oklch(0.58 0.17 265));
+    }
+    .action:focus-visible,
+    a.link:focus-visible {
+      outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
+      outline-offset: 2px;
+    }
+  `, ti([j({ type: String })], ri.prototype, "service", void 0), ti([j({ type: String })], ri.prototype, "label", void 0), ti([j({ type: String })], ri.prototype, "status", void 0), ti([j({
+	type: Number,
+	attribute: "latency-ms"
+})], ri.prototype, "latencyMs", void 0), ti([j({ type: String })], ri.prototype, "href", void 0), ti([j({
+	type: String,
+	attribute: "action-label"
+})], ri.prototype, "actionLabel", void 0), customElements.get("faserf-connector-badge") || customElements.define("faserf-connector-badge", ri);
+// ../../repo-template/frontend-template/ui-core/dist/components/peer-onboarding.js
+var ii, ai = function(e, t, n, r) {
+	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
+	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
+	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
+	return i > 3 && a && Object.defineProperty(t, n, a), a;
+}, oi = class extends A {
+	constructor() {
+		super(...arguments), this.peers = [], this.scanning = !1, this.heading = "Connected FaserF Services", this.description = "Auto-discovered peers on your network via MQTT/mDNS.", this.allowManual = !0, this._manualUrl = "", this._manualError = "";
+	}
+	_onManualSubmit(e) {
+		e.preventDefault();
+		let t = this._manualUrl.trim();
+		try {
+			let e = new URL(t);
+			if (e.protocol !== "http:" && e.protocol !== "https:") throw Error("URL must start with http:// or https://");
+			this._manualError = "", this.dispatchEvent(new CustomEvent("manual-connect", {
+				bubbles: !0,
+				composed: !0,
+				detail: { base_url: e.origin + e.pathname.replace(/\/$/, "") }
+			})), this._manualUrl = "";
+		} catch {
+			this._manualError = "Enter a valid URL starting with http:// or https://";
+		}
+	}
+	render() {
+		return T`
+      <section class="panel" aria-label=${this.heading} data-faserf-peer-onboarding>
+        <div class="head">
+          <div>
+            <h3>${this.heading}</h3>
+            <p class="sub">${this.description}</p>
+          </div>
+          <button
+            type="button"
+            @click=${() => this.dispatchEvent(new CustomEvent("refresh", {
+			bubbles: !0,
+			composed: !0
+		}))}
+          >
+            ${this.scanning ? "Scanning…" : "Scan Again"}
+          </button>
+        </div>
+
+        ${this.scanning && !this.peers.length ? T`<faserf-skeleton count="2" height="3.5rem" label="Scanning for peer services"></faserf-skeleton>` : this.peers.length ? T`
+                <div class="peer-list">
+                  ${this.peers.map((e) => T`
+                      <article class="peer" data-peer=${e.service}>
+                        <div class="peer-info">
+                          <faserf-connector-badge
+                            service=${e.service}
+                            label=${`${e.service} (${e.instance_id})`}
+                            status=${e.status ?? "unconfigured"}
+                            .latencyMs=${e.latency_ms}
+                            href=${e.base_url}
+                            @connect=${() => this.dispatchEvent(new CustomEvent("pair", {
+			bubbles: !0,
+			composed: !0,
+			detail: e
+		}))}
+                            @reauth=${() => this.dispatchEvent(new CustomEvent("reauth", {
+			bubbles: !0,
+			composed: !0,
+			detail: e
+		}))}
+                          ></faserf-connector-badge>
+                          <span class="peer-url">${e.base_url} · v${e.version}</span>
+                          ${e.capabilities.length ? T`
+                                <div class="chips">
+                                  ${e.capabilities.map((e) => T`<span class="chip">${e.replace(/_/g, " ")}</span>`)}
+                                </div>
+                              ` : null}
+                        </div>
+                      </article>
+                    `)}
+                </div>
+              ` : T`<div class="empty">No peers discovered yet. Start a peer service or add a URL manually below.</div>`}
+        ${this.allowManual ? T`
+              <form class="manual" novalidate @submit=${this._onManualSubmit}>
+                <input
+                  type="url"
+                  required
+                  placeholder="https://service.local:8080"
+                  aria-label="Manual service URL"
+                  .value=${this._manualUrl}
+                  @input=${(e) => {
+			this._manualUrl = e.target.value, this._manualError &&= "";
+		}}
+                />
+                <button type="submit" class="primary">Add URL</button>
+                ${this._manualError ? T`<p class="err-msg" role="alert">${this._manualError}</p>` : null}
+              </form>
+            ` : null}
+      </section>
+    `;
+	}
+};
+ii = oi, ii.styles = o`
+    :host {
+      display: block;
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--faserf-space-md, 1rem);
+      padding: var(--faserf-space-lg, 1.25rem);
+      border: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.28));
+      border-radius: var(--faserf-radius-lg, 18px);
+      background: var(--faserf-surface, #141923);
+      color: var(--faserf-text, #f3f6fb);
+    }
+    .head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--faserf-space-sm, 0.75rem);
+      flex-wrap: wrap;
+    }
+    h3 {
+      margin: 0;
+      font-size: var(--faserf-text-base, 1rem);
+      font-weight: 700;
+    }
+    .sub {
+      margin: 0.25rem 0 0;
+      font-size: var(--faserf-text-xs, 0.8rem);
+      color: var(--faserf-text-muted, #94a3b8);
+    }
+    .peer-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--faserf-space-sm, 0.75rem);
+    }
+    .peer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--faserf-space-sm, 0.75rem);
+      flex-wrap: wrap;
+      padding: 0.85rem 1rem;
+      border-radius: var(--faserf-radius-md, 14px);
+      border: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.24));
+      background: var(--faserf-surface-2, rgba(127, 127, 127, 0.08));
+    }
+    .peer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+    .peer-url {
+      font-size: var(--faserf-text-xs, 0.76rem);
+      color: var(--faserf-text-muted, #94a3b8);
+      font-family: var(--faserf-font-mono, ui-monospace, monospace);
+      word-break: break-all;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+    .chip {
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--faserf-radius-full, 999px);
+      background: var(--faserf-surface-3, rgba(127, 127, 127, 0.18));
+      font-size: 0.72rem;
+      color: var(--faserf-text-muted, #cbd5e1);
+    }
+    .empty {
+      padding: 1.25rem;
+      text-align: center;
+      border: 1px dashed var(--faserf-border, rgba(127, 127, 127, 0.28));
+      border-radius: var(--faserf-radius-md, 14px);
+      color: var(--faserf-text-muted, #94a3b8);
+      font-size: var(--faserf-text-sm, 0.875rem);
+    }
+    form.manual {
+      display: flex;
+      gap: var(--faserf-space-xs, 0.5rem);
+      flex-wrap: wrap;
+      align-items: flex-start;
+      padding-top: var(--faserf-space-xs, 0.5rem);
+      border-top: 1px dashed var(--faserf-border, rgba(127, 127, 127, 0.24));
+    }
+    input[type="url"] {
+      flex: 1 1 220px;
+      min-height: var(--faserf-tap-min, 44px);
+      padding: 0 0.85rem;
+      border-radius: var(--faserf-radius-md, 12px);
+      border: 1px solid var(--faserf-border-strong, rgba(127, 127, 127, 0.35));
+      background: var(--faserf-surface-2, rgba(127, 127, 127, 0.08));
+      color: var(--faserf-text, #f3f6fb);
+      font: inherit;
+      font-size: var(--faserf-text-sm, 0.875rem);
+    }
+    input[type="url"]:user-invalid {
+      border-color: var(--faserf-err, #ef4444);
+    }
+    button {
+      appearance: none;
+      min-height: var(--faserf-tap-min, 44px);
+      padding: 0 1rem;
+      border-radius: var(--faserf-radius-full, 999px);
+      border: 1px solid var(--faserf-border-strong, rgba(127, 127, 127, 0.35));
+      background: var(--faserf-surface-2, rgba(127, 127, 127, 0.16));
+      color: var(--faserf-text, #f3f6fb);
+      font: inherit;
+      font-size: var(--faserf-text-sm, 0.85rem);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary {
+      border-color: transparent;
+      background: var(--faserf-accent, oklch(0.58 0.17 265));
+      color: var(--faserf-on-accent, #ffffff);
+    }
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
+      outline-offset: 2px;
+    }
+    .err-msg {
+      width: 100%;
+      margin: 0;
+      font-size: var(--faserf-text-xs, 0.78rem);
+      color: var(--faserf-err, #ef4444);
+    }
+  `, ai([j({ type: Array })], oi.prototype, "peers", void 0), ai([j({ type: Boolean })], oi.prototype, "scanning", void 0), ai([j({ type: String })], oi.prototype, "heading", void 0), ai([j({ type: String })], oi.prototype, "description", void 0), ai([j({
+	type: Boolean,
+	attribute: "allow-manual"
+})], oi.prototype, "allowManual", void 0), ai([M()], oi.prototype, "_manualUrl", void 0), ai([M()], oi.prototype, "_manualError", void 0), customElements.get("faserf-peer-onboarding") || customElements.define("faserf-peer-onboarding", oi);
+// ../../repo-template/frontend-template/ui-core/dist/components/app-shell.js
+var si, ci = function(e, t, n, r) {
+	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
+	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
+	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
+	return i > 3 && a && Object.defineProperty(t, n, a), a;
+}, li = class extends A {
+	constructor() {
+		super(...arguments), this.heading = "", this.subtitle = "", this.hasNav = !1, this.headingLevel = 1;
+	}
+	_renderHeading() {
+		if (!this.heading) return null;
+		switch (this.headingLevel) {
+			case 2: return T`<h2 class="title">${this.heading}</h2>`;
+			case 3: return T`<h3 class="title">${this.heading}</h3>`;
+			case 4: return T`<h4 class="title">${this.heading}</h4>`;
+			case 5: return T`<h5 class="title">${this.heading}</h5>`;
+			case 6: return T`<h6 class="title">${this.heading}</h6>`;
+			default: return T`<h1 class="title">${this.heading}</h1>`;
+		}
+	}
+	render() {
+		return T`
+      <a class="skip-link" href="#main-content">Skip to content</a>
       <header>
         <div class="brand">
           <slot name="brand"></slot>
-          ${this.heading || this.subtitle ? b`
+          ${this.heading || this.subtitle ? T`
                 <div class="titles">
-                  ${this.heading ? b`<h1 class="title">${this.heading}</h1>` : null}
-                  ${this.subtitle ? b`<p class="subtitle">${this.subtitle}</p>` : null}
+                  ${this._renderHeading()}
+                  ${this.subtitle ? T`<p class="subtitle">${this.subtitle}</p>` : null}
                 </div>
               ` : null}
         </div>
@@ -1283,7 +1750,7 @@ var ua, da = function(e, t, n, r) {
     `;
 	}
 };
-ua = eo, ua.styles = o`
+si = li, si.styles = o`
     :host {
       display: flex;
       flex-direction: column;
@@ -1305,6 +1772,30 @@ ua = eo, ua.styles = o`
       border-bottom: 1px solid var(--faserf-glass-border, var(--faserf-border, rgba(127, 127, 127, 0.22)));
       backdrop-filter: var(--faserf-nav-blur, blur(20px) saturate(160%));
       -webkit-backdrop-filter: var(--faserf-nav-blur, blur(20px) saturate(160%));
+    }
+    .skip-link {
+      position: absolute;
+      inset-inline-start: 0.75rem;
+      inset-block-start: -100%;
+      z-index: var(--faserf-z-toast, 100);
+      padding: 0.6rem 1rem;
+      border-radius: var(--faserf-radius-md, 12px);
+      background: var(--faserf-accent, oklch(0.58 0.17 265));
+      color: var(--faserf-on-accent, #ffffff);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      inset-block-start: 0.75rem;
+      outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      header {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: var(--faserf-surface, #101620);
+      }
     }
     .brand {
       display: flex;
@@ -1352,7 +1843,7 @@ ua = eo, ua.styles = o`
     aside {
       display: none;
       padding: var(--faserf-space-md, 1rem);
-      border-right: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.22));
+      border-inline-end: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.22));
     }
     @media (min-width: 641px) {
       .layout.has-nav aside {
@@ -1381,22 +1872,25 @@ ua = eo, ua.styles = o`
     .dock ::slotted(*) {
       pointer-events: auto;
     }
-  `, da([E({ type: String })], eo.prototype, "heading", void 0), da([E({ type: String })], eo.prototype, "subtitle", void 0), da([E({
+  `, ci([j({ type: String })], li.prototype, "heading", void 0), ci([j({ type: String })], li.prototype, "subtitle", void 0), ci([j({
 	type: Boolean,
 	attribute: "has-nav"
-})], eo.prototype, "hasNav", void 0), customElements.get("faserf-app-shell") || customElements.define("faserf-app-shell", eo);
-// node_modules/@faserf/ui-core/dist/components/footer.js
-var to, I = function(e, t, n, r) {
+})], li.prototype, "hasNav", void 0), ci([j({
+	type: Number,
+	attribute: "heading-level"
+})], li.prototype, "headingLevel", void 0), customElements.get("faserf-app-shell") || customElements.define("faserf-app-shell", li);
+// ../../repo-template/frontend-template/ui-core/dist/components/footer.js
+var ui, di = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, no = "https://github.com/FaserF", ro = "https://fabiseitz.de/sponsor.html", io = "https://github.com/FaserF/repo-template", ao = "AI Transparency: Artificial intelligence assists in developing, reviewing, and maintaining FaserF open-source repositories under human oversight.", L = class extends T {
+}, fi = "https://github.com/FaserF", pi = "https://github.com/FaserF/repo-template", mi = "AI Transparency: Artificial intelligence assists in developing, reviewing, and maintaining FaserF open-source repositories under human oversight.", hi = class extends A {
 	constructor() {
-		super(...arguments), this.repoUrl = io, this.profileUrl = no, this.sponsorUrl = ro, this.attributionUrl = io, this.attributionLabel = "FaserF/repo-template", this.showAiNotice = !0, this.aiNotice = ao;
+		super(...arguments), this.repoUrl = pi, this.profileUrl = fi, this.sponsorUrl = "", this.attributionUrl = pi, this.attributionLabel = "FaserF/repo-template", this.showAiNotice = !0, this.aiNotice = mi;
 	}
 	render() {
-		return b`
+		return T`
       <footer data-faserf-footer>
         <div class="extra"><slot></slot></div>
         <div class="links">
@@ -1406,19 +1900,17 @@ var to, I = function(e, t, n, r) {
           <a href=${this.profileUrl} target="_blank" rel="noopener noreferrer" data-faserf-footer-profile>
             @FaserF ↗
           </a>
-          <a href=${this.sponsorUrl} target="_blank" rel="noopener noreferrer" data-faserf-footer-sponsor class="sponsor">
-            ♥ Support / Donate
-          </a>
+          ${this.sponsorUrl ? T`<a href=${this.sponsorUrl} target="_blank" rel="noopener noreferrer" data-faserf-footer-sponsor class="sponsor">♥ Support / Donate</a>` : null}
           <a href=${this.attributionUrl} target="_blank" rel="noopener noreferrer" data-faserf-footer-attribution>
             ${this.attributionLabel}
           </a>
         </div>
-        ${this.showAiNotice ? b`<p class="ai" data-faserf-ai-notice>${this.aiNotice}</p>` : null}
+        ${this.showAiNotice ? T`<p class="ai" data-faserf-ai-notice>${this.aiNotice}</p>` : null}
       </footer>
     `;
 	}
 };
-to = L, to.styles = o`
+ui = hi, ui.styles = o`
     :host {
       display: block;
       margin-top: var(--faserf-space-xl, 2rem);
@@ -1467,35 +1959,35 @@ to = L, to.styles = o`
     .extra {
       margin-bottom: var(--faserf-space-sm, 0.75rem);
     }
-  `, I([E({
+  `, di([j({
 	type: String,
 	attribute: "repo-url"
-})], L.prototype, "repoUrl", void 0), I([E({
+})], hi.prototype, "repoUrl", void 0), di([j({
 	type: String,
 	attribute: "profile-url"
-})], L.prototype, "profileUrl", void 0), I([E({
+})], hi.prototype, "profileUrl", void 0), di([j({
 	type: String,
 	attribute: "sponsor-url"
-})], L.prototype, "sponsorUrl", void 0), I([E({
+})], hi.prototype, "sponsorUrl", void 0), di([j({
 	type: String,
 	attribute: "attribution-url"
-})], L.prototype, "attributionUrl", void 0), I([E({
+})], hi.prototype, "attributionUrl", void 0), di([j({
 	type: String,
 	attribute: "attribution-label"
-})], L.prototype, "attributionLabel", void 0), I([E({
+})], hi.prototype, "attributionLabel", void 0), di([j({
 	type: Boolean,
 	attribute: "show-ai-notice"
-})], L.prototype, "showAiNotice", void 0), I([E({
+})], hi.prototype, "showAiNotice", void 0), di([j({
 	type: String,
 	attribute: "ai-notice"
-})], L.prototype, "aiNotice", void 0), customElements.get("faserf-footer") || customElements.define("faserf-footer", L);
-// node_modules/@faserf/ui-core/dist/components/theme-switch.js
-var oo, so = function(e, t, n, r) {
+})], hi.prototype, "aiNotice", void 0), customElements.get("faserf-footer") || customElements.define("faserf-footer", hi);
+// ../../repo-template/frontend-template/ui-core/dist/components/theme-switch.js
+var I, gi = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, co = class extends T {
+}, _i = class extends A {
 	constructor() {
 		super(...arguments), this.theme = "auto", this.oled = !1, this.hideOled = !1, this._onExternalChange = (e) => {
 			let t = e.detail;
@@ -1504,8 +1996,8 @@ var oo, so = function(e, t, n, r) {
 	}
 	connectedCallback() {
 		super.connectedCallback();
-		let e = si();
-		this.theme = e.theme, this.oled = e.oled, j(this.theme, this.oled, { persist: !1 }), this._unwatch = ci((e) => {
+		let e = er();
+		this.theme = e.theme, this.oled = e.oled, N(this.theme, this.oled, { persist: !1 }), this._unwatch = tr((e) => {
 			this.theme = e.theme, this.oled = e.oled;
 		}), globalThis.document?.documentElement?.addEventListener("faserf:theme-change", this._onExternalChange);
 	}
@@ -1514,7 +2006,7 @@ var oo, so = function(e, t, n, r) {
 	}
 	_selectTheme(e) {
 		this.theme = e;
-		let t = j(e, this.oled, { persist: !0 });
+		let t = N(e, this.oled, { persist: !0 });
 		this.dispatchEvent(new CustomEvent("change", {
 			bubbles: !0,
 			composed: !0,
@@ -1523,12 +2015,27 @@ var oo, so = function(e, t, n, r) {
 	}
 	_toggleOled() {
 		this.oled = !this.oled;
-		let e = j(this.theme, this.oled, { persist: !0 });
+		let e = N(this.theme, this.oled, { persist: !0 });
 		this.dispatchEvent(new CustomEvent("change", {
 			bubbles: !0,
 			composed: !0,
 			detail: e
 		}));
+	}
+	_onRadioKeyDown(e, t) {
+		let n = [
+			"auto",
+			"light",
+			"dark"
+		], r = -1;
+		if (e.key === "ArrowRight" || e.key === "ArrowDown") r = (t + 1) % n.length;
+		else if (e.key === "ArrowLeft" || e.key === "ArrowUp") r = (t - 1 + n.length) % n.length;
+		else if (e.key === "Home") r = 0;
+		else if (e.key === "End") r = n.length - 1;
+		else return;
+		e.preventDefault();
+		let i = n[r];
+		this._selectTheme(i), this.renderRoot.querySelectorAll("[role=\"radio\"]")[r]?.focus();
 	}
 	render() {
 		let e = [
@@ -1545,21 +2052,23 @@ var oo, so = function(e, t, n, r) {
 				label: "Dark"
 			}
 		], t = this.theme === "light";
-		return b`
+		return T`
       <div class="group" role="radiogroup" aria-label="Color theme">
-        ${e.map((e) => b`
+        ${e.map((e, t) => T`
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
+              tabindex=${this.theme === e.id ? 0 : -1}
               @click=${() => this._selectTheme(e.id)}
+              @keydown=${(e) => this._onRadioKeyDown(e, t)}
             >
               ${e.label}
             </button>
           `)}
       </div>
-      ${this.hideOled ? null : b`
+      ${this.hideOled ? null : T`
             <button
               type="button"
               class="oled"
@@ -1574,7 +2083,7 @@ var oo, so = function(e, t, n, r) {
     `;
 	}
 };
-oo = co, oo.styles = o`
+I = _i, I.styles = o`
     :host {
       display: inline-flex;
       align-items: center;
@@ -1637,24 +2146,29 @@ oo = co, oo.styles = o`
         transition: none;
       }
     }
-  `, so([E({ type: String })], co.prototype, "theme", void 0), so([E({ type: Boolean })], co.prototype, "oled", void 0), so([E({
+  `, gi([j({ type: String })], _i.prototype, "theme", void 0), gi([j({ type: Boolean })], _i.prototype, "oled", void 0), gi([j({
 	type: Boolean,
 	attribute: "hide-oled"
-})], co.prototype, "hideOled", void 0), customElements.get("faserf-theme-switch") || customElements.define("faserf-theme-switch", co);
-// node_modules/@faserf/ui-core/dist/components/about-sheet.js
-var lo, R = function(e, t, n, r) {
+})], _i.prototype, "hideOled", void 0), customElements.get("faserf-theme-switch") || customElements.define("faserf-theme-switch", _i);
+// ../../repo-template/frontend-template/ui-core/dist/components/about-sheet.js
+var ea, ta = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, z = class extends T {
+}, na = class extends A {
 	constructor() {
 		super(...arguments), this.open = !1, this.heading = "About", this.version = "", this.license = "MIT", this.githubRepo = "", this.credits = [], this._lastFocus = null;
+	}
+	_getDeepActiveElement() {
+		let e = globalThis.document?.activeElement ?? null;
+		for (; e && "shadowRoot" in e && e.shadowRoot?.activeElement;) e = e.shadowRoot.activeElement;
+		return e;
 	}
 	updated(e) {
 		if (!e.has("open")) return;
 		let t = this._dialog;
-		t && (this.open ? (this._lastFocus = globalThis.document?.activeElement ?? null, t.open || (typeof t.showModal == "function" ? t.showModal() : t.setAttribute("open", ""))) : t.open && (typeof t.close == "function" ? t.close() : t.removeAttribute("open"), this._lastFocus?.focus?.(), this._lastFocus = null));
+		t && (this.open ? (this._lastFocus = this._getDeepActiveElement(), t.open || (typeof t.showModal == "function" ? t.showModal() : t.setAttribute("open", ""))) : t.open && (typeof t.close == "function" ? t.close() : t.removeAttribute("open"), this._lastFocus?.focus?.(), this._lastFocus = null));
 	}
 	_requestClose() {
 		this.open && (this.open = !1, this.dispatchEvent(new CustomEvent("close", {
@@ -1667,9 +2181,9 @@ var lo, R = function(e, t, n, r) {
 	}
 	render() {
 		let e = this.githubRepo ? `https://github.com/${this.githubRepo}` : "", t = e ? `${e}/issues/new/choose` : "";
-		return b`
+		return T`
       <dialog
-        aria-label=${this.heading}
+        aria-labelledby="about-sheet-title"
         @cancel=${(e) => {
 			e.preventDefault(), this._requestClose();
 		}}
@@ -1678,7 +2192,7 @@ var lo, R = function(e, t, n, r) {
         <div class="panel">
           <header>
             <div>
-              <h2>${this.heading}</h2>
+              <h2 id="about-sheet-title">${this.heading}</h2>
               <p class="meta">
                 ${this.version ? `v${this.version} · ` : ""}${this.license}
               </p>
@@ -1689,12 +2203,12 @@ var lo, R = function(e, t, n, r) {
           </header>
           <div class="body">
             <div class="actions">
-              ${e ? b`<a class="action" href=${e} target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>` : null}
-              ${t ? b`<a class="action primary" href=${t} target="_blank" rel="noopener noreferrer">Report Issue ↗</a>` : null}
+              ${e ? T`<a class="action" href=${e} target="_blank" rel="noopener noreferrer">GitHub Repo ↗</a>` : null}
+              ${t ? T`<a class="action primary" href=${t} target="_blank" rel="noopener noreferrer">Report Issue ↗</a>` : null}
             </div>
-            ${this.credits.length > 0 ? b`
+            ${this.credits.length > 0 ? T`
                   <div class="credits">
-                    ${this.credits.map((e) => b`<span class="chip">${e}</span>`)}
+                    ${this.credits.map((e) => T`<span class="chip">${e}</span>`)}
                   </div>
                 ` : null}
             <slot></slot>
@@ -1704,7 +2218,7 @@ var lo, R = function(e, t, n, r) {
     `;
 	}
 };
-lo = z, lo.styles = o`
+ea = na, ea.styles = o`
     dialog {
       padding: 0;
       border: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.25));
@@ -1715,11 +2229,43 @@ lo = z, lo.styles = o`
       width: min(34rem, calc(100vw - 2rem));
       max-height: min(86dvh, 42rem);
       overflow: hidden;
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition:
+        opacity var(--faserf-duration-base, 220ms) var(--faserf-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)),
+        transform var(--faserf-duration-base, 220ms) var(--faserf-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1)),
+        overlay var(--faserf-duration-base, 220ms) allow-discrete,
+        display var(--faserf-duration-base, 220ms) allow-discrete;
+    }
+    @starting-style {
+      dialog[open] {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.97);
+      }
+      dialog[open]::backdrop {
+        opacity: 0;
+      }
     }
     dialog::backdrop {
       background: var(--faserf-overlay, rgba(0, 0, 0, 0.6));
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+      opacity: 1;
+      transition:
+        opacity var(--faserf-duration-base, 220ms) ease,
+        overlay var(--faserf-duration-base, 220ms) allow-discrete,
+        display var(--faserf-duration-base, 220ms) allow-discrete;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      dialog,
+      dialog::backdrop {
+        transition: none;
+        transform: none;
+      }
+      dialog::backdrop {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
     }
     .panel {
       display: flex;
@@ -1764,6 +2310,7 @@ lo = z, lo.styles = o`
     .body {
       padding: var(--faserf-space-lg, 1.5rem);
       overflow-y: auto;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       gap: var(--faserf-space-md, 1rem);
@@ -1802,27 +2349,27 @@ lo = z, lo.styles = o`
       background: var(--faserf-surface-2, rgba(127, 127, 127, 0.12));
       font-size: var(--faserf-text-xs, 0.78rem);
     }
-  `, R([E({
+  `, ta([j({
 	type: Boolean,
 	reflect: !0
-})], z.prototype, "open", void 0), R([E({ type: String })], z.prototype, "heading", void 0), R([E({ type: String })], z.prototype, "version", void 0), R([E({ type: String })], z.prototype, "license", void 0), R([E({
+})], na.prototype, "open", void 0), ta([j({ type: String })], na.prototype, "heading", void 0), ta([j({ type: String })], na.prototype, "version", void 0), ta([j({ type: String })], na.prototype, "license", void 0), ta([j({
 	type: String,
 	attribute: "github-repo"
-})], z.prototype, "githubRepo", void 0), R([E({ type: Array })], z.prototype, "credits", void 0), R([function(e, t) {
+})], na.prototype, "githubRepo", void 0), ta([j({ type: Array })], na.prototype, "credits", void 0), ta([function(e, t) {
 	return (t, n, r) => {
 		let i = (t) => t.renderRoot?.querySelector(e) ?? null;
-		return cr(t, n, { get() {
+		return nn(t, n, { get() {
 			return i(this);
 		} });
 	};
-}("dialog")], z.prototype, "_dialog", void 0), customElements.get("faserf-about-sheet") || customElements.define("faserf-about-sheet", z);
-// node_modules/@faserf/ui-core/dist/components/status-banner.js
-var uo, es = function(e, t, n, r) {
+}("dialog")], na.prototype, "_dialog", void 0), customElements.get("faserf-about-sheet") || customElements.define("faserf-about-sheet", na);
+// ../../repo-template/frontend-template/ui-core/dist/components/status-banner.js
+var ra, ia = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, B = class extends T {
+}, aa = class extends A {
 	constructor() {
 		super(...arguments), this.mode = "hidden", this.message = "", this.autoListen = !0, this._updateCallback = null, this._onNeedRefresh = (e) => {
 			let t = e.detail;
@@ -1857,18 +2404,18 @@ var uo, es = function(e, t, n, r) {
 	render() {
 		if (this.mode === "hidden") return null;
 		let e = this.mode === "offline" ? "warn" : this.mode === "offline-ready" ? "ok" : "info", t = this.message || (this.mode === "offline" ? "You are currently offline." : this.mode === "update" ? "A new version is available." : "App is ready to work offline.");
-		return b`
+		return T`
       <div class=${`banner ${e}`} role="status" aria-live="polite" data-faserf-status-banner=${this.mode}>
         <span>${t}</span>
         <div class="actions">
-          ${this.mode === "update" ? b`<button type="button" class="primary" @click=${this._onReload}>Reload</button>` : null}
+          ${this.mode === "update" ? T`<button type="button" class="primary" @click=${this._onReload}>Reload</button>` : null}
           <button type="button" aria-label="Dismiss status message" @click=${this._onDismiss}>Dismiss</button>
         </div>
       </div>
     `;
 	}
 };
-uo = B, uo.styles = o`
+ra = aa, ra.styles = o`
     :host {
       display: block;
     }
@@ -1925,26 +2472,26 @@ uo = B, uo.styles = o`
       outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
       outline-offset: 2px;
     }
-  `, es([E({ type: String })], B.prototype, "mode", void 0), es([E({ type: String })], B.prototype, "message", void 0), es([E({
+  `, ia([j({ type: String })], aa.prototype, "mode", void 0), ia([j({ type: String })], aa.prototype, "message", void 0), ia([j({
 	type: Boolean,
 	attribute: "auto-listen"
-})], B.prototype, "autoListen", void 0), es([D()], B.prototype, "_updateCallback", void 0), customElements.get("faserf-status-banner") || customElements.define("faserf-status-banner", B);
-// node_modules/@faserf/ui-core/dist/components/toast.js
-var ts, ns = function(e, t, n, r) {
+})], aa.prototype, "autoListen", void 0), ia([M()], aa.prototype, "_updateCallback", void 0), customElements.get("faserf-status-banner") || customElements.define("faserf-status-banner", aa);
+// ../../repo-template/frontend-template/ui-core/dist/components/toast.js
+var oa, sa = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, V = class extends T {
+}, ca = class extends A {
 	constructor() {
 		super(...arguments), this.open = !1, this.message = "", this.tone = "info", this.actionLabel = "";
 	}
 	render() {
-		return !this.open || !this.message ? null : b`
+		return !this.open || !this.message ? null : T`
       <div class=${`toast ${this.tone}`} role="status" aria-live="polite" data-faserf-toast>
         <span>${this.message}</span>
         <div class="actions">
-          ${this.actionLabel ? b`
+          ${this.actionLabel ? T`
                 <button
                   type="button"
                   @click=${() => this.dispatchEvent(new CustomEvent("action", {
@@ -1972,7 +2519,7 @@ var ts, ns = function(e, t, n, r) {
     `;
 	}
 };
-ts = V, ts.styles = o`
+oa = ca, oa.styles = o`
     :host {
       display: block;
     }
@@ -2023,31 +2570,31 @@ ts = V, ts.styles = o`
       outline: 2px solid var(--faserf-focus-ring, var(--faserf-accent));
       outline-offset: 2px;
     }
-  `, ns([E({
+  `, sa([j({
 	type: Boolean,
 	reflect: !0
-})], V.prototype, "open", void 0), ns([E({ type: String })], V.prototype, "message", void 0), ns([E({ type: String })], V.prototype, "tone", void 0), ns([E({
+})], ca.prototype, "open", void 0), sa([j({ type: String })], ca.prototype, "message", void 0), sa([j({ type: String })], ca.prototype, "tone", void 0), sa([j({
 	type: String,
 	attribute: "action-label"
-})], V.prototype, "actionLabel", void 0), customElements.get("faserf-toast") || customElements.define("faserf-toast", V);
-// node_modules/@faserf/ui-core/dist/components/card.js
-var rs, is = function(e, t, n, r) {
+})], ca.prototype, "actionLabel", void 0), customElements.get("faserf-toast") || customElements.define("faserf-toast", ca);
+// ../../repo-template/frontend-template/ui-core/dist/components/card.js
+var la, ua = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, H = class extends T {
+}, da = class extends A {
 	constructor() {
 		super(...arguments), this.heading = "", this.subtitle = "", this.interactive = !1;
 	}
 	render() {
-		return b`
+		return T`
       <article data-faserf-card>
-        ${this.heading || this.subtitle ? b`
+        ${this.heading || this.subtitle ? T`
               <header>
                 <div>
-                  ${this.heading ? b`<h3>${this.heading}</h3>` : null}
-                  ${this.subtitle ? b`<p class="sub">${this.subtitle}</p>` : null}
+                  ${this.heading ? T`<h3>${this.heading}</h3>` : null}
+                  ${this.subtitle ? T`<p class="sub">${this.subtitle}</p>` : null}
                 </div>
                 <slot name="actions"></slot>
               </header>
@@ -2058,7 +2605,7 @@ var rs, is = function(e, t, n, r) {
     `;
 	}
 };
-rs = H, rs.styles = o`
+la = da, la.styles = o`
     :host {
       display: block;
       container-type: inline-size;
@@ -2097,36 +2644,36 @@ rs = H, rs.styles = o`
     .footer:empty {
       display: none;
     }
-  `, is([E({ type: String })], H.prototype, "heading", void 0), is([E({ type: String })], H.prototype, "subtitle", void 0), is([E({
+  `, ua([j({ type: String })], da.prototype, "heading", void 0), ua([j({ type: String })], da.prototype, "subtitle", void 0), ua([j({
 	type: Boolean,
 	reflect: !0
-})], H.prototype, "interactive", void 0), customElements.get("faserf-card") || customElements.define("faserf-card", H);
-// node_modules/@faserf/ui-core/dist/components/stat.js
-var as, os = function(e, t, n, r) {
+})], da.prototype, "interactive", void 0), customElements.get("faserf-card") || customElements.define("faserf-card", da);
+// ../../repo-template/frontend-template/ui-core/dist/components/stat.js
+var fa, pa = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, U = class extends T {
+}, ma = class extends A {
 	constructor() {
 		super(...arguments), this.label = "", this.value = "", this.delta = "", this.trend = "neutral", this.subtitle = "";
 	}
 	render() {
-		return b`
+		return T`
       <div class="stat" data-faserf-stat>
         <div class="label">${this.label}</div>
-        <div class="value">${M(this.value)}</div>
-        ${this.delta || this.subtitle ? b`
+        <div class="value">${ur(this.value)}</div>
+        ${this.delta || this.subtitle ? T`
               <div class="meta">
-                ${this.delta ? b`<span class=${`delta ${this.trend}`}>${this.delta}</span>` : null}
-                ${this.subtitle ? b`<span>${this.subtitle}</span>` : null}
+                ${this.delta ? T`<span class=${`delta ${this.trend}`}>${this.delta}</span>` : null}
+                ${this.subtitle ? T`<span>${this.subtitle}</span>` : null}
               </div>
             ` : null}
       </div>
     `;
 	}
 };
-as = U, as.styles = o`
+fa = ma, fa.styles = o`
     :host {
       display: block;
     }
@@ -2178,22 +2725,22 @@ as = U, as.styles = o`
       color: var(--faserf-err, #ef4444);
       background: var(--faserf-err-soft, rgba(239, 68, 68, 0.14));
     }
-  `, os([E({ type: String })], U.prototype, "label", void 0), os([E({ type: String })], U.prototype, "value", void 0), os([E({ type: String })], U.prototype, "delta", void 0), os([E({ type: String })], U.prototype, "trend", void 0), os([E({ type: String })], U.prototype, "subtitle", void 0), customElements.get("faserf-stat") || customElements.define("faserf-stat", U);
-// node_modules/@faserf/ui-core/dist/components/data-table.js
-var ss, W = function(e, t, n, r) {
+  `, pa([j({ type: String })], ma.prototype, "label", void 0), pa([j({ type: String })], ma.prototype, "value", void 0), pa([j({ type: String })], ma.prototype, "delta", void 0), pa([j({ type: String })], ma.prototype, "trend", void 0), pa([j({ type: String })], ma.prototype, "subtitle", void 0), customElements.get("faserf-stat") || customElements.define("faserf-stat", ma);
+// ../../repo-template/frontend-template/ui-core/dist/components/data-table.js
+var ha, ga = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, G = class extends T {
+}, _a = class extends A {
 	constructor() {
 		super(...arguments), this.columns = [], this.rows = [], this.loading = !1, this.error = "", this.emptyTitle = "No records found", this.emptyDescription = "", this.caption = "";
 	}
 	render() {
-		return this.loading ? b`<faserf-skeleton count="4" height="2.25rem"></faserf-skeleton>` : this.error ? b`
+		return this.loading ? T`<faserf-skeleton count="4" height="2.25rem"></faserf-skeleton>` : this.error ? T`
         <faserf-error-state
           heading="Failed to load data"
-          .message=${aa(this.error)}
+          .message=${dr(this.error)}
           @retry=${(e) => {
 			e.stopPropagation(), this.dispatchEvent(new CustomEvent("retry", {
 				bubbles: !0,
@@ -2201,21 +2748,21 @@ var ss, W = function(e, t, n, r) {
 			}));
 		}}
         ></faserf-error-state>
-      ` : this.rows.length ? b`
+      ` : this.rows.length ? T`
       <div class="table-wrap" data-faserf-data-table>
-        <table>
-          ${this.caption ? b`<caption>${this.caption}</caption>` : null}
-          <thead>
-            <tr>
-              ${this.columns.map((e) => b`<th scope="col" style=${`text-align:${e.align ?? "left"}`}>${e.label}</th>`)}
+        <table role="table">
+          ${this.caption ? T`<caption>${this.caption}</caption>` : null}
+          <thead role="rowgroup">
+            <tr role="row">
+              ${this.columns.map((e) => T`<th scope="col" role="columnheader" class=${`align-${e.align ?? "left"}`}>${e.label}</th>`)}
             </tr>
           </thead>
-          <tbody>
-            ${this.rows.map((e) => b`
-                <tr>
-                  ${this.columns.map((t) => b`
-                      <td data-label=${t.label} style=${`text-align:${t.align ?? "left"}`}>
-                        ${M(e[t.key])}
+          <tbody role="rowgroup">
+            ${this.rows.map((e) => T`
+                <tr role="row">
+                  ${this.columns.map((t) => T`
+                      <td role="cell" data-label=${t.label} class=${`align-${t.align ?? "left"}`}>
+                        ${ur(e[t.key])}
                       </td>
                     `)}
                 </tr>
@@ -2223,7 +2770,7 @@ var ss, W = function(e, t, n, r) {
           </tbody>
         </table>
       </div>
-    ` : b`
+    ` : T`
         <faserf-empty-state
           .heading=${this.emptyTitle}
           .description=${this.emptyDescription}
@@ -2231,7 +2778,7 @@ var ss, W = function(e, t, n, r) {
       `;
 	}
 };
-ss = G, ss.styles = o`
+ha = _a, ha.styles = o`
     :host {
       display: block;
       container-type: inline-size;
@@ -2251,7 +2798,17 @@ ss = G, ss.styles = o`
     td {
       padding: var(--faserf-space-sm, 0.75rem) var(--faserf-space-md, 1rem);
       border-bottom: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.16));
-      text-align: left;
+      text-align: start;
+      font-variant-numeric: tabular-nums;
+    }
+    .align-left {
+      text-align: start;
+    }
+    .align-right {
+      text-align: end;
+    }
+    .align-center {
+      text-align: center;
     }
     th {
       font-size: var(--faserf-text-xs, 0.75rem);
@@ -2281,30 +2838,34 @@ ss = G, ss.styles = o`
         border-bottom: 1px solid var(--faserf-border, rgba(127, 127, 127, 0.22));
         padding: var(--faserf-space-xs, 0.5rem) var(--faserf-space-sm, 0.75rem);
       }
-      td {
+      td,
+      td.align-left,
+      td.align-right,
+      td.align-center {
         display: flex;
         justify-content: space-between;
         gap: var(--faserf-space-sm, 0.75rem);
         border-bottom: none;
         padding: 4px 0;
-        text-align: right;
+        text-align: end;
       }
       td::before {
         content: attr(data-label);
         font-weight: 600;
         color: var(--faserf-text-muted, #94a3b8);
-        text-align: left;
+        text-align: start;
       }
     }
-  `, W([E({ type: Array })], G.prototype, "columns", void 0), W([E({ type: Array })], G.prototype, "rows", void 0), W([E({ type: Boolean })], G.prototype, "loading", void 0), W([E({ type: String })], G.prototype, "error", void 0), W([E({
+  `, ga([j({ type: Array })], _a.prototype, "columns", void 0), ga([j({ type: Array })], _a.prototype, "rows", void 0), ga([j({ type: Boolean })], _a.prototype, "loading", void 0), ga([j({ type: String })], _a.prototype, "error", void 0), ga([j({
 	type: String,
 	attribute: "empty-title"
-})], G.prototype, "emptyTitle", void 0), W([E({
+})], _a.prototype, "emptyTitle", void 0), ga([j({
 	type: String,
 	attribute: "empty-description"
-})], G.prototype, "emptyDescription", void 0), W([E({ type: String })], G.prototype, "caption", void 0), customElements.get("faserf-data-table") || customElements.define("faserf-data-table", G);
-// node_modules/@faserf/ha-ui/dist/ha-ui/panel-shell/styles.js
-var cs = o`
+})], _a.prototype, "emptyDescription", void 0), ga([j({ type: String })], _a.prototype, "caption", void 0), customElements.get("faserf-data-table") || customElements.define("faserf-data-table", _a);
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/panel-shell/styles.js
+var eo = o`
+  ${o`
   :host {
     position: relative;
     isolation: isolate;
@@ -2356,6 +2917,8 @@ var cs = o`
     position: sticky;
     top: 0;
     z-index: 30;
+    width: 100%;
+    max-width: 100%;
     height: calc(56px + env(safe-area-inset-top, 0px));
     padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
     display: flex;
@@ -2386,6 +2949,36 @@ var cs = o`
     min-width: 0;
   }
 
+  .ha-topbar-left {
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .ha-topbar-right {
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 519px) {
+    .ha-topbar {
+      gap: 4px;
+      padding-left: max(4px, env(safe-area-inset-left, 0px));
+      padding-right: max(6px, env(safe-area-inset-right, 0px));
+    }
+    .ha-topbar-left,
+    .ha-topbar-right {
+      gap: 2px;
+    }
+    .ha-topbar .ha-icon-btn {
+      min-width: 38px;
+      min-height: 38px;
+      width: 38px;
+      height: 38px;
+    }
+    .ha-topbar-title {
+      font-size: 0.96rem;
+    }
+  }
+
   .ha-mobile-more-wrap {
     display: inline-flex;
     position: relative;
@@ -2410,6 +3003,7 @@ var cs = o`
     right: 0;
     z-index: 60;
     min-width: 196px;
+    max-width: calc(100vw - 24px);
     background: var(--ha-ui-glass-elevated, var(--surface));
     border: 1px solid var(--ha-ui-glass-border, var(--border));
     border-radius: 14px;
@@ -2447,7 +3041,9 @@ var cs = o`
     display: flex;
     align-items: center;
     gap: 8px;
+    flex: 1 1 auto;
     min-width: 0;
+    overflow: hidden;
     margin-left: 2px;
   }
 
@@ -2458,7 +3054,7 @@ var cs = o`
     display: grid;
     place-items: center;
     flex-shrink: 0;
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    background: color-mix(in oklch, var(--accent) 16%, transparent);
     color: var(--accent);
   }
 
@@ -2504,7 +3100,7 @@ var cs = o`
 
   .ha-icon-btn.active {
     color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    background: color-mix(in oklch, var(--accent) 14%, transparent);
   }
 
   .ha-icon-btn:disabled {
@@ -2617,6 +3213,7 @@ var cs = o`
     font-size: 0.84rem;
     font-weight: 600;
   }
+`}
 
   .ha-dock-action:hover {
     border-color: var(--accent);
@@ -2683,14 +3280,14 @@ var cs = o`
   }
 
   .ha-nav-strip button.active {
-    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    background: color-mix(in oklch, var(--accent) 14%, transparent);
     color: var(--accent);
   }
 
   .ha-content {
     max-width: 1280px;
     margin: 0 auto;
-    padding: 14px max(12px, env(safe-area-inset-right, 0px)) calc(112px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    padding: 14px max(12px, env(safe-area-inset-right, 0px)) calc(104px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
   }
 
   .ha-kpi-grid {
@@ -2867,7 +3464,22 @@ var cs = o`
     }
   }
 `;
-function ls() {
+function to(e, t = !1) {
+	let n = e || "/";
+	try {
+		let e = window.parent && window.parent !== window ? window.parent : window;
+		if (e.history?.pushState) {
+			t ? e.history.replaceState(e.history.state, "", n) : e.history.pushState(null, "", n), e.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: t } }));
+			return;
+		}
+	} catch {}
+	try {
+		window.parent?.location?.assign(n);
+	} catch {
+		window.location.assign(n);
+	}
+}
+function no() {
 	try {
 		if (window.parent && window.parent !== window) {
 			if (window.parent.history.length > 1) {
@@ -2880,19 +3492,20 @@ function ls() {
 	} catch {}
 	window.history.length > 1 ? window.history.back() : window.location.assign("/");
 }
-function us(e) {
-	e.host.hasAttribute("data-faserf-theme") || function(e) {
-		let t = si(e);
-		return j(t.theme, t.oled, {
-			root: e,
-			persist: !1
-		}), t.theme;
-	}(e.host);
+function ro(e, t) {
+	let n = er(e), r = typeof t == "boolean" ? t : e.hass?.themes?.darkMode, i = n.theme === "auto" && typeof r == "boolean" ? r ? "dark" : "light" : n.theme;
+	return N(i, i === "dark" && n.oled, {
+		root: e,
+		persist: !1
+	}), i;
+}
+function io(e) {
+	e.host.hasAttribute("data-faserf-theme") || ro(e.host);
 	let t = e.standalone ? !1 : e.showSidebarToggle ?? !0, n = e.standalone ? !1 : e.showBack ?? !0;
-	return b`
+	return T`
     <header class="ha-topbar">
       <div class="ha-topbar-left">
-        ${t ? b`
+        ${t ? T`
               <button
                 class="ha-icon-btn"
                 title="Toggle Home Assistant sidebar"
@@ -2914,50 +3527,50 @@ function us(e) {
                   <path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z" />
                 </svg>
               </button>
-            ` : S}
-        ${n ? b`
+            ` : D}
+        ${n ? T`
               <button
                 class="ha-icon-btn"
                 title="Back to Home Assistant"
                 aria-label="Back to Home Assistant"
-                @click=${() => e.onBack ? e.onBack() : ls()}
+                @click=${() => e.onBack ? e.onBack() : no()}
               >
                 <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
                 </svg>
               </button>
-            ` : S}
+            ` : D}
         <div class="ha-topbar-title-wrap">
           <div class="ha-topbar-icon" aria-hidden="true">${e.icon}</div>
           <h1 class="ha-topbar-title">${e.title}</h1>
         </div>
       </div>
-      <div class="ha-topbar-right">${e.actions ?? S}</div>
+      <div class="ha-topbar-right">${e.actions ?? D}</div>
     </header>
   `;
 }
-function ds(e, t, n, r = "Panel sections", i) {
-	let a = b`
+function ao(e, t, n, r = "Panel sections", i) {
+	let a = T`
     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.49.49 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96a.49.49 0 0 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/>
     </svg>
   `;
-	return b`
+	return T`
     <div class="ha-dock">
       <nav class="ha-nav-strip" aria-label=${r}>
-        ${e.map((e) => b`
+        ${e.map((e) => T`
             <button
               class=${t === e.id ? "active" : ""}
               aria-current=${t === e.id ? "page" : "false"}
               @click=${() => n(e.id)}
             >
-              ${e.icon ?? S}
+              ${e.icon ?? D}
               <span class="ha-nav-label">${e.shortLabel ?? e.label}</span>
-              ${e.badge === void 0 ? S : b`<span class="ha-nav-badge">${e.badge}</span>`}
+              ${e.badge === void 0 ? D : T`<span class="ha-nav-badge">${e.badge}</span>`}
             </button>
           `)}
       </nav>
-      ${i ? b`
+      ${i ? T`
             <button
               class="ha-dock-action ${i.active ? "active" : ""}"
               title=${i.label ?? "Settings & About"}
@@ -2967,40 +3580,43 @@ function ds(e, t, n, r = "Panel sections", i) {
               ${i.icon ?? a}
               <span class="ha-dock-action-label">${i.label ?? "System"}</span>
             </button>
-          ` : S}
+          ` : D}
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/panel-shell/routing.js
-function ec(e, t = typeof window < "u" ? window.location.search : "", n = typeof window < "u" ? window.location.pathname : "") {
-	let r = new URLSearchParams(t), i = r.get("config_entry") || void 0, a = (r.get("tab") || r.get("view") || "").toLowerCase(), o = (r.get("sub") || "").toLowerCase(), s = r.get("section") || void 0, c = (n || "").replace(/\/+$/, "").toLowerCase();
-	if (i || a === "settings" || a === "config" || c.endsWith("/settings") || c.endsWith("/config")) return {
+function oo(e, t = typeof window < "u" ? window.location.search : "", n = typeof window < "u" ? window.location.pathname : "", r = typeof window < "u" ? window.location.hash : "") {
+	let i = new URLSearchParams(t), a = function(e) {
+		let t = (e || "").replace(/^#/, "").trim();
+		return t ? t.includes("=") ? new URLSearchParams(t) : new URLSearchParams(`tab=${encodeURIComponent(t)}`) : new URLSearchParams();
+	}(r), o = i.get("config_entry") || a.get("config_entry") || void 0, s = i.get("step") || a.get("step") || void 0, c = (i.get("tab") || i.get("view") || a.get("tab") || a.get("view") || "").toLowerCase(), l = (i.get("sub") || a.get("sub") || "").toLowerCase(), u = i.get("section") || a.get("section") || void 0, d = (n || "").replace(/\/+$/, "").toLowerCase();
+	if (o || c === "settings" || c === "config" || d.endsWith("/settings") || d.endsWith("/config")) return {
 		tab: "system",
 		sysTab: "config",
-		entryId: i
+		entryId: o,
+		...s ? { stepId: s } : {}
 	};
-	if (a === "about" || c.endsWith("/about")) return {
+	if (c === "about" || d.endsWith("/about")) return {
 		tab: "system",
 		sysTab: "about",
-		aboutSubTab: o === "readme" || o === "issues" || o === "overview" ? o : void 0,
-		readmeSectionId: s
+		aboutSubTab: l === "readme" || l === "issues" || l === "overview" ? l : void 0,
+		readmeSectionId: u
 	};
-	if (a === "custom" && e?.customSubpage?.enabled !== !1) return {
+	if (c === "custom" && e?.customSubpage?.enabled !== !1) return {
 		tab: "custom",
 		sysTab: "config"
 	};
-	if (a === "overview" && e?.overviewMode !== "disabled") return {
+	if (c === "overview" && e?.overviewMode !== "disabled") return {
 		tab: "overview",
 		sysTab: "config"
 	};
-	let l = e?.startTab;
-	return l === "settings" ? {
+	let f = e?.startTab;
+	return f === "settings" ? {
 		tab: "system",
 		sysTab: "config"
-	} : l === "about" ? {
+	} : f === "about" ? {
 		tab: "system",
 		sysTab: "about"
-	} : l === "custom" && e?.customSubpage?.enabled !== !1 || e?.overviewMode === "disabled" && e?.customSubpage?.enabled !== !1 ? {
+	} : f === "custom" && e?.customSubpage?.enabled !== !1 || e?.overviewMode === "disabled" && e?.customSubpage?.enabled !== !1 ? {
 		tab: "custom",
 		sysTab: "config"
 	} : {
@@ -3008,26 +3624,113 @@ function ec(e, t = typeof window < "u" ? window.location.search : "", n = typeof
 		sysTab: "config"
 	};
 }
-function tc(e) {
+function so(e, t) {
+	let n = `/config/integrations/integration/${encodeURIComponent(e)}`;
+	return t ? `${n}#config_entry=${encodeURIComponent(t)}` : n;
+}
+function co(e) {
 	if (typeof window < "u" && window.history?.replaceState) try {
 		let t = new URL(window.location.href), n = t.searchParams;
-		n.delete("config_entry"), n.delete("sub"), n.delete("section"), e.tab === "system" ? e.sysTab === "about" ? (n.set("tab", "about"), e.aboutSubTab && e.aboutSubTab !== "overview" && (n.set("sub", e.aboutSubTab), e.aboutSubTab === "readme" && e.readmeSectionId && n.set("section", e.readmeSectionId))) : (n.set("tab", "settings"), e.entryId && n.set("config_entry", e.entryId)) : e.tab && e.tab !== "overview" ? n.set("tab", e.tab) : n.delete("tab");
+		n.delete("config_entry"), n.delete("step"), n.delete("sub"), n.delete("section"), e.tab === "system" ? e.sysTab === "about" ? (n.set("tab", "about"), e.aboutSubTab && e.aboutSubTab !== "overview" && (n.set("sub", e.aboutSubTab), e.aboutSubTab === "readme" && e.readmeSectionId && n.set("section", e.readmeSectionId))) : (n.set("tab", "settings"), e.entryId && n.set("config_entry", e.entryId), e.stepId && n.set("step", e.stepId)) : e.tab && e.tab !== "overview" ? n.set("tab", e.tab) : n.delete("tab");
 		let r = n.toString(), i = `${t.pathname}${r ? `?${r}` : ""}${t.hash}`;
 		i !== `${window.location.pathname}${window.location.search}${window.location.hash}` && window.history.replaceState(window.history.state, "", i);
 	} catch {}
 }
-// node_modules/lit-html/directive.js
-var nc = {
+o`
+  .rf-card {
+    background: var(--faserf-surface, var(--ha-card-background));
+    border: 1px solid var(--faserf-border, var(--divider-color));
+    border-radius: var(--faserf-radius-lg, 16px);
+    padding: 0.875rem 1rem;
+    color: var(--faserf-text, var(--primary-text-color));
+  }
+  .rf-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .rf-title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .rf-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+    background: var(--faserf-text-subtle);
+  }
+  .rf-dot.is-online {
+    background: var(--faserf-ok);
+  }
+  .rf-dot.is-offline {
+    background: var(--faserf-err);
+  }
+  .rf-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rf-sub {
+    font-size: 0.8rem;
+    color: var(--faserf-text-muted, var(--secondary-text-color));
+  }
+  .rf-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .rf-btn {
+    min-width: var(--faserf-tap-min, 44px);
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 0 0.75rem;
+    border-radius: var(--faserf-radius-md, 10px);
+    border: 1px solid var(--faserf-border);
+    background: var(--faserf-surface-2);
+    color: inherit;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .rf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .rf-metric {
+    background: var(--faserf-surface-2);
+    border-radius: var(--faserf-radius-sm, 8px);
+    padding: 0.5rem 0.65rem;
+  }
+  .rf-metric-label {
+    font-size: 0.75rem;
+    color: var(--faserf-text-muted);
+  }
+  .rf-metric-val {
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+`;
+// ../../repo-template/frontend-template/node_modules/lit-html/directive.js
+var lo = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, rc = (e) => (...t) => ({
+}, uo = (e) => (...t) => ({
 	_$litDirective$: e,
 	values: t
-}), ic = class {
+}), fo = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -3041,13 +3744,13 @@ var nc = {
 	update(e, t) {
 		return this.render(...t);
 	}
-}, ac = class extends ic {
+}, po = class extends fo {
 	constructor(e) {
-		if (super(e), this.it = S, e.type !== nc.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
+		if (super(e), this.it = D, e.type !== lo.CHILD) throw Error(this.constructor.directiveName + "() can only be used in child bindings");
 	}
 	render(e) {
-		if (e === S || e == null) return this._t = void 0, this.it = e;
-		if (e === x) return e;
+		if (e === D || e == null) return this._t = void 0, this.it = e;
+		if (e === rt) return e;
 		if (typeof e != "string") throw Error(this.constructor.directiveName + "() called with a non-string value");
 		if (e === this.it) return this._t;
 		this.it = e;
@@ -3059,8 +3762,147 @@ var nc = {
 		};
 	}
 };
-ac.directiveName = "unsafeHTML", ac.resultType = 1;
-var oc = rc(ac), sc = o`
+po.directiveName = "unsafeHTML", po.resultType = 1;
+var mo = uo(po), ho = o`
+  .ha-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .ha-subtab {
+    border: 1px solid var(--faserf-border, var(--border));
+    background: var(--faserf-surface, var(--surface));
+    color: var(--faserf-text-muted, var(--muted));
+    border-radius: 999px;
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 8px 14px;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 180ms var(--ha-ui-spring);
+  }
+  .ha-subtab:focus-visible,
+  .ha-link-tile:focus-visible {
+    outline: 2px solid var(--faserf-focus-ring, var(--accent));
+    outline-offset: 2px;
+  }
+  .ha-subtab.active {
+    background: var(--faserf-accent, var(--accent));
+    color: var(--faserf-on-accent, var(--accent-fg));
+    border-color: transparent;
+  }
+  .ha-link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ha-link-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 13px 15px;
+    border-radius: var(--faserf-radius-md, 14px);
+    background: var(--ha-ui-glass-bg, var(--faserf-surface, var(--surface)));
+    border: 1px solid var(--ha-ui-glass-border, var(--faserf-border, var(--border)));
+    color: var(--faserf-text, var(--primary-text-color));
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform var(--ha-ui-spring-fast), border-color 180ms ease;
+  }
+  button.ha-link-tile {
+    width: 100%;
+  }
+  .ha-link-tile:hover {
+    border-color: var(--accent);
+    transform: translate3d(0, -1px, 0);
+  }
+  .ha-link-tile-sub {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .ha-about-owner {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ha-about-owner:hover {
+    text-decoration: underline;
+  }
+  .ha-md h4 {
+    margin: 14px 0 6px;
+    font-size: 0.94rem;
+    color: var(--primary-text-color);
+  }
+  .ha-md p,
+  .ha-md li {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--primary-text-color);
+  }
+  .ha-md code {
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    font-size: 0.8em;
+  }
+  .ha-md pre {
+    overflow-x: auto;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--ha-ui-glass-border);
+    font-size: 0.78rem;
+  }
+  .ha-md a {
+    color: var(--accent);
+  }
+  .ha-issue-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--ha-ui-glass-border);
+    text-decoration: none;
+    color: inherit;
+  }
+  .ha-issue-row:last-child {
+    border-bottom: none;
+  }
+  .ha-issue-row:hover strong {
+    color: var(--accent);
+  }
+  .ha-about-footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ha-ui-glass-border);
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .ha-about-footer a {
+    color: var(--accent);
+    margin: 0 8px;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .ha-about-footer a:hover {
+    text-decoration: underline;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-subtab,
+    .ha-link-tile {
+      transition: none !important;
+    }
+  }
+`, go = o`
   .ha-glass-card,
   .ha-ui-card {
     background: var(--ha-ui-glass-bg);
@@ -3280,243 +4122,253 @@ var oc = rc(ac), sc = o`
     }
   }
 `;
-function K(e, t = "neutral") {
-	return b`<span class="ha-ui-pill ${t === "neutral" ? "" : t}">${e}</span>`;
+function L(e, t = "neutral") {
+	return T`<span class="ha-ui-pill ${t === "neutral" ? "" : t}">${e}</span>`;
 }
-function cc(e) {
-	return b`
+function _o(e) {
+	return T`
     <section class="ha-hero-card gpu-layer">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
         <div>
           <div class="ha-hero-eyebrow">${e.eyebrow}</div>
           <div class="ha-hero-value">${e.value}</div>
-          ${e.subtitle ? b`<div class="ha-hero-sub">${e.subtitle}</div>` : S}
+          ${e.subtitle ? T`<div class="ha-hero-sub">${e.subtitle}</div>` : D}
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-          ${e.badge ?? S}
-          ${e.actions ?? S}
+          ${e.badge ?? D}
+          ${e.actions ?? D}
         </div>
       </div>
     </section>
   `;
 }
-function lc(e = 4, t = 88) {
-	return b`
+function es(e = 4, t = 88) {
+	return T`
     <div class="ha-kpi-grid" aria-busy="true" aria-label="Loading">
-      ${Array.from({ length: e }).map(() => b`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
+      ${Array.from({ length: e }).map(() => T`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
     </div>
   `;
 }
-function uc(e = 4, t = 44) {
-	return b`
+function ts(e = 4, t = 44) {
+	return T`
     <div style="display:flex;flex-direction:column;gap:8px" aria-busy="true">
-      ${Array.from({ length: e }).map(() => b`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
+      ${Array.from({ length: e }).map(() => T`<div class="ha-ui-skeleton" style="height:${t}px"></div>`)}
     </div>
   `;
 }
-function q(e) {
-	return b`
+function ns(e) {
+	return T`
     <div class="ha-ui-empty">
       <div class="ha-ui-empty-title">${e.title}</div>
-      ${e.subtitle ? b`<div style="font-size:0.84rem;max-width:380px">${e.subtitle}</div>` : S}
-      ${e.actionLabel && e.onAction ? b`<button class="ha-ui-btn primary" @click=${e.onAction}>${e.actionLabel}</button>` : S}
+      ${e.subtitle ? T`<div style="font-size:0.84rem;max-width:380px">${e.subtitle}</div>` : D}
+      ${e.actionLabel && e.onAction ? T`<button class="ha-ui-btn primary" @click=${e.onAction}>${e.actionLabel}</button>` : D}
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/about-view.js
-var dc = o`
-  .ha-subtabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 14px;
-  }
-  .ha-subtab {
-    border: 1px solid var(--ha-ui-glass-border);
-    background: var(--ha-ui-glass-bg);
-    color: var(--muted);
-    border-radius: 999px;
-    padding: 6px 14px;
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 180ms var(--ha-ui-spring);
-  }
-  .ha-subtab.active {
-    background: var(--accent);
-    color: var(--accent-fg, #fff);
-    border-color: transparent;
-  }
-  .ha-link-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .ha-link-tile {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--surface-2);
-    border: 1px solid var(--ha-ui-glass-border);
-    color: var(--primary-text-color);
-    text-decoration: none;
-    transition: transform var(--ha-ui-spring-fast), border-color 180ms ease;
-  }
-  .ha-link-tile:hover {
-    border-color: var(--accent);
-    transform: translate3d(0, -1px, 0);
-  }
-  .ha-md h4 {
-    margin: 14px 0 6px;
-    font-size: 0.94rem;
-    color: var(--primary-text-color);
-  }
-  .ha-md p,
-  .ha-md li {
-    font-size: 0.85rem;
-    line-height: 1.55;
-    color: var(--primary-text-color);
-  }
-  .ha-md code {
-    padding: 1px 5px;
-    border-radius: 5px;
-    background: var(--surface-2);
-    font-size: 0.8em;
-  }
-  .ha-md pre {
-    overflow-x: auto;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--surface-2);
-    border: 1px solid var(--ha-ui-glass-border);
-    font-size: 0.78rem;
-  }
-  .ha-md a {
-    color: var(--accent);
-  }
-  .ha-issue-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--ha-ui-glass-border);
-    text-decoration: none;
-    color: inherit;
-  }
-  .ha-issue-row:last-child {
-    border-bottom: none;
-  }
-  .ha-issue-row:hover strong {
-    color: var(--accent);
-  }
-`, el = 3e5, tl = /* @__PURE__ */ new Map();
-async function nl(e, t = !1) {
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/about-view.js
+var rs = 3e5, is = /* @__PURE__ */ new Map();
+async function as(e, t = !1, n) {
 	if (!e) return [];
-	let n = tl.get(e);
-	if (!t && n && Date.now() - n.at < el) return n.items;
-	let r = typeof AbortController < "u" ? new AbortController() : void 0, i = r ? setTimeout(() => r.abort(), 5e3) : void 0;
+	let r = is.get(e);
+	if (!t && r && Date.now() - r.at < rs) return r.items;
+	let i = `/repos/${e}/issues?state=open&per_page=8`;
+	if (n && typeof n.callWS == "function") try {
+		let t = await n.callWS({
+			type: "ha_sentinel/github_proxy",
+			path: i
+		});
+		if (t?.status === 200 && Array.isArray(t.data)) {
+			let n = t.data.filter((e) => !e.pull_request);
+			return is.set(e, {
+				at: Date.now(),
+				items: n
+			}), n;
+		}
+	} catch {}
+	let a = typeof AbortController < "u" ? new AbortController() : void 0, o = a ? setTimeout(() => a.abort(), 5e3) : void 0;
 	try {
-		let t = await fetch(`https://api.github.com/repos/${e}/issues?state=open&per_page=8`, {
+		let t = await fetch(`https://api.github.com${i}`, {
 			headers: { Accept: "application/vnd.github+json" },
-			signal: r?.signal
+			signal: a?.signal
 		});
 		if (!t.ok) throw Error(`GitHub API ${t.status}`);
 		let n = (await t.json()).filter((e) => !e.pull_request);
-		return tl.set(e, {
+		return is.set(e, {
 			at: Date.now(),
 			items: n
 		}), n;
 	} catch (e) {
-		if (n) return n.items;
+		if (r) return r.items;
 		throw e;
 	} finally {
-		i !== void 0 && clearTimeout(i);
+		o !== void 0 && clearTimeout(o);
 	}
 }
-function rl(e, t, n, r) {
-	let i = e.issueTracker ? `${e.issueTracker.replace(/\/$/, "")}/new/choose` : "";
-	return b`
+function os(e, t, n, r, i) {
+	let a = i?.locale === "de", o = e.issueTracker ? `${e.issueTracker.replace(/\/$/, "")}/new/choose` : "", s = e.githubRepo ? `https://github.com/${e.githubRepo}/releases` : "", c = so(e.domain), l = (e) => {
+		i?.onNavigateHa ? i.onNavigateHa(e) : to(e);
+	}, u = `${e.domain} v${e.version}`;
+	return T`
     <div class="ha-tab-enter">
-      ${cc({
+      ${_o({
 		eyebrow: e.domain,
 		value: e.name,
-		subtitle: `License: ${e.license}${e.codeowners.length ? ` • Maintainers: ${e.codeowners.join(", ")}` : ""}`,
-		badge: K(`v${e.version}`, "accent"),
-		actions: i ? b`
-              <a class="ha-ui-btn primary" href=${i} target="_blank" rel="noopener noreferrer">
-                Report Issue
-              </a>
-            ` : void 0
+		subtitle: `${a ? "Lizenz" : "License"}: ${e.license}${e.codeowners.length ? ` • ${a ? "Betreuer" : "Maintainers"}: ${e.codeowners.join(", ")}` : ""}`,
+		badge: L(`v${e.version}`, "accent"),
+		actions: T`
+          ${i?.onOpenSettings ? T`
+                <button type="button" class="ha-ui-btn" @click=${i.onOpenSettings}>
+                  ${a ? "Einstellungen" : "Settings"}
+                </button>
+              ` : D}
+          ${o ? T`
+                <a class="ha-ui-btn primary" href=${o} target="_blank" rel="noopener noreferrer">
+                  ${a ? "Problem melden" : "Report Issue"}
+                </a>
+              ` : D}
+        `
 	})}
 
-      <div class="ha-subtabs" role="tablist" aria-label="About sections">
-        <button class="ha-subtab ${t.subTab === "overview" ? "active" : ""}" @click=${() => n({ subTab: "overview" })}>
-          Overview & Credits
+      <div class="ha-subtabs" role="tablist" aria-label=${a ? "Über-Bereiche" : "About sections"}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected=${t.subTab === "overview" ? "true" : "false"}
+          class="ha-subtab ${t.subTab === "overview" ? "active" : ""}"
+          @click=${() => n({ subTab: "overview" })}
+        >
+          ${a ? "Übersicht & Credits" : "Overview & Credits"}
         </button>
-        <button class="ha-subtab ${t.subTab === "readme" ? "active" : ""}" @click=${() => n({ subTab: "readme" })}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected=${t.subTab === "readme" ? "true" : "false"}
+          class="ha-subtab ${t.subTab === "readme" ? "active" : ""}"
+          @click=${() => n({ subTab: "readme" })}
+        >
           README (${e.readmeSections.length})
         </button>
-        <button class="ha-subtab ${t.subTab === "issues" ? "active" : ""}" @click=${() => n({ subTab: "issues" })}>
-          Open Issues ${t.issues ? `(${t.issues.length})` : ""}
+        <button
+          type="button"
+          role="tab"
+          aria-selected=${t.subTab === "issues" ? "true" : "false"}
+          class="ha-subtab ${t.subTab === "issues" ? "active" : ""}"
+          @click=${() => n({ subTab: "issues" })}
+        >
+          ${a ? "Offene Issues" : "Open Issues"} ${t.issues ? `(${t.issues.length})` : ""}
         </button>
       </div>
 
-      ${t.subTab === "overview" ? b`
+      ${t.subTab === "overview" ? T`
             <div class="ha-link-grid">
-              ${e.documentation ? b`
+              ${e.documentation ? T`
                     <a class="ha-link-tile" href=${e.documentation} target="_blank" rel="noopener noreferrer">
                       <span class="ha-hero-eyebrow">Repository</span>
-                      <strong>GitHub & Docs ↗</strong>
+                      <strong>GitHub &amp; Docs ↗</strong>
+                      <span class="ha-link-tile-sub">${e.githubRepo || (a ? "Dokumentation öffnen" : "Open documentation")}</span>
                     </a>
-                  ` : S}
-              ${e.issueTracker ? b`
+                  ` : D}
+              ${s ? T`
+                    <a class="ha-link-tile" href=${s} target="_blank" rel="noopener noreferrer">
+                      <span class="ha-hero-eyebrow">${a ? "Änderungen" : "Changelog"}</span>
+                      <strong>${a ? "Releases & Hinweise ↗" : "Releases & Notes ↗"}</strong>
+                      <span class="ha-link-tile-sub">v${e.version}</span>
+                    </a>
+                  ` : D}
+              ${e.issueTracker ? T`
                     <a class="ha-link-tile" href=${e.issueTracker} target="_blank" rel="noopener noreferrer">
                       <span class="ha-hero-eyebrow">Support</span>
                       <strong>Issue Tracker ↗</strong>
+                      <span class="ha-link-tile-sub">${a ? "Bugs & Ideen melden" : "Report bugs & features"}</span>
                     </a>
-                  ` : S}
-              <div class="ha-link-tile">
-                <span class="ha-hero-eyebrow">License</span>
-                <strong>${e.license}</strong>
-              </div>
+                  ` : D}
+              ${i?.standalone ? D : T`
+                    <a
+                      class="ha-link-tile"
+                      href=${c}
+                      target="_top"
+                      @click=${(e) => {
+		i?.onNavigateHa && (e.preventDefault(), l(c));
+	}}
+                    >
+                      <span class="ha-hero-eyebrow">Home Assistant</span>
+                      <strong>${a ? "Geräte & Dienste ↗" : "Devices & Services ↗"}</strong>
+                      <span class="ha-link-tile-sub">${e.domain}</span>
+                    </a>
+                  `}
+              ${i?.onCopyText ? T`
+                    <button
+                      type="button"
+                      class="ha-link-tile"
+                      @click=${() => i.onCopyText?.(u)}
+                    >
+                      <span class="ha-hero-eyebrow">${a ? "Diagnose-Info" : "Diagnostic Info"}</span>
+                      <strong>${u}</strong>
+                      <span class="ha-link-tile-sub">${a ? "Zum Kopieren tippen" : "Tap to copy for bug reports"}</span>
+                    </button>
+                  ` : T`
+                    <div class="ha-link-tile" style="cursor:default">
+                      <span class="ha-hero-eyebrow">${a ? "Lizenz" : "License"}</span>
+                      <strong>${e.license}</strong>
+                      <span class="ha-link-tile-sub">${u}</span>
+                    </div>
+                  `}
             </div>
 
             <div class="ha-glass-card">
-              <div class="ha-hero-eyebrow">Credits & Attribution</div>
+              <div class="ha-hero-eyebrow">${a ? "Credits & Danksagung" : "Credits & Attribution"}</div>
               <p style="margin:8px 0 0;font-size:0.86rem;line-height:1.55">
-                Powered by the
-                <a href="https://github.com/FaserF/repo-template" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none">
+                ${a ? "Basierend auf dem " : "Powered by the "}
+                <a href="https://github.com/FaserF/repo-template" target="_blank" rel="noopener noreferrer" class="ha-about-owner">
                   HA-UI Standard (FaserF/repo-template) ↗
                 </a>
-                — a unified, glassmorphic Home Assistant panel &amp; configuration framework maintained by
-                <a href="https://github.com/FaserF" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600;text-decoration:none">@FaserF</a>${e.codeowners.length ? ` (${e.codeowners.join(", ")})` : ""}.
+                ${a ? " — einem einheitlichen, modernen Home-Assistant-Panel- und Konfigurationsframework von " : " — a unified, glassmorphic Home Assistant panel & configuration framework maintained by "}
+                <a href="https://github.com/FaserF" target="_blank" rel="noopener noreferrer" class="ha-about-owner">@FaserF</a>${e.codeowners.length ? T` (${function(e) {
+		return T`${e.map((e, t) => {
+			let n = e.replace(/^@/, "").trim();
+			return T`${t > 0 ? ", " : ""}<a class="ha-about-owner" href=${`https://github.com/${encodeURIComponent(n)}`} target="_blank" rel="noopener noreferrer">@${n}</a>`;
+		})}`;
+	}(e.codeowners)})` : ""}.
               </p>
-              ${e.credits.length ? b`
+              ${e.credits.length ? T`
                     <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">
-                      ${e.credits.map((e) => K(e, "neutral"))}
+                      ${e.credits.map((e) => L(e, "neutral"))}
                     </div>
-                  ` : S}
+                  ` : D}
             </div>
-          ` : t.subTab === "readme" ? il(e, t, n) : al(e, t, i, r)}
+          ` : t.subTab === "readme" ? ss(e, t, n, a) : cs(e, t, o, a, r)}
+
+      ${function(e, t) {
+		return T`
+    <footer class="ha-about-footer" data-faserf-footer>
+      <div>
+        <a href="https://github.com/FaserF" target="_blank" rel="noopener noreferrer" data-faserf-footer-profile>@FaserF ↗</a>
+        ${""}
+        <a href="https://github.com/FaserF/repo-template" target="_blank" rel="noopener noreferrer" data-faserf-footer-attribution>FaserF/repo-template</a>
+      </div>
+      <div data-faserf-ai-notice style="margin-top:6px;opacity:0.82;">
+        ${e ? "KI-Transparenz: Künstliche Intelligenz unterstützt die Entwicklung und Wartung von FaserF Open-Source-Repositories unter menschlicher Kontrolle." : "AI Transparency: Artificial intelligence assists in developing and maintaining FaserF open-source repositories under human oversight."}
+      </div>
+    </footer>
+  `;
+	}(a)}
     </div>
   `;
 }
-function il(e, t, n) {
-	if (!e.readmeSections.length) return q({
-		title: "No README found",
-		subtitle: "Add a README.md to the repository root."
+function ss(e, t, n, r) {
+	if (!e.readmeSections.length) return ns({
+		title: r ? "Keine README gefunden" : "No README found",
+		subtitle: r ? "Lege eine README.md im Repository-Root an." : "Add a README.md to the repository root."
 	});
-	let r = e.readmeSections.find((e) => e.id === t.readmeSectionId) ?? e.readmeSections[0];
-	return b`
-    <div class="ha-subtabs" aria-label="README chapters">
-      ${e.readmeSections.map((e) => b`
+	let i = e.readmeSections.find((e) => e.id === t.readmeSectionId) ?? e.readmeSections[0];
+	return T`
+    <div class="ha-subtabs" role="tablist" aria-label=${r ? "README-Kapitel" : "README chapters"}>
+      ${e.readmeSections.map((e) => T`
           <button
-            class="ha-subtab ${e.id === r.id ? "active" : ""}"
+            type="button"
+            role="tab"
+            aria-selected=${e.id === i.id ? "true" : "false"}
+            class="ha-subtab ${e.id === i.id ? "active" : ""}"
             @click=${() => n({ readmeSectionId: e.id })}
           >
             ${e.title}
@@ -3524,56 +4376,2334 @@ function il(e, t, n) {
         `)}
     </div>
     <div class="ha-glass-card ha-md">
-      <h3 style="margin:0 0 8px;font-size:1.05rem">${r.title}</h3>
-      ${oc(r.html)}
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h3 style="margin:0;font-size:1.05rem">${i.title}</h3>
+        ${e.documentation ? T`
+              <a class="ha-ui-btn" style="padding:4px 10px;font-size:0.74rem;min-height:var(--faserf-tap-min,44px)" href=${e.documentation} target="_blank" rel="noopener noreferrer">
+                GitHub ↗
+              </a>
+            ` : D}
+      </div>
+      ${mo(i.html)}
     </div>
   `;
 }
-function al(e, t, n, r) {
-	if (t.issuesLoading) return uc(4, 52);
-	if (t.issuesError) return q({
-		title: "Could not load GitHub issues",
+function cs(e, t, n, r, i) {
+	if (t.issuesLoading) return ts(4, 52);
+	if (t.issuesError) return ns({
+		title: r ? "GitHub-Issues konnten nicht geladen werden" : "Could not load GitHub issues",
 		subtitle: t.issuesError,
-		actionLabel: r ? "Retry" : void 0,
-		onAction: r
+		actionLabel: i ? r ? "Erneut versuchen" : "Retry" : void 0,
+		onAction: i
 	});
-	let i = t.issues ?? [];
-	return i.length ? b`
+	let a = t.issues ?? [];
+	return a.length ? T`
     <div class="ha-glass-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <span class="ha-hero-eyebrow">Open GitHub Issues (${e.githubRepo})</span>
-        ${r ? b`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>Refresh</button>` : S}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <span class="ha-hero-eyebrow">${r ? "Offene GitHub-Issues" : "Open GitHub Issues"} (${e.githubRepo})</span>
+        ${i ? T`<button type="button" class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem;min-height:var(--faserf-tap-min,44px)" @click=${i}>${r ? "Aktualisieren" : "Refresh"}</button>` : D}
       </div>
-      ${i.map((e) => b`
+      ${a.map((e) => T`
           <a class="ha-issue-row" href=${e.html_url} target="_blank" rel="noopener noreferrer">
             <div>
               <strong>#${e.number} ${e.title}</strong>
               <div style="font-size:0.76rem;color:var(--muted);margin-top:3px">
-                Opened ${e.created_at.slice(0, 10)}
+                ${r ? "Erstellt am" : "Opened"} ${e.created_at.slice(0, 10)}
               </div>
             </div>
             <div style="display:flex;gap:4px;flex-wrap:wrap">
-              ${(e.labels ?? []).slice(0, 2).map((e) => K(e.name, "accent"))}
+              ${(e.labels ?? []).slice(0, 2).map((e) => L(e.name, "accent"))}
             </div>
           </a>
         `)}
     </div>
-    <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--ha-ui-glass-border);font-size:0.74rem;color:var(--muted);text-align:center;" data-faserf-footer>
-      <a href="https://github.com/FaserF" target="_blank" rel="noopener noreferrer" data-faserf-footer-profile style="color:var(--accent);margin:0 8px;">@FaserF ↗</a>
-      <a href="https://fabiseitz.de/sponsor.html" target="_blank" rel="noopener noreferrer" data-faserf-footer-sponsor style="color:var(--accent);margin:0 8px;">♥ Support / Donate</a>
-      <a href="https://github.com/FaserF/repo-template" target="_blank" rel="noopener noreferrer" data-faserf-footer-attribution style="color:var(--accent);margin:0 8px;">FaserF/repo-template</a>
-      <div data-faserf-ai-notice style="margin-top:6px;opacity:0.8;">
-        AI Transparency: Artificial intelligence assists in developing and maintaining FaserF open-source repositories under human oversight.
-      </div>
-    </div>
-  ` : q({
-		title: "No Open Issues",
-		subtitle: e.githubRepo ? `Everything looks clean in ${e.githubRepo}.` : "No GitHub repository linked.",
-		actionLabel: n ? "Open New Issue" : void 0,
+  ` : ns({
+		title: r ? "Keine offenen Issues" : "No Open Issues",
+		subtitle: e.githubRepo ? r ? `Alles sieht sauber aus in ${e.githubRepo}.` : `Everything looks clean in ${e.githubRepo}.` : r ? "Kein GitHub-Repository verknüpft." : "No GitHub repository linked.",
+		actionLabel: n ? r ? "Neues Issue öffnen" : "Open New Issue" : void 0,
 		onAction: n ? () => window.open(n, "_blank", "noopener,noreferrer") : void 0
 	});
 }
-o`
+// ../../repo-template/frontend-template/node_modules/dompurify/dist/purify.es.mjs
+function ls(e, t) {
+	this.v = e, this.k = t;
+}
+function us(e, t) {
+	(t == null || t > e.length) && (t = e.length);
+	for (var n = 0, r = Array(t); n < t; n++) r[n] = e[n];
+	return r;
+}
+function ds(e, t) {
+	var n = e == null ? null : typeof Symbol < "u" && e[Symbol.iterator] || e["@@iterator"];
+	if (Array.isArray(e) && (n == null || n === (typeof Symbol < "u" && [][Symbol.iterator]) || n === []["@@iterator"])) return e;
+	if (n != null) {
+		var r, i, a, o, s = [], c = !0, l = !1;
+		try {
+			if (a = (n = n.call(e)).next, t === 0) {
+				if (Object(n) !== n) return;
+				c = !1;
+			} else for (; !(c = (r = a.call(n)).done) && (s.push(r.value), s.length !== t); c = !0);
+		} catch (e) {
+			l = !0, i = e;
+		} finally {
+			try {
+				if (!c && (o = n.return) != null && (o = o.call(n), Object(o) !== o)) return;
+			} finally {
+				if (l) throw i;
+			}
+		}
+		return s;
+	}
+}
+function fs(e, t) {
+	return ds(e, t) || ps(e, t) || function() {
+		throw TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+	}();
+}
+function ps(e, t) {
+	if (e) {
+		if (typeof e == "string") return us(e, t);
+		var n = {}.toString.call(e).slice(8, -1);
+		return n === "Object" && e.constructor && (n = e.constructor.name), n === "Map" || n === "Set" ? Array.from(e) : n === "Arguments" || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(n) ? us(e, t) : void 0;
+	}
+}
+function ms(e) {
+	var t, n;
+	function r(t, n) {
+		try {
+			var a = e[t](n), o = a.value, s = o instanceof ls;
+			Promise.resolve(s ? o.v : o).then(function(n) {
+				if (s) {
+					var c = t === "return" && o.k ? t : "next";
+					if (!o.k || n.done) return r(c, n);
+					n = e[c](n).value;
+				}
+				i(!!a.done, n);
+			}, function(e) {
+				r("throw", e);
+			});
+		} catch (e) {
+			i(2, e);
+		}
+	}
+	function i(e, i) {
+		e === 2 ? t.reject(i) : t.resolve({
+			value: i,
+			done: e
+		}), (t = t.next) ? r(t.key, t.arg) : n = null;
+	}
+	this._invoke = function(e, i) {
+		return new Promise(function(a, o) {
+			var s = {
+				key: e,
+				arg: i,
+				resolve: a,
+				reject: o,
+				next: null
+			};
+			n ? n = n.next = s : (t = n = s, r(e, i));
+		});
+	}, typeof e.return != "function" && (this.return = void 0);
+}
+ms.prototype[typeof Symbol == "function" && Symbol.asyncIterator || "@@asyncIterator"] = function() {
+	return this;
+}, ms.prototype.next = function(e) {
+	return this._invoke("next", e);
+}, ms.prototype.throw = function(e) {
+	return this._invoke("throw", e);
+}, ms.prototype.return = function(e) {
+	return this._invoke("return", e);
+};
+var hs = Object.entries, gs = Object.keys, _s = Object.setPrototypeOf, ec = Object.getPrototypeOf, tc = Object.getOwnPropertyDescriptor, R = Object.freeze, z = Object.seal, nc = Object.create, rc = Reflect.apply, ic = Reflect.construct, B = {
+	element: 1,
+	text: 3,
+	processingInstruction: 7,
+	comment: 8,
+	document: 9,
+	documentFragment: 11
+}, V = G(Array.prototype.forEach), ac = G(Array.prototype.lastIndexOf), oc = G(Array.prototype.pop), sc = G(Array.prototype.push), cc = G(Array.prototype.slice), lc = G(Array.prototype.splice), uc = Array.isArray, dc = fl(Set), fc = G(Set.prototype.add), pc = G(Set.prototype.has), mc = G(Set.prototype.delete), hc = fl(Map), gc = G(Map.prototype.get), _c = G(Map.prototype.set), el = G(String.prototype.toLowerCase), tl = G(String.prototype.toString), nl = G(String.prototype.match), rl = G(String.prototype.replace), H = G(String.prototype.indexOf), il = G(String.prototype.trim), al = G(Number.prototype.toString), ol = G(Boolean.prototype.toString), sl = typeof BigInt > "u" ? null : G(BigInt.prototype.toString), cl = typeof Symbol > "u" ? null : G(Symbol.prototype.toString), U = G(Object.prototype.hasOwnProperty), ll = G(Object.prototype.toString), ul = RegExp.prototype.test, W = function(e, t) {
+	return e instanceof RegExp && (e.lastIndex = 0), rc(ul, e, [t]);
+}, dl = fl(TypeError);
+function G(e) {
+	return function(t) {
+		return rc(e, t, [...arguments].slice(1));
+	};
+}
+function fl(e) {
+	return function() {
+		return ic(e, [...arguments]);
+	};
+}
+function K(e, t) {
+	let n = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : el;
+	if (_s(e, null), !uc(t)) return e;
+	let r = t.length;
+	for (; r--;) {
+		let i = t[r];
+		e[typeof i == "string" ? n(i) : i] = !0;
+	}
+	return e;
+}
+function pl(e) {
+	let t = [];
+	for (let n = 0; n < e.length; n++) t[n] = U(e, n) ? e[n] : null;
+	return t;
+}
+function ml(e) {
+	let t = nc(null);
+	for (let r of hs(e)) {
+		var n = fs(r, 2);
+		let e = n[0], i = n[1];
+		t[e] = uc(i) ? pl(i) : i && typeof i == "object" && i.constructor === Object ? ml(i) : i;
+	}
+	return t;
+}
+function hl(e) {
+	let t = nc(null), n = gs(e), r = n.length;
+	for (; r--;) t[n[r]] = e[n[r]];
+	return t;
+}
+function gl(e) {
+	switch (typeof e) {
+		case "string": return e;
+		case "number": return al(e);
+		case "boolean": return ol(e);
+		case "bigint": return sl ? sl(e) : "0";
+		case "symbol": return cl ? cl(e) : "Symbol()";
+		case "undefined": return ll(e);
+		case "function":
+		case "object": {
+			if (e === null) return ll(e);
+			let t = e, n = _l(t, "toString");
+			if (typeof n == "function") {
+				let e = n(t);
+				return typeof e == "string" ? e : ll(e);
+			}
+			return ll(e);
+		}
+		default: return ll(e);
+	}
+}
+function _l(e, t) {
+	for (; e !== null;) {
+		let n = tc(e, t);
+		if (n) {
+			if (n.get) return G(n.get);
+			if (typeof n.value == "function") return G(n.value);
+		}
+		e = ec(e);
+	}
+	return function() {
+		return null;
+	};
+}
+function eu(e, t) {
+	for (; e !== null;) {
+		let n = tc(e, t);
+		if (n) return n.get ? G(n.get) : null;
+		e = ec(e);
+	}
+	return null;
+}
+function tu(e) {
+	if (!e) return !1;
+	try {
+		return W(e, ""), !0;
+	} catch {
+		return !1;
+	}
+}
+var nu = R(/* @__PURE__ */ "a.abbr.acronym.address.area.article.aside.audio.b.bdi.bdo.big.blink.blockquote.body.br.button.canvas.caption.center.cite.code.col.colgroup.content.data.datalist.dd.decorator.del.details.dfn.dialog.dir.div.dl.dt.element.em.fieldset.figcaption.figure.font.footer.form.h1.h2.h3.h4.h5.h6.head.header.hgroup.hr.html.i.img.input.ins.kbd.label.legend.li.main.map.mark.marquee.menu.menuitem.meter.nav.nobr.ol.optgroup.option.output.p.picture.pre.progress.q.rp.rt.ruby.s.samp.search.section.select.shadow.slot.small.source.spacer.span.strike.strong.style.sub.summary.sup.table.tbody.td.template.textarea.tfoot.th.thead.time.tr.track.tt.u.ul.var.video.wbr".split(".")), ru = R(/* @__PURE__ */ "svg.a.altglyph.altglyphdef.altglyphitem.animatecolor.animatemotion.animatetransform.circle.clippath.defs.desc.ellipse.filter.font.g.glyph.glyphref.hkern.image.line.lineargradient.marker.mask.metadata.mpath.path.pattern.polygon.polyline.radialgradient.rect.stop.style.switch.symbol.text.textpath.title.tref.tspan.view.vkern".split(".")), iu = R([
+	"feBlend",
+	"feColorMatrix",
+	"feComponentTransfer",
+	"feComposite",
+	"feConvolveMatrix",
+	"feDiffuseLighting",
+	"feDisplacementMap",
+	"feDistantLight",
+	"feDropShadow",
+	"feFlood",
+	"feFuncA",
+	"feFuncB",
+	"feFuncG",
+	"feFuncR",
+	"feGaussianBlur",
+	"feImage",
+	"feMerge",
+	"feMergeNode",
+	"feMorphology",
+	"feOffset",
+	"fePointLight",
+	"feSpecularLighting",
+	"feSpotLight",
+	"feTile",
+	"feTurbulence"
+]), au = R([
+	"animate",
+	"color-profile",
+	"cursor",
+	"discard",
+	"font-face",
+	"font-face-format",
+	"font-face-name",
+	"font-face-src",
+	"font-face-uri",
+	"foreignobject",
+	"hatch",
+	"hatchpath",
+	"mesh",
+	"meshgradient",
+	"meshpatch",
+	"meshrow",
+	"missing-glyph",
+	"script",
+	"set",
+	"solidcolor",
+	"unknown",
+	"use"
+]), ou = R(/* @__PURE__ */ "math.menclose.merror.mfenced.mfrac.mglyph.mi.mlabeledtr.mmultiscripts.mn.mo.mover.mpadded.mphantom.mroot.mrow.ms.mspace.msqrt.mstyle.msub.msup.msubsup.mtable.mtd.mtext.mtr.munder.munderover.mprescripts".split(".")), su = R([
+	"maction",
+	"maligngroup",
+	"malignmark",
+	"mlongdiv",
+	"mscarries",
+	"mscarry",
+	"msgroup",
+	"mstack",
+	"msline",
+	"msrow",
+	"semantics",
+	"annotation",
+	"annotation-xml",
+	"none"
+]), cu = R(["#text"]), lu = R(/* @__PURE__ */ "accept.action.align.alt.autocapitalize.autocomplete.autopictureinpicture.autoplay.background.bgcolor.border.capture.cellpadding.cellspacing.checked.cite.class.clear.color.cols.colspan.command.commandfor.controls.controlslist.coords.crossorigin.datetime.decoding.default.dir.disabled.disablepictureinpicture.disableremoteplayback.download.draggable.enctype.enterkeyhint.exportparts.face.for.headers.height.hidden.high.href.hreflang.id.inert.inputmode.integrity.ismap.kind.label.lang.list.loading.loop.low.max.maxlength.media.method.min.minlength.multiple.muted.name.nonce.noshade.novalidate.nowrap.open.optimum.part.pattern.placeholder.playsinline.popover.popovertarget.popovertargetaction.poster.preload.pubdate.radiogroup.readonly.rel.required.rev.reversed.role.rows.rowspan.spellcheck.scope.selected.shape.size.sizes.slot.span.srclang.start.src.srcset.step.style.summary.tabindex.title.translate.type.usemap.valign.value.width.wrap.xmlns".split(".")), uu = R(/* @__PURE__ */ "accent-height.accumulate.additive.alignment-baseline.amplitude.ascent.attributename.attributetype.azimuth.basefrequency.baseline-shift.begin.bias.by.class.clip.clippathunits.clip-path.clip-rule.color.color-interpolation.color-interpolation-filters.color-profile.color-rendering.cx.cy.d.dx.dy.diffuseconstant.direction.display.divisor.dominant-baseline.dur.edgemode.elevation.end.exponent.fill.fill-opacity.fill-rule.filter.filterunits.flood-color.flood-opacity.font-family.font-size.font-size-adjust.font-stretch.font-style.font-variant.font-weight.fx.fy.g1.g2.glyph-name.glyphref.gradientunits.gradienttransform.height.href.id.image-rendering.in.in2.intercept.k.k1.k2.k3.k4.kerning.keypoints.keysplines.keytimes.lang.lengthadjust.letter-spacing.kernelmatrix.kernelunitlength.lighting-color.local.marker-end.marker-mid.marker-start.markerheight.markerunits.markerwidth.maskcontentunits.maskunits.max.mask.mask-type.media.method.mode.min.name.numoctaves.offset.operator.opacity.order.orient.orientation.origin.overflow.paint-order.path.pathlength.patterncontentunits.patterntransform.patternunits.pointer-events.points.preservealpha.preserveaspectratio.primitiveunits.r.rx.ry.radius.refx.refy.repeatcount.repeatdur.restart.result.rotate.scale.seed.shape-rendering.slope.specularconstant.specularexponent.spreadmethod.startoffset.stddeviation.stitchtiles.stop-color.stop-opacity.stroke-dasharray.stroke-dashoffset.stroke-linecap.stroke-linejoin.stroke-miterlimit.stroke-opacity.stroke.stroke-width.style.surfacescale.systemlanguage.tabindex.tablevalues.targetx.targety.transform.transform-origin.text-anchor.text-decoration.text-orientation.text-rendering.textlength.type.u1.u2.unicode.values.vector-effect.viewbox.visibility.version.vert-adv-y.vert-origin-x.vert-origin-y.width.word-spacing.wrap.writing-mode.xchannelselector.ychannelselector.x.x1.x2.xmlns.y.y1.y2.z.zoomandpan".split(".")), du = R(/* @__PURE__ */ "accent.accentunder.align.bevelled.close.columnalign.columnlines.columnspacing.columnspan.denomalign.depth.dir.display.displaystyle.encoding.fence.frame.height.href.id.largeop.length.linethickness.lquote.lspace.mathbackground.mathcolor.mathsize.mathvariant.maxsize.minsize.movablelimits.notation.numalign.open.rowalign.rowlines.rowspacing.rowspan.rspace.rquote.scriptlevel.scriptminsize.scriptsizemultiplier.selection.separator.separators.stretchy.subscriptshift.supscriptshift.symmetric.voffset.width.xmlns".split(".")), fu = R([
+	"xlink:href",
+	"xml:id",
+	"xlink:title",
+	"xml:space",
+	"xmlns:xlink"
+]), pu = z(/{{[\w\W]*|^[\w\W]*}}/g), mu = z(/<%[\w\W]*|^[\w\W]*%>/g), hu = z(/\${[\w\W]*/g), gu = z(/{{|}}|\${|<%|%>/), _u = z(/[{}%$<]+$/g), ed = z(/[^\t\n\f\r ]/), td = z(/\u0000/g), nd = z(/^data-[\-\w.\u00B7-\uFFFF]+$/), rd = z(/^aria-[\-\w]+$/), id = z(/^(?:(?:(?:f|ht)tps?|mailto|tel|callto|sms|cid|xmpp|matrix):|[^a-z]|[a-z+.\-]+(?:[^a-z+.\-:]|$))/i), ad = z(/^(?:\w+script|data):/i), od = z(/[\u0000-\u0020\u00A0\u1680\u180E\u2000-\u2029\u205F\u3000]/g), sd = z(/^html$/i), cd = z(/^[a-z][.\w]*(-[.\w]+)+$/i), ld = z(/<[/\w!]/g), ud = z(/<[/\w]/g), dd = z(/<[/\w]|^-?>|--!?>|<!-$/g), fd = z(/<\/no(script|embed|frames)/i), pd = z(/\/>/i), md = z(/((--!?|])>)|<\/(style|script|title|xmp|textarea|noscript|iframe|noembed|noframes)/i), hd = z(/^[\r\n\t ]+/);
+function gd(e) {
+	let t = e.getAttributes, n = e.getChildNodes, r = e.getParentNode, i = e.getShadowRoot, a = e.removeChild, o = e.MutationObserver, s = e.readNodeType, c = e.readNodeName, l = e.isDocumentFragment, u = e.stripAttributeNode, d = e.isPatchLinkageAttribute, f = e.transformCase, p = e.isAllowedAttribute, m = e.isSafeForXml, h = e.getRemoved, g = e.createNodeIterator, _ = e.sanitizeNode, ee = e.runShadowNodeHooks, v = null, y = null, b = function() {
+		return {
+			visitedNodes: v,
+			returnCounts: y
+		};
+	}, te = function() {
+		v = dc(), y = hc();
+	}, x = function(e) {
+		v = e.visitedNodes, y = e.returnCounts;
+	}, S = function(e, t) {
+		let r = arguments.length > 2 && arguments[2] !== void 0 && arguments[2], a = [e];
+		for (; a.length > 0;) {
+			let e = a.pop();
+			if (t(e) === !1) continue;
+			if (r && s(e) === B.element) {
+				let t = i(e);
+				l(t) && a.push(t);
+			}
+			let o = n(e);
+			if (o) for (let e = o.length - 1; e >= 0; --e) a.push(o[e]);
+		}
+	}, ne = function(e, n) {
+		let r = t(e);
+		if (r) for (let t = r.length - 1; t >= 0; --t) {
+			let i = r[t], a = i && i.name;
+			typeof a == "string" && !(n && p(a)) && u(e, i, a);
+		}
+	}, re = function(e) {
+		S(e, (e) => {
+			s(e) === B.element && ne(e, !0);
+		});
+	}, ie = function(e) {
+		re(e);
+		let t = n(e);
+		t && V(cc(t), (t) => {
+			try {
+				a(e, t);
+			} catch {}
+		}), s(e) === B.element && ne(e, !1);
+	}, ae = function(e) {
+		let t = [];
+		return S(e, (e) => {
+			t.push(e);
+		}, !0), t;
+	}, oe = function(e) {
+		let t = null;
+		return o && V(e, (e) => {
+			s(e) === B.element && f(c(e)) === "selectedcontent" && (t ||= new o(() => void 0)).observe(e, { childList: !0 });
+		}), t;
+	}, C = function(e) {
+		V(e.takeRecords(), (e) => {
+			V(e.addedNodes, re), V(e.removedNodes, re);
+		}), e.disconnect();
+	}, se = function(e, t) {
+		let n = dc();
+		V(ae(e), (e) => {
+			s(e) === B.element && fc(n, e);
+		}), V(t, (e) => {
+			s(e) === B.element && !pc(n, e) && ne(e, !0);
+		});
+	}, w = function(e, t) {
+		let n = !1;
+		return V(h(), (t) => {
+			t.element && (n ||= t.element === e, re(t.element));
+		}), se(e, t), n;
+	}, ce = function(e, t) {
+		ie(e), w(e, t);
+	}, le = "the tree kept changing during in-place sanitization; refusing to return it", ue = function(e) {
+		if (!v) return;
+		fc(v, e);
+		let t = gc(y, e);
+		if (t !== void 0) {
+			if (t >= 8) throw dl(le);
+			_c(y, e, t + 1);
+		}
+	}, de = function(e) {
+		v && (mc(v, e), gc(y, e) === void 0 && _c(y, e, 0));
+	}, fe = function(e, t, n, r) {
+		let i = g(e), a;
+		for (; a = i.nextNode();) pc(r, a) && !pc(v, a) && (t && ee(a), _(a, n));
+	};
+	return {
+		saveTracking: b,
+		startTracking: te,
+		restoreTracking: x,
+		markVisited: ue,
+		unmarkVisited: de,
+		neutralizeSubtree: re,
+		neutralizePatchLinkage: function(e) {
+			m() && S(e, (t) => {
+				let n = s(t);
+				if (n === B.processingInstruction || n === B.comment && W(ud, t.data)) {
+					let n = t === e ? null : r(t);
+					return n && (sc(h(), { element: t }), a(n, t)), !1;
+				}
+				if (n === B.element) {
+					let e = t, n = f(c(t));
+					try {
+						e.hasAttribute && e.hasAttribute("patchsrc") && e.removeAttribute("patchsrc"), e.hasAttribute && e.hasAttribute("for") && d("for", n) && e.removeAttribute("for");
+					} catch {}
+				}
+				return !0;
+			});
+		},
+		collectLiveNodes: ae,
+		observeMirrorTargets: oe,
+		neutralizeMirrorCopies: C,
+		sanitizeUnvisitedNodes: function(e, t) {
+			let n = v, r = null, i = () => (r || (r = dc(), V(t, (e) => {
+				fc(r, e);
+			})), r);
+			for (let t = 0;; t++) {
+				let r = ae(e), a = [e], o = !1;
+				if (V(r, (e) => {
+					s(e) === B.documentFragment ? sc(a, e) : !o && !pc(n, e) && (o = pc(i(), e));
+				}), !o) return;
+				if (t >= 8) throw dl(le);
+				V(a, (t, n) => {
+					fe(t, n > 0, e, i());
+				});
+			}
+		},
+		neutralizeDiscarded: w,
+		failClosed: ce
+	};
+}
+var _d = R(K({}, [
+	"style",
+	"script",
+	"xmp",
+	"iframe",
+	"noembed",
+	"noframes",
+	"plaintext",
+	"noscript"
+])), ef = R(K({}, ["textarea", "title"])), tf = R(K({}, [
+	"area",
+	"base",
+	"basefont",
+	"bgsound",
+	"br",
+	"col",
+	"embed",
+	"frame",
+	"hr",
+	"img",
+	"input",
+	"keygen",
+	"link",
+	"meta",
+	"param",
+	"source",
+	"track",
+	"wbr"
+])), nf = function() {
+	return typeof window > "u" ? null : window;
+}, rf = function(e, t) {
+	if (typeof e != "object" || typeof e.createPolicy != "function") return null;
+	let n = null, r = "data-tt-policy-suffix";
+	t && t.hasAttribute(r) && (n = t.getAttribute(r));
+	let i = "dompurify" + (n ? "#" + n : "");
+	try {
+		return e.createPolicy(i, {
+			createHTML(e) {
+				return e;
+			},
+			createScriptURL(e) {
+				return e;
+			}
+		});
+	} catch {
+		return console.warn("TrustedTypes policy " + i + " could not be created."), null;
+	}
+}, af = function() {
+	return {
+		afterSanitizeAttributes: [],
+		afterSanitizeElements: [],
+		afterSanitizeShadowDOM: [],
+		beforeSanitizeAttributes: [],
+		beforeSanitizeElements: [],
+		beforeSanitizeShadowDOM: [],
+		uponSanitizeAttribute: [],
+		uponSanitizeElement: [],
+		uponSanitizeShadowNode: []
+	};
+}, of = function(e, t, n, r) {
+	return U(e, t) && uc(e[t]) ? K(r.base ? hl(r.base) : {}, e[t], r.transform) : n;
+}, sf = function(e, t, n) {
+	let r = U(e, t) ? e[t] : void 0;
+	return r && typeof r == "object" ? ml(r) : n;
+};
+function cf() {
+	let e = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : nf(), t = (e) => cf(e);
+	if (t.version = "3.5.2", t.removed = [], !e || !e.document || e.document.nodeType !== B.document || !e.Element) return t.isSupported = !1, t;
+	let n = e.document, r = n, i = e.HTMLTemplateElement, a = e.Node, o = e.Element, s = e.NodeFilter, c = e.DOMParser, l = e.MutationObserver, u = e.trustedTypes, d = o.prototype, f = _l(d, "removeChild"), p = _l(d, "removeAttributeNode"), m = _l(d, "nextSibling"), h = _l(d, "closest"), g = _l(d, "childNodes"), _ = _l(d, "parentNode"), ee = _l(d, "shadowRoot"), v = _l(d, "attributes"), y = a && a.prototype ? _l(a.prototype, "nodeType") : null, b = a && a.prototype ? _l(a.prototype, "nodeName") : null, te = a && a.prototype ? _l(a.prototype, "ownerDocument") : null, x = function(e) {
+		return y ? y(e) : e.nodeType;
+	}, S = function(e) {
+		return b ? b(e) : e.nodeName;
+	}, ne = r.currentScript, re = ne && b && el(b(ne)) === "script" ? ne : null, ie = eu(d, "namespaceURI"), ae = function(e) {
+		return ie ? ie(e) : e.namespaceURI;
+	}, oe = function(e) {
+		return x(e) === B.element ? v(e) : null;
+	};
+	if (typeof i == "function") {
+		let e = n.createElement("template");
+		e.content && e.content.ownerDocument && (n = e.content.ownerDocument);
+	}
+	let C, se = "", w, ce = !1, le = 0, ue = function() {
+		if (le > 0) throw dl("A configured TRUSTED_TYPES_POLICY callback (createHTML or createScriptURL) must not call DOMPurify.sanitize, as that causes infinite recursion. Do not pass a policy whose callbacks wrap DOMPurify as TRUSTED_TYPES_POLICY; see the \"DOMPurify and Trusted Types\" section of the README.");
+	}, de = function(e, t) {
+		ue(), le++;
+		try {
+			return C[e](t);
+		} finally {
+			le--;
+		}
+	}, fe = function(e) {
+		return de("createHTML", e);
+	}, pe = function(e) {
+		return de("createScriptURL", e);
+	}, me = function(e) {
+		return C && dn ? fe(e) : e;
+	}, he = function() {
+		return ce ||= (w = rf(u, re), !0), w;
+	}, ge = n, _e = ge.implementation, et = ge.createNodeIterator, tt = ge.createDocumentFragment, nt = ge.getElementsByTagName, T = r.importNode, E = af();
+	t.isSupported = !!_e && typeof _e.createDocument == "function";
+	let rt = pu, D = mu, it = hu, at = nd, ot = rd, st = ad, ct = od, lt = cd, ut = id, O = null, dt = K({}, [
+		...nu,
+		...ru,
+		...iu,
+		...ou,
+		...cu
+	]), k = null, ft = K({}, [
+		...lu,
+		...uu,
+		...du,
+		...fu
+	]), pt = null, mt = null, ht = null, gt = null, A = null, _t = !0, en = !0, tn = !1, j = !0, M = !1, nn = !0, rn = !1, an = !1, on = null, sn = null, cn = !1, ln = !1, un = !1, dn = !1, fn = !0, pn = !1, mn = "user-content-", hn = !0, gn = !1, _n = null, er = !1, N = null, tr = K({}, /* @__PURE__ */ "annotation-xml.audio.colgroup.desc.foreignobject.head.iframe.math.mi.mn.mo.ms.mtext.noembed.noframes.noscript.plaintext.script.selectedcontent.style.svg.template.thead.title.video.xmp".split(".")), nr = null, rr = K({}, [
+		"audio",
+		"video",
+		"img",
+		"source",
+		"image",
+		"track"
+	]), ir = null, ar = K({}, [
+		"alt",
+		"class",
+		"for",
+		"id",
+		"label",
+		"name",
+		"pattern",
+		"placeholder",
+		"role",
+		"summary",
+		"title",
+		"value",
+		"style",
+		"xmlns"
+	]), or = "http://www.w3.org/1998/Math/MathML", sr = "http://www.w3.org/2000/svg", cr = "http://www.w3.org/1999/xhtml", lr = cr, ur = null, dr = K({}, [
+		or,
+		sr,
+		cr
+	], tl), fr = R(K({}, [
+		"mi",
+		"mo",
+		"mn",
+		"ms",
+		"mtext"
+	])), pr = null, mr = R(K({}, ["annotation-xml"])), P = null, hr = R(nc(null)), gr = K({}, [
+		"title",
+		"style",
+		"font",
+		"a",
+		"script"
+	]), _r = null, ei = ["application/xhtml+xml", "text/html"], F = null, ti = null, ni = null, ri = n.createElement("form"), ii = function(e) {
+		return e instanceof RegExp || e instanceof Function;
+	}, ai = function() {
+		let e = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
+		e && typeof e == "object" || (e = {}), e = ml(e), _r = ei.indexOf(e.PARSER_MEDIA_TYPE) === -1 ? "text/html" : e.PARSER_MEDIA_TYPE, F = _r === "application/xhtml+xml" ? tl : el, O = of(e, "ALLOWED_TAGS", dt, { transform: F }), k = of(e, "ALLOWED_ATTR", ft, { transform: F }), ur = of(e, "ALLOWED_NAMESPACES", dr, { transform: tl }), ir = of(e, "ADD_URI_SAFE_ATTR", ar, {
+			transform: F,
+			base: ar
+		}), nr = of(e, "ADD_DATA_URI_TAGS", rr, {
+			transform: F,
+			base: rr
+		}), N = of(e, "FORBID_CONTENTS", tr, { transform: F }), mt = of(e, "FORBID_TAGS", nc(null), { transform: F }), ht = of(e, "FORBID_ATTR", nc(null), { transform: F }), er = U(e, "USE_PROFILES") ? e.USE_PROFILES && typeof e.USE_PROFILES == "object" ? ml(e.USE_PROFILES) : e.USE_PROFILES : !1, _t = e.ALLOW_ARIA_ATTR !== !1, en = e.ALLOW_DATA_ATTR !== !1, tn = e.ALLOW_UNKNOWN_PROTOCOLS || !1, j = e.ALLOW_SELF_CLOSE_IN_ATTR !== !1, M = e.SAFE_FOR_TEMPLATES || !1, nn = e.SAFE_FOR_XML !== !1, rn = e.WHOLE_DOCUMENT || !1, ln = e.RETURN_DOM || !1, un = e.RETURN_DOM_FRAGMENT || !1, dn = e.RETURN_TRUSTED_TYPE || !1, cn = e.FORCE_BODY || !1, fn = e.SANITIZE_DOM !== !1, pn = e.SANITIZE_NAMED_PROPS || !1, hn = e.KEEP_CONTENT !== !1, gn = e.IN_PLACE || !1, ut = tu(e.ALLOWED_URI_REGEXP) ? e.ALLOWED_URI_REGEXP : id, lr = typeof e.NAMESPACE == "string" ? e.NAMESPACE : cr, pr = sf(e, "MATHML_TEXT_INTEGRATION_POINTS", fr), P = sf(e, "HTML_INTEGRATION_POINTS", mr);
+		let t = sf(e, "CUSTOM_ELEMENT_HANDLING", hr);
+		if (pt = nc(null), U(t, "tagNameCheck") && ii(t.tagNameCheck) && (pt.tagNameCheck = t.tagNameCheck), U(t, "attributeNameCheck") && ii(t.attributeNameCheck) && (pt.attributeNameCheck = t.attributeNameCheck), U(t, "allowCustomizedBuiltInElements") && typeof t.allowCustomizedBuiltInElements == "boolean" && (pt.allowCustomizedBuiltInElements = t.allowCustomizedBuiltInElements), z(pt), M && (en = !1), un && (ln = !0), er && ((U(e, "ALLOWED_TAGS") || U(e, "ALLOWED_ATTR")) && typeof console < "u" && typeof console.warn == "function" && console.warn("DOMPurify: USE_PROFILES overrides ALLOWED_TAGS and ALLOWED_ATTR. Do not use these options together."), O = K({}, cu), k = nc(null), er.html === !0 && (K(O, nu), K(k, lu)), er.svg === !0 && (K(O, ru), K(k, uu), K(k, fu)), er.svgFilters === !0 && (K(O, iu), K(k, uu), K(k, fu)), er.mathMl === !0 && (K(O, ou), K(k, du), K(k, fu))), gt = null, A = null, U(e, "ADD_TAGS") && (typeof e.ADD_TAGS == "function" ? gt = e.ADD_TAGS : uc(e.ADD_TAGS) && (O === dt && (O = hl(O)), K(O, e.ADD_TAGS, F))), U(e, "ADD_ATTR") && (typeof e.ADD_ATTR == "function" ? A = e.ADD_ATTR : uc(e.ADD_ATTR) && (k === ft && (k = hl(k)), K(k, e.ADD_ATTR, F))), U(e, "ADD_FORBID_CONTENTS") && uc(e.ADD_FORBID_CONTENTS) && (N === tr && (N = hl(N)), K(N, e.ADD_FORBID_CONTENTS, F)), hn && (O["#text"] = !0), rn && K(O, [
+			"html",
+			"head",
+			"body"
+		]), O.table && (O.tbody = !0, delete mt.tbody), e.TRUSTED_TYPES_POLICY) {
+			if (typeof e.TRUSTED_TYPES_POLICY.createHTML != "function") throw dl("TRUSTED_TYPES_POLICY configuration option must provide a \"createHTML\" hook.");
+			if (typeof e.TRUSTED_TYPES_POLICY.createScriptURL != "function") throw dl("TRUSTED_TYPES_POLICY configuration option must provide a \"createScriptURL\" hook.");
+			let t = C;
+			C = e.TRUSTED_TYPES_POLICY;
+			try {
+				se = fe("");
+			} catch (e) {
+				throw C = t, e;
+			}
+		} else e.TRUSTED_TYPES_POLICY === null ? (C = void 0, se = "") : (C === void 0 && (C = he()), C && typeof se == "string" && (se = fe("")));
+		ti = R(e);
+	}, oi = K({}, [
+		...ru,
+		...iu,
+		...au
+	]), si = K({}, [...ou, ...su]), ci = function(e, t, n) {
+		return t === cr ? e === "svg" : t === or ? e === "svg" && (n === "annotation-xml" || pr[n]) : !!oi[e];
+	}, li = function(e, t, n) {
+		return t === cr ? e === "math" : t === sr ? e === "math" && P[n] : !!si[e];
+	}, ui = function(e, t, n) {
+		return t === sr && !P[n] || t === or && !pr[n] ? !1 : !si[e] && (gr[e] || !oi[e]);
+	}, di = function(e) {
+		let t = ae(e), n = el(S(e)), r = _(e), i = lr, a = "template";
+		return r && x(r) === B.element && (i = ae(r), a = el(S(r))), ur[t] ? t === sr ? ci(n, i, a) : t === or ? li(n, i, a) : t === cr ? ui(n, i, a) : _r === "application/xhtml+xml" : !1;
+	}, fi = function(e) {
+		sc(t.removed, { element: e }), I.unmarkVisited(e);
+		let n = e ? _(e) : null;
+		if (!n) throw dl("a node selected for removal could not be detached from its tree and cannot be safely returned; refusing to sanitize in place");
+		f(n, e);
+	}, pi = function(e, t, n) {
+		try {
+			p(e, t);
+		} catch {
+			try {
+				e.removeAttribute(n);
+			} catch {}
+		}
+	}, mi = function(e, n, r) {
+		if (!r) try {
+			r = n.getAttributeNode(e);
+		} catch {
+			r = null;
+		}
+		if (sc(t.removed, {
+			attribute: r || null,
+			from: n
+		}), r) pi(n, r, e);
+		else try {
+			n.removeAttribute(e);
+		} catch {}
+		if (e === "is") {
+			if (ln || un) try {
+				fi(n);
+			} catch {}
+			else try {
+				n.setAttribute(e, "");
+			} catch {}
+		}
+	}, hi = function(e, t) {
+		return nn ? e === "patchsrc" || e === "for" && t !== "label" && t !== "output" : !1;
+	}, I = gd({
+		getAttributes: v,
+		getChildNodes: g,
+		getParentNode: _,
+		getShadowRoot: ee,
+		removeChild: f,
+		MutationObserver: l,
+		readNodeType: x,
+		readNodeName: S,
+		isDocumentFragment: (e) => ua(e),
+		stripAttributeNode: pi,
+		isPatchLinkageAttribute: hi,
+		transformCase: (e) => F(e),
+		isAllowedAttribute: (e) => !!k[F(e)],
+		isSafeForXml: () => nn,
+		getRemoved: () => t.removed,
+		createNodeIterator: (e) => ea(e),
+		sanitizeNode(e, t) {
+			lo(e, t);
+		},
+		runShadowNodeHooks(e) {
+			fa(E.uponSanitizeShadowNode, e, null);
+		}
+	}), gi = function(e) {
+		let t = g(e)[0];
+		t && el(S(t)) === "remove" && fi(t);
+	}, _i = function(e) {
+		let t = null, r = null;
+		if (cn) e = "<remove></remove>" + e;
+		else {
+			let t = nl(e, hd);
+			r = t && t[0];
+		}
+		_r === "application/xhtml+xml" && lr === cr && (e = "<html xmlns=\"http://www.w3.org/1999/xhtml\"><head></head><body>" + e + "</body></html>");
+		let i = C ? fe(e) : e;
+		if (lr === cr) try {
+			t = new c().parseFromString(i, _r);
+		} catch {}
+		if (!t || !t.documentElement) {
+			t = _e.createDocument(lr, "template", null);
+			try {
+				t.documentElement.innerHTML = i;
+			} catch {}
+		}
+		let a = t.body || t.documentElement;
+		return cn && gi(a), e && r && a.insertBefore(n.createTextNode(r), a.childNodes[0] || null), lr === cr ? nt.call(t, rn ? "html" : "body")[0] : rn ? t.documentElement : a;
+	}, ea = function(e) {
+		let t = arguments.length > 1 && arguments[1] !== void 0 && arguments[1], n = te ? te(e) : e.ownerDocument;
+		return et.call(n || e, e, (t ? 0 : s.SHOW_ELEMENT) | s.SHOW_COMMENT | s.SHOW_TEXT | s.SHOW_PROCESSING_INSTRUCTION | s.SHOW_CDATA_SECTION, null);
+	}, ta = function(e) {
+		return e = rl(e, rt, " "), e = rl(e, D, " "), e = rl(e, it, " ");
+	}, na = function(e) {
+		sa(e);
+		let t = e.querySelectorAll?.call(e, "template");
+		t && V(t, (e) => {
+			ua(e.content) && na(e.content);
+		});
+	}, ra = K({}, [
+		"caption",
+		"colgroup",
+		"col",
+		"thead",
+		"tbody",
+		"tfoot",
+		"tr",
+		"td",
+		"th",
+		"style",
+		"script",
+		"template"
+	]), ia = function(e) {
+		if (_r === "application/xhtml+xml") return;
+		let t = e.querySelectorAll?.call(e, "table,tbody,thead,tfoot,tr,colgroup");
+		t && t.length !== 0 && V(t, (t) => {
+			V(cc(g(t)), (n) => {
+				let r = x(n);
+				if (!(r === B.text ? W(ed, n.data) : r === B.element && !ra[el(S(n))])) return;
+				let i = t;
+				for (; i && el(S(i)) !== "table";) i = i === e ? null : _(i);
+				let a = i && i !== e ? _(i) : null;
+				if (a) try {
+					a.insertBefore(n, i);
+				} catch {}
+			});
+		});
+	}, aa = function(e) {
+		if (_r === "application/xhtml+xml") return !1;
+		let t = e.querySelectorAll?.call(e, "caption caption,caption col,caption colgroup,caption tbody,caption td,caption tfoot,caption th,caption thead,caption tr,td caption,td col,td colgroup,td tbody,td td,td tfoot,td th,td thead,td tr,th caption,th col,th colgroup,th tbody,th td,th tfoot,th th,th thead,th tr");
+		if (!t || t.length === 0) return !1;
+		let n = !1;
+		return V(t, (e) => {
+			if (n) return;
+			let t = _(e), r = t && x(t) === B.element ? h(t, "table,caption,td,th") : null;
+			r && el(S(r)) !== "table" && (n = !0);
+		}), n;
+	}, oa = function(e, t) {
+		return H(e, "{") !== -1 && H(t, "{") !== -1 || H(e, "}") !== -1 && H(t, "}") !== -1 || H(e, "$") !== -1 && H(t, "{") !== -1 || H(e, "<") !== -1 && H(t, "%") !== -1 || H(e, "%") !== -1 && H(t, ">") !== -1;
+	}, sa = function(e) {
+		ia(e), e.normalize();
+		let t = ea(e, !0), n = null, r = [], i = "", a = "", o = t.nextNode();
+		for (; o;) {
+			let e = o.data;
+			if (W(td, e) && (e = rl(e, td, ""), o.data = e), W(gu, e) && (e = ta(e), o.data = e), e && x(o) === B.text) {
+				let t = e[0], s = e.slice(-1);
+				if (H("{}%$<", s) !== -1 && (i += s, sc(r, o)), H("{}%>", t) !== -1 && (a += t), n) {
+					let t = n.data;
+					W(gu, t[t.length - 1] + e[0]) && (n.data = ta(t + e[0]));
+				}
+				n = o;
+			}
+			o = t.nextNode();
+		}
+		oa(i, a) && aa(e) && V(r, (e) => {
+			e.data = rl(e.data, _u, "");
+		});
+	}, ca = function(e) {
+		let t = b ? b(e) : null;
+		return typeof t != "string" || F(t) !== "form" ? !1 : typeof e.nodeName != "string" || typeof e.textContent != "string" || typeof e.removeChild != "function" || e.attributes !== v(e) || typeof e.removeAttribute != "function" || typeof e.removeAttributeNode != "function" || typeof e.getAttributeNode != "function" || typeof e.setAttribute != "function" || typeof e.namespaceURI != "string" || typeof e.insertBefore != "function" || typeof e.hasChildNodes != "function" || e.nodeType !== y(e) || e.childNodes !== g(e);
+	}, la = function(e) {
+		if (!y || typeof e != "object" || !e) return null;
+		try {
+			let t = y(e);
+			return typeof t == "number" ? t : null;
+		} catch {
+			return null;
+		}
+	}, ua = function(e) {
+		return la(e) === B.documentFragment;
+	}, da = function(e) {
+		return la(e) !== null;
+	};
+	function fa(e, n, r) {
+		e.length !== 0 && V(e, (e) => {
+			e.call(t, n, r, ti);
+		});
+	}
+	let pa = function(e, t) {
+		let n = !!tf[t], r = !!_d[t];
+		return !n && !r && !ef[t] || ae(e) !== cr ? !1 : n ? e.hasChildNodes() : da(e.firstElementChild) ? !0 : r && typeof e.textContent == "string" && W(ld, e.textContent);
+	}, ma = function(e, t, n, r) {
+		return !!(nn && n === B.element && (t !== "body" || _(e) !== r) && e.hasChildNodes() && !da(e.firstElementChild) && W(ld, e.textContent) && W(ld, e.innerHTML) || nn && n === B.element && pa(e, t) || n === B.processingInstruction || nn && n === B.comment && W(dd, e.data));
+	}, ha = function(e, t) {
+		return e instanceof RegExp ? W(e, t) : e instanceof Function && !!e(t, ...[...arguments].slice(2));
+	}, ga = function(e, t, n) {
+		if (!mt[t] && io(t) && ha(pt.tagNameCheck, t)) return !1;
+		if (hn && !N[t] && !N[el(t)]) {
+			let t = _(e), r = g(e);
+			if (r && t && e !== n) {
+				let n = r.length;
+				for (let i = n - 1; i >= 0; --i) t.insertBefore(r[i], m(e));
+			}
+		}
+		return fi(e), !0;
+	}, _a = function(e, t, n, r) {
+		return e.length === 0 ? t : t === n || t === r ? hl(t) : t;
+	}, eo = function(e, t) {
+		return e === t || _(e) !== null ? !1 : (gn && I.neutralizeSubtree(e), I.unmarkVisited(e), !0);
+	}, to = function(e, n) {
+		if (I.markVisited(e), fa(E.beforeSanitizeElements, e, null), eo(e, n)) return !0;
+		if (ca(e)) return fi(e), !0;
+		let r = F(S(e)), i = x(e);
+		if (O = _a(E.uponSanitizeElement, O, dt, on), fa(E.uponSanitizeElement, e, {
+			tagName: r,
+			allowedTags: O
+		}), eo(e, n)) return !0;
+		if (ma(e, r, i, n)) return fi(e), !0;
+		if ((mt[r] || !O[r] && !(gt && gt(r))) && ga(e, r, n)) return !0;
+		if (i === B.element && !di(e) || (r === "noscript" || r === "noembed" || r === "noframes") && W(fd, e.innerHTML)) return fi(e), !0;
+		if (M && i === B.text) {
+			let n = e.textContent, r = ta(n);
+			n !== r && (sc(t.removed, { element: e.cloneNode() }), e.textContent = r);
+		}
+		return fa(E.afterSanitizeElements, e, null), eo(e, n);
+	}, no = function(e, t, r) {
+		if (ht[t] || hi(t, e) || fn && (t === "id" || t === "name") && (r in n || r in ri)) return !1;
+		if (en && W(at, t) || _t && W(ot, t)) return !0;
+		if (!(k[t] || A && A(t, e))) return io(e) && ha(pt.tagNameCheck, e) && ha(pt.attributeNameCheck, t, e) || t === "is" && pt.allowCustomizedBuiltInElements && ha(pt.tagNameCheck, r);
+		if (ir[t]) return !0;
+		let i = rl(r, ct, "");
+		return W(ut, i) || (t === "src" || t === "xlink:href" || t === "href") && e !== "script" && H(r, "data:") === 0 && nr[e] || tn && !W(st, i) ? !0 : !r;
+	}, ro = K({}, [
+		"annotation-xml",
+		"color-profile",
+		"font-face",
+		"font-face-format",
+		"font-face-name",
+		"font-face-src",
+		"font-face-uri",
+		"missing-glyph"
+	]), io = function(e) {
+		return !ro[el(e)] && W(lt, e);
+	}, ao = function(e, t, n, r) {
+		if (C && typeof u == "object" && typeof u.getAttributeType == "function" && !n) switch (u.getAttributeType(e, t)) {
+			case "TrustedHTML": return fe(r);
+			case "TrustedScriptURL": return pe(r);
+		}
+		return r;
+	}, oo = function(e, t, n, r) {
+		try {
+			return n ? e.setAttributeNS(n, t, r) : e.setAttribute(t, r), !ca(e) || (fi(e), !1);
+		} catch {
+			return mi(t, e), !1;
+		}
+	}, so = function(e, t) {
+		return nn && W(md, t) ? !0 : el(e) === "attributename" && H(t, "href") !== -1;
+	}, co = function(e, n) {
+		if (fa(E.beforeSanitizeAttributes, e, null), eo(e, n)) return;
+		let r = oe(e);
+		if (!r || ca(e)) return;
+		k = _a(E.uponSanitizeAttribute, k, ft, sn);
+		let i = {
+			attrName: "",
+			attrValue: "",
+			keepAttr: !0,
+			allowedAttributes: k,
+			forceKeepAttr: void 0
+		}, a = r.length, o = F(S(e));
+		for (; a--;) {
+			let n = r[a];
+			if (!n) continue;
+			let s = n.name, c = n.namespaceURI, l = n.value, u = F(s), d = l, f = s === "value" ? d : il(d), p = !1;
+			i.attrName = u, i.attrValue = f, i.keepAttr = !0, i.forceKeepAttr = void 0, fa(E.uponSanitizeAttribute, e, i), f = i.attrValue, pn && (u === "id" || u === "name") && H(f, mn) !== 0 && (mi(s, e, n), f = mn + f, p = !0), so(s, f) ? mi(s, e, n) : i.forceKeepAttr || (i.keepAttr ? !j && W(pd, f) ? mi(s, e, n) : (M && (f = ta(f)), no(o, u, f) ? (f = ao(o, u, c, f)) !== d && oo(e, s, c, f) && p && oc(t.removed) : mi(s, e, n)) : mi(s, e, n));
+		}
+		fa(E.afterSanitizeAttributes, e, null), eo(e, n);
+	}, lo = function(e, t) {
+		to(e, t), co(e, t), ua(e.content) && po(e.content);
+	}, uo = function(e) {
+		if (!O.selectedcontent && !gt) return;
+		let t = e.querySelectorAll?.call(e, "selectedcontent");
+		t && t.length !== 0 && V(cc(t), (e) => {
+			let t = ea(e), n = t.nextNode();
+			for (; n = t.nextNode();) lo(n, e);
+		});
+	}, fo = function(e) {
+		return _n !== null && pc(_n, e);
+	}, po = function(e) {
+		_n && fc(_n, e);
+		let t = null, n = ea(e);
+		for (fa(E.beforeSanitizeShadowDOM, e, null); t = n.nextNode();) if (fa(E.uponSanitizeShadowNode, t, null), lo(t, e), x(t) === B.element) {
+			let e = ee(t);
+			ua(e) && !fo(e) && (mo(e), po(e));
+		}
+		uo(e), M && sa(e), fa(E.afterSanitizeShadowDOM, e, null);
+	}, mo = function(e) {
+		let t = [{
+			node: e,
+			shadow: null
+		}];
+		for (; t.length > 0;) {
+			let e = t.pop();
+			if (e.shadow) {
+				fo(e.shadow) || po(e.shadow);
+				continue;
+			}
+			let n = e.node, r = x(n) === B.element, i = g(n);
+			if (i) for (let e = i.length - 1; e >= 0; --e) t.push({
+				node: i[e],
+				shadow: null
+			});
+			if (r) {
+				let e = b ? b(n) : null;
+				if (typeof e == "string" && F(e) === "template") {
+					let e = n.content;
+					ua(e) && t.push({
+						node: e,
+						shadow: null
+					});
+				}
+			}
+			if (r) {
+				let e = ee(n);
+				ua(e) && t.push({
+					node: null,
+					shadow: e
+				}, {
+					node: e,
+					shadow: null
+				});
+			}
+		}
+	}, ho = function(e) {
+		let n = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {}, i = null, a = null, o = null, s = null;
+		if (typeof (e ||= "") != "string" && !da(e) && typeof (e = gl(e)) != "string") throw dl("dirty is not a string, aborting");
+		if (!t.isSupported) return e;
+		an ? (O = on, k = sn) : ai(n), ni = ti, t.removed = [];
+		let c = gn && typeof e != "string" && da(e), l = [], u = I.saveTracking();
+		if (_n = da(e) ? dc() : null, c) {
+			I.neutralizePatchLinkage(e), l = I.collectLiveNodes(e);
+			let t = S(e);
+			if (typeof t == "string") {
+				let n = F(t);
+				if (!O[n] || mt[n]) throw I.failClosed(e, l), dl("root node is forbidden and cannot be sanitized in-place");
+			}
+			if (ca(e)) throw I.failClosed(e, l), dl("root node is clobbered and cannot be sanitized in-place");
+			I.startTracking();
+		} else if (da(e)) {
+			i = _i("<!---->");
+			let t = i.ownerDocument;
+			a = t.importNode(e, !0);
+			let n = a.nodeType === B.element && ae(a) === cr;
+			n && t.body && a.nodeName === "BODY" ? (t.documentElement.replaceChild(a, t.body), i = a) : n && a.nodeName === "HTML" ? (t.replaceChild(a, t.documentElement), i = a) : i.appendChild(a), mo(i);
+		} else {
+			if (!ln && !M && !rn && e.indexOf("<") === -1) return me(e);
+			if (!(i = _i(e))) return ln ? null : dn ? se : "";
+		}
+		let d = c ? e : i, f = null;
+		try {
+			c && (f = I.observeMirrorTargets(l), mo(e));
+			let t = ea(d);
+			for (; o = t.nextNode();) lo(o, d);
+			c ? I.sanitizeUnvisitedNodes(e, l) : uo(i);
+		} catch (t) {
+			throw c && I.failClosed(e, l), t;
+		} finally {
+			f && I.neutralizeMirrorCopies(f), I.restoreTracking(u);
+		}
+		if (c) {
+			if (I.neutralizeDiscarded(e, l)) throw dl("a node selected for removal could not be safely returned; refusing to sanitize in place");
+			return M && na(e), e;
+		}
+		if (ln) {
+			if (M && na(i), un) for (s = tt.call(i.ownerDocument); i.firstChild;) s.appendChild(i.firstChild);
+			else s = i;
+			return (k.shadowroot || k.shadowrootmode) && (s = T.call(r, s, !0)), s;
+		}
+		M && sa(i);
+		let p = rn ? i.outerHTML : i.innerHTML;
+		return rn && O["!doctype"] && i.ownerDocument && i.ownerDocument.doctype && i.ownerDocument.doctype.name && W(sd, i.ownerDocument.doctype.name) && (p = "<!DOCTYPE " + i.ownerDocument.doctype.name + ">\n" + p), me(p);
+	};
+	return t.sanitize = function(e) {
+		let n = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {}, r = ni, i = O, a = k, o = t.removed, s = _n;
+		ni = null;
+		try {
+			return ho(e, n);
+		} finally {
+			ni = r, _n = s, r && (an || ai(r), O = i, k = a, t.removed = o);
+		}
+	}, t.setConfig = function() {
+		let e = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : {};
+		ai(e), an = !0, on = O, sn = k;
+	}, t.clearConfig = function() {
+		ti = null, an = !1, on = null, sn = null, C = w, se = "";
+	}, t.isValidAttribute = function(e, t, n) {
+		ti || ai({});
+		let r = F(e), i = F(t);
+		return typeof n == "string" && (so(t, n) || !j && W(pd, n)) ? !1 : no(r, i, n);
+	}, t.addHook = function(e, t) {
+		typeof t == "function" && U(E, e) && sc(E[e], t);
+	}, t.removeHook = function(e, t) {
+		if (U(E, e)) {
+			if (t !== void 0) {
+				let n = ac(E[e], t);
+				return n === -1 ? void 0 : lc(E[e], n, 1)[0];
+			}
+			return oc(E[e]);
+		}
+	}, t.removeHooks = function(e) {
+		U(E, e) && (E[e] = []);
+	}, t.removeAllHooks = function() {
+		E = af();
+	}, t;
+}
+cf();
+// \0@oxc-project+runtime@0.163.0/helpers/esm/typeof.js
+function lf(e) {
+	"@babel/helpers - typeof";
+	return lf = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(e) {
+		return typeof e;
+	} : function(e) {
+		return e && typeof Symbol == "function" && e.constructor === Symbol && e !== Symbol.prototype ? "symbol" : typeof e;
+	}, lf(e);
+}
+// \0@oxc-project+runtime@0.163.0/helpers/esm/toPrimitive.js
+function uf(e, t) {
+	if (lf(e) != "object" || !e) return e;
+	var n;
+	if (typeof Symbol < "u" && (n = e[Symbol.toPrimitive]) !== void 0) {
+		var r = n.call(e, t || "default");
+		if (lf(r) != "object") return r;
+		throw TypeError("@@toPrimitive must return a primitive value.");
+	}
+	return (t === "string" ? String : Number)(e);
+}
+// \0@oxc-project+runtime@0.163.0/helpers/esm/defineProperty.js
+function q(e, t, n) {
+	return (t = function(e) {
+		var t = uf(e, "string");
+		return lf(t) == "symbol" ? t : t + "";
+	}(t)) in e ? Object.defineProperty(e, t, {
+		value: n,
+		enumerable: !0,
+		configurable: !0,
+		writable: !0
+	}) : e[t] = n, e;
+}
+// ../../repo-template/frontend-template/node_modules/marked/lib/marked.esm.js
+var df;
+function ff() {
+	return {
+		async: !1,
+		breaks: !1,
+		extensions: null,
+		gfm: !0,
+		hooks: null,
+		pedantic: !1,
+		renderer: null,
+		silent: !1,
+		tokenizer: null,
+		walkTokens: null
+	};
+}
+var pf = ff();
+function mf(e) {
+	pf = e;
+}
+var hf = { exec: () => null };
+function J(e, t = "") {
+	let n = typeof e == "string" ? e : e.source, r = {
+		replace: (e, t) => {
+			let i = typeof t == "string" ? t : t.source;
+			return i = i.replace(Y.caret, "$1"), n = n.replace(e, i), r;
+		},
+		getRegex: () => new RegExp(n, t)
+	};
+	return r;
+}
+var Y = {
+	codeRemoveIndent: /^(?: {1,4}| {0,3}\t)/gm,
+	outputLinkReplace: /\\([\[\]])/g,
+	indentCodeCompensation: /^(\s+)(?:```)/,
+	beginningSpace: /^\s+/,
+	endingHash: /#$/,
+	startingSpaceChar: /^ /,
+	endingSpaceChar: / $/,
+	nonSpaceChar: /[^ ]/,
+	newLineCharGlobal: /\n/g,
+	tabCharGlobal: /\t/g,
+	multipleSpaceGlobal: /\s+/g,
+	blankLine: /^[ \t]*$/,
+	doubleBlankLine: /\n[ \t]*\n[ \t]*$/,
+	blockquoteStart: /^ {0,3}>/,
+	blockquoteSetextReplace: /\n {0,3}((?:=+|-+) *)(?=\n|$)/g,
+	blockquoteSetextReplace2: /^ {0,3}>[ \t]?/gm,
+	listReplaceTabs: /^\t+/,
+	listReplaceNesting: /^ {1,4}(?=( {4})*[^ ])/g,
+	listIsTask: /^\[[ xX]\] /,
+	listReplaceTask: /^\[[ xX]\] +/,
+	anyLine: /\n.*\n/,
+	hrefBrackets: /^<(.*)>$/,
+	tableDelimiter: /[:|]/,
+	tableAlignChars: /^\||\| *$/g,
+	tableRowBlankLine: /\n[ \t]*$/,
+	tableAlignRight: /^ *-+: *$/,
+	tableAlignCenter: /^ *:-+: *$/,
+	tableAlignLeft: /^ *:-+ *$/,
+	startATag: /^<a /i,
+	endATag: /^<\/a>/i,
+	startPreScriptTag: /^<(pre|code|kbd|script)(\s|>)/i,
+	endPreScriptTag: /^<\/(pre|code|kbd|script)(\s|>)/i,
+	startAngleBracket: /^</,
+	endAngleBracket: />$/,
+	pedanticHrefTitle: /^([^'"]*[^\s])\s+(['"])(.*)\2/,
+	unicodeAlphaNumeric: /[\p{L}\p{N}]/u,
+	escapeTest: /[&<>"']/,
+	escapeReplace: /[&<>"']/g,
+	escapeTestNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/,
+	escapeReplaceNoEncode: /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/g,
+	unescapeTest: /&(#(?:\d+)|(?:#x[0-9A-Fa-f]+)|(?:\w+));?/gi,
+	caret: /(^|[^\[])\^/g,
+	percentDecode: /%25/g,
+	findPipe: /\|/g,
+	splitPipe: / \|/,
+	slashPipe: /\\\|/g,
+	carriageReturn: /\r\n|\r/g,
+	spaceLine: /^ +$/gm,
+	notSpaceStart: /^\S*/,
+	endingNewline: /\n$/,
+	listItemRegex: (e) => RegExp(`^( {0,3}${e})((?:[	 ][^\\n]*)?(?:\\n|$))`),
+	nextBulletRegex: (e) => RegExp(`^ {0,${Math.min(3, e - 1)}}(?:[*+-]|\\d{1,9}[.)])((?:[ 	][^\\n]*)?(?:\\n|$))`),
+	hrRegex: (e) => RegExp(`^ {0,${Math.min(3, e - 1)}}((?:- *){3,}|(?:_ *){3,}|(?:\\* *){3,})(?:\\n+|$)`),
+	fencesBeginRegex: (e) => RegExp(`^ {0,${Math.min(3, e - 1)}}(?:\`\`\`|~~~)`),
+	headingBeginRegex: (e) => RegExp(`^ {0,${Math.min(3, e - 1)}}#`),
+	htmlBeginRegex: (e) => RegExp(`^ {0,${Math.min(3, e - 1)}}<(?:[a-z].*>|!--)`, "i")
+}, gf = /^(?:[ \t]*(?:\n|$))+/, _f = /^((?: {4}| {0,3}\t)[^\n]+(?:\n(?:[ \t]*(?:\n|$))*)?)+/, ep = /^ {0,3}(`{3,}(?=[^`\n]*(?:\n|$))|~{3,})([^\n]*)(?:\n|$)(?:|([\s\S]*?)(?:\n|$))(?: {0,3}\1[~`]* *(?=\n|$)|$)/, tp = /^ {0,3}((?:-[\t ]*){3,}|(?:_[ \t]*){3,}|(?:\*[ \t]*){3,})(?:\n+|$)/, np = /^ {0,3}(#{1,6})(?=\s|$)(.*)(?:\n+|$)/, rp = /(?:[*+-]|\d{1,9}[.)])/, ip = /^(?!bull |blockCode|fences|blockquote|heading|html|table)((?:.|\n(?!\s*?\n|bull |blockCode|fences|blockquote|heading|html|table))+?)\n {0,3}(=+|-+) *(?:\n+|$)/, ap = J(ip).replace(/bull/g, rp).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).replace(/\|table/g, "").getRegex(), op = J(ip).replace(/bull/g, rp).replace(/blockCode/g, /(?: {4}| {0,3}\t)/).replace(/fences/g, / {0,3}(?:`{3,}|~{3,})/).replace(/blockquote/g, / {0,3}>/).replace(/heading/g, / {0,3}#{1,6}/).replace(/html/g, / {0,3}<[^\n>]+>\n/).replace(/table/g, / {0,3}\|?(?:[:\- ]*\|)+[\:\- ]*\n/).getRegex(), sp = /^([^\n]+(?:\n(?!hr|heading|lheading|blockquote|fences|list|html|table| +\n)[^\n]+)*)/, cp = /^[^\n]+/, lp = /(?!\s*\])(?:\\.|[^\[\]\\])+/, up = J(/^ {0,3}\[(label)\]: *(?:\n[ \t]*)?([^<\s][^\s]*|<.*?>)(?:(?: +(?:\n[ \t]*)?| *\n[ \t]*)(title))? *(?:\n+|$)/).replace("label", lp).replace("title", /(?:"(?:\\"?|[^"\\])*"|'[^'\n]*(?:\n[^'\n]+)*\n?'|\([^()]*\))/).getRegex(), dp = J(/^( {0,3}bull)([ \t][^\n]+?)?(?:\n|$)/).replace(/bull/g, rp).getRegex(), fp = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|meta|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul", pp = /<!--(?:-?>|[\s\S]*?(?:-->|$))/, mp = J("^ {0,3}(?:<(script|pre|style|textarea)[\\s>][\\s\\S]*?(?:</\\1>[^\\n]*\\n+|$)|comment[^\\n]*(\\n+|$)|<\\?[\\s\\S]*?(?:\\?>\\n*|$)|<![A-Z][\\s\\S]*?(?:>\\n*|$)|<!\\[CDATA\\[[\\s\\S]*?(?:\\]\\]>\\n*|$)|</?(tag)(?: +|\\n|/?>)[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|<(?!script|pre|style|textarea)([a-z][\\w-]*)(?:attribute)*? */?>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$)|</(?!script|pre|style|textarea)[a-z][\\w-]*\\s*>(?=[ \\t]*(?:\\n|$))[\\s\\S]*?(?:(?:\\n[ 	]*)+\\n|$))", "i").replace("comment", pp).replace("tag", fp).replace("attribute", / +[a-zA-Z:_][\w.:-]*(?: *= *"[^"\n]*"| *= *'[^'\n]*'| *= *[^\s"'=<>`]+)?/).getRegex(), hp = J(sp).replace("hr", tp).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("|table", "").replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", fp).getRegex(), gp = {
+	blockquote: J(/^( {0,3}> ?(paragraph|[^\n]*)(?:\n|$))+/).replace("paragraph", hp).getRegex(),
+	code: _f,
+	def: up,
+	fences: ep,
+	heading: np,
+	hr: tp,
+	html: mp,
+	lheading: ap,
+	list: dp,
+	newline: gf,
+	paragraph: hp,
+	table: hf,
+	text: cp
+}, _p = J("^ *([^\\n ].*)\\n {0,3}((?:\\| *)?:?-+:? *(?:\\| *:?-+:? *)*(?:\\| *)?)(?:\\n((?:(?! *\\n|hr|heading|blockquote|code|fences|list|html).*(?:\\n|$))*)\\n*|$)").replace("hr", tp).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("blockquote", " {0,3}>").replace("code", "(?: {4}| {0,3}	)[^\\n]").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", fp).getRegex(), em = {
+	...gp,
+	lheading: op,
+	table: _p,
+	paragraph: J(sp).replace("hr", tp).replace("heading", " {0,3}#{1,6}(?:\\s|$)").replace("|lheading", "").replace("table", _p).replace("blockquote", " {0,3}>").replace("fences", " {0,3}(?:`{3,}(?=[^`\\n]*\\n)|~{3,})[^\\n]*\\n").replace("list", " {0,3}(?:[*+-]|1[.)]) ").replace("html", "</?(?:tag)(?: +|\\n|/?>)|<(?:script|pre|style|textarea|!--)").replace("tag", fp).getRegex()
+}, tm = {
+	...gp,
+	html: J("^ *(?:comment *(?:\\n|\\s*$)|<(tag)[\\s\\S]+?</\\1> *(?:\\n{2,}|\\s*$)|<tag(?:\"[^\"]*\"|'[^']*'|\\s[^'\"/>\\s]*)*?/?> *(?:\\n{2,}|\\s*$))").replace("comment", pp).replace(/tag/g, "(?!(?:a|em|strong|small|s|cite|q|dfn|abbr|data|time|code|var|samp|kbd|sub|sup|i|b|u|mark|ruby|rt|rp|bdi|bdo|span|br|wbr|ins|del|img)\\b)\\w+(?!:|[^\\w\\s@]*@)\\b").getRegex(),
+	def: /^ *\[([^\]]+)\]: *<?([^\s>]+)>?(?: +(["(][^\n]+[")]))? *(?:\n+|$)/,
+	heading: /^(#{1,6})(.*)(?:\n+|$)/,
+	fences: hf,
+	lheading: /^(.+?)\n {0,3}(=+|-+) *(?:\n+|$)/,
+	paragraph: J(sp).replace("hr", tp).replace("heading", " *#{1,6} *[^\n]").replace("lheading", ap).replace("|table", "").replace("blockquote", " {0,3}>").replace("|fences", "").replace("|list", "").replace("|html", "").replace("|tag", "").getRegex()
+}, nm = /^\\([!"#$%&'()*+,\-./:;<=>?@\[\]\\^_`{|}~])/, rm = /^(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/, im = /^( {2,}|\\)\n(?!\s*$)/, am = /^(`+|[^`])(?:(?= {2,}\n)|[\s\S]*?(?:(?=[\\<!\[`*_]|\b_|$)|[^ ](?= {2,}\n)))/, om = /[\p{P}\p{S}]/u, sm = /[\s\p{P}\p{S}]/u, cm = /[^\s\p{P}\p{S}]/u, lm = J(/^((?![*_])punctSpace)/, "u").replace(/punctSpace/g, sm).getRegex(), um = /(?!~)[\p{P}\p{S}]/u, dm = /(?!~)[\s\p{P}\p{S}]/u, fm = /(?:[^\s\p{P}\p{S}]|~)/u, pm = /\[[^[\]]*?\]\((?:\\.|[^\\\(\)]|\((?:\\.|[^\\\(\)])*\))*\)|`[^`]*?`|<[^<>]*?>/g, mm = /^(?:\*+(?:((?!\*)punct)|[^\s*]))|^_+(?:((?!_)punct)|([^\s_]))/, hm = J(mm, "u").replace(/punct/g, om).getRegex(), gm = J(mm, "u").replace(/punct/g, um).getRegex(), _m = "^[^_*]*?__[^_*]*?\\*[^_*]*?(?=__)|[^*]+(?=[^*])|(?!\\*)punct(\\*+)(?=[\\s]|$)|notPunctSpace(\\*+)(?!\\*)(?=punctSpace|$)|(?!\\*)punctSpace(\\*+)(?=notPunctSpace)|[\\s](\\*+)(?!\\*)(?=punct)|(?!\\*)punct(\\*+)(?!\\*)(?=punct)|notPunctSpace(\\*+)(?=notPunctSpace)", eh = J(_m, "gu").replace(/notPunctSpace/g, cm).replace(/punctSpace/g, sm).replace(/punct/g, om).getRegex(), th = J(_m, "gu").replace(/notPunctSpace/g, fm).replace(/punctSpace/g, dm).replace(/punct/g, um).getRegex(), nh = J("^[^_*]*?\\*\\*[^_*]*?_[^_*]*?(?=\\*\\*)|[^_]+(?=[^_])|(?!_)punct(_+)(?=[\\s]|$)|notPunctSpace(_+)(?!_)(?=punctSpace|$)|(?!_)punctSpace(_+)(?=notPunctSpace)|[\\s](_+)(?!_)(?=punct)|(?!_)punct(_+)(?!_)(?=punct)", "gu").replace(/notPunctSpace/g, cm).replace(/punctSpace/g, sm).replace(/punct/g, om).getRegex(), rh = J(/\\(punct)/, "gu").replace(/punct/g, om).getRegex(), ih = J(/^<(scheme:[^\s\x00-\x1f<>]*|email)>/).replace("scheme", /[a-zA-Z][a-zA-Z0-9+.-]{1,31}/).replace("email", /[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+(@)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+(?![-_])/).getRegex(), ah = J(pp).replace("(?:-->|$)", "-->").getRegex(), oh = J("^comment|^</[a-zA-Z][\\w:-]*\\s*>|^<[a-zA-Z][\\w-]*(?:attribute)*?\\s*/?>|^<\\?[\\s\\S]*?\\?>|^<![a-zA-Z]+\\s[\\s\\S]*?>|^<!\\[CDATA\\[[\\s\\S]*?\\]\\]>").replace("comment", ah).replace("attribute", /\s+[a-zA-Z:_][\w.:-]*(?:\s*=\s*"[^"]*"|\s*=\s*'[^']*'|\s*=\s*[^\s"'=<>`]+)?/).getRegex(), sh = /(?:\[(?:\\.|[^\[\]\\])*\]|\\.|`[^`]*`|[^\[\]\\`])*?/, ch = J(/^!?\[(label)\]\(\s*(href)(?:(?:[ \t]*(?:\n[ \t]*)?)(title))?\s*\)/).replace("label", sh).replace("href", /<(?:\\.|[^\n<>\\])+>|[^ \t\n\x00-\x1f]*/).replace("title", /"(?:\\"?|[^"\\])*"|'(?:\\'?|[^'\\])*'|\((?:\\\)?|[^)\\])*\)/).getRegex(), lh = J(/^!?\[(label)\]\[(ref)\]/).replace("label", sh).replace("ref", lp).getRegex(), uh = J(/^!?\[(ref)\](?:\[\])?/).replace("ref", lp).getRegex(), dh = {
+	_backpedal: hf,
+	anyPunctuation: rh,
+	autolink: ih,
+	blockSkip: pm,
+	br: im,
+	code: rm,
+	del: hf,
+	emStrongLDelim: hm,
+	emStrongRDelimAst: eh,
+	emStrongRDelimUnd: nh,
+	escape: nm,
+	link: ch,
+	nolink: uh,
+	punctuation: lm,
+	reflink: lh,
+	reflinkSearch: J("reflink|nolink(?!\\()", "g").replace("reflink", lh).replace("nolink", uh).getRegex(),
+	tag: oh,
+	text: am,
+	url: hf
+}, fh = {
+	...dh,
+	link: J(/^!?\[(label)\]\((.*?)\)/).replace("label", sh).getRegex(),
+	reflink: J(/^!?\[(label)\]\s*\[([^\]]*)\]/).replace("label", sh).getRegex()
+}, ph = {
+	...dh,
+	emStrongRDelimAst: th,
+	emStrongLDelim: gm,
+	url: J(/^((?:ftp|https?):\/\/|www\.)(?:[a-zA-Z0-9\-]+\.?)+[^\s<]*|^email/, "i").replace("email", /[A-Za-z0-9._+-]+(@)[a-zA-Z0-9-_]+(?:\.[a-zA-Z0-9-_]*[a-zA-Z0-9])+(?![-_])/).getRegex(),
+	_backpedal: /(?:[^?!.,:;*_'"~()&]+|\([^)]*\)|&(?![a-zA-Z0-9]+;$)|[?!.,:;*_'"~)]+(?!$))+/,
+	del: /^(~~?)(?=[^\s~])((?:\\.|[^\\])*?(?:\\.|[^\s~\\]))\1(?=[^~]|$)/,
+	text: /^([`~]+|[^`~])(?:(?= {2,}\n)|(?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)|[\s\S]*?(?:(?=[\\<!\[`*~_]|\b_|https?:\/\/|ftp:\/\/|www\.|$)|[^ ](?= {2,}\n)|[^a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-](?=[a-zA-Z0-9.!#$%&'*+\/=?_`{\|}~-]+@)))/
+}, mh = {
+	...ph,
+	br: J(im).replace("{2,}", "*").getRegex(),
+	text: J(ph.text).replace("\\b_", "\\b_| {2,}\\n").replace(/\{2,\}/g, "*").getRegex()
+}, hh = {
+	normal: gp,
+	gfm: em,
+	pedantic: tm
+}, gh = {
+	normal: dh,
+	gfm: ph,
+	breaks: mh,
+	pedantic: fh
+}, _h = {
+	"&": "&amp;",
+	"<": "&lt;",
+	">": "&gt;",
+	"\"": "&quot;",
+	"'": "&#39;"
+}, eg = (e) => _h[e];
+function tg(e, t) {
+	if (t) {
+		if (Y.escapeTest.test(e)) return e.replace(Y.escapeReplace, eg);
+	} else if (Y.escapeTestNoEncode.test(e)) return e.replace(Y.escapeReplaceNoEncode, eg);
+	return e;
+}
+function ng(e) {
+	try {
+		e = encodeURI(e).replace(Y.percentDecode, "%");
+	} catch {
+		return null;
+	}
+	return e;
+}
+function rg(e, t) {
+	let n = e.replace(Y.findPipe, (e, t, n) => {
+		let r = !1, i = t;
+		for (; --i >= 0 && n[i] === "\\";) r = !r;
+		return r ? "|" : " |";
+	}).split(Y.splitPipe), r = 0;
+	if (n[0].trim() || n.shift(), n.length > 0 && !n.at(-1)?.trim() && n.pop(), t) {
+		if (n.length > t) n.splice(t);
+		else for (; n.length < t;) n.push("");
+	}
+	for (; r < n.length; r++) n[r] = n[r].trim().replace(Y.slashPipe, "|");
+	return n;
+}
+function ig(e, t, n) {
+	let r = e.length;
+	if (r === 0) return "";
+	let i = 0;
+	for (; i < r;) {
+		let a = e.charAt(r - i - 1);
+		if (a === t && !n) i++;
+		else if (a !== t && n) i++;
+		else break;
+	}
+	return e.slice(0, r - i);
+}
+function ag(e, t) {
+	if (e.indexOf(t[1]) === -1) return -1;
+	let n = 0;
+	for (let r = 0; r < e.length; r++) if (e[r] === "\\") r++;
+	else if (e[r] === t[0]) n++;
+	else if (e[r] === t[1] && --n < 0) return r;
+	return n > 0 ? -2 : -1;
+}
+function og(e, t, n, r, i) {
+	let a = t.href, o = t.title || null, s = e[1].replace(i.other.outputLinkReplace, "$1");
+	r.state.inLink = !0;
+	let c = {
+		type: e[0].charAt(0) === "!" ? "image" : "link",
+		raw: n,
+		href: a,
+		title: o,
+		text: s,
+		tokens: r.inlineTokens(s)
+	};
+	return r.state.inLink = !1, c;
+}
+function sg(e, t, n) {
+	let r = e.match(n.other.indentCodeCompensation);
+	if (r === null) return t;
+	let i = r[1];
+	return t.split("\n").map((e) => {
+		let t = e.match(n.other.beginningSpace);
+		if (t === null) return e;
+		let [r] = t;
+		return r.length >= i.length ? e.slice(i.length) : e;
+	}).join("\n");
+}
+var cg = class {
+	constructor(e) {
+		q(this, "options", void 0), q(this, "rules", void 0), q(this, "lexer", void 0), this.options = e || pf;
+	}
+	space(e) {
+		let t = this.rules.block.newline.exec(e);
+		if (t && t[0].length > 0) return {
+			type: "space",
+			raw: t[0]
+		};
+	}
+	code(e) {
+		let t = this.rules.block.code.exec(e);
+		if (t) {
+			let e = t[0].replace(this.rules.other.codeRemoveIndent, "");
+			return {
+				type: "code",
+				raw: t[0],
+				codeBlockStyle: "indented",
+				text: this.options.pedantic ? e : ig(e, "\n")
+			};
+		}
+	}
+	fences(e) {
+		let t = this.rules.block.fences.exec(e);
+		if (t) {
+			let e = t[0], n = sg(e, t[3] || "", this.rules);
+			return {
+				type: "code",
+				raw: e,
+				lang: t[2] ? t[2].trim().replace(this.rules.inline.anyPunctuation, "$1") : t[2],
+				text: n
+			};
+		}
+	}
+	heading(e) {
+		let t = this.rules.block.heading.exec(e);
+		if (t) {
+			let e = t[2].trim();
+			if (this.rules.other.endingHash.test(e)) {
+				let t = ig(e, "#");
+				(this.options.pedantic || !t || this.rules.other.endingSpaceChar.test(t)) && (e = t.trim());
+			}
+			return {
+				type: "heading",
+				raw: t[0],
+				depth: t[1].length,
+				text: e,
+				tokens: this.lexer.inline(e)
+			};
+		}
+	}
+	hr(e) {
+		let t = this.rules.block.hr.exec(e);
+		if (t) return {
+			type: "hr",
+			raw: ig(t[0], "\n")
+		};
+	}
+	blockquote(e) {
+		let t = this.rules.block.blockquote.exec(e);
+		if (t) {
+			let e = ig(t[0], "\n").split("\n"), n = "", r = "", i = [];
+			for (; e.length > 0;) {
+				let t = !1, a = [], o = 0;
+				for (; o < e.length; o++) if (this.rules.other.blockquoteStart.test(e[o])) a.push(e[o]), t = !0;
+				else if (!t) a.push(e[o]);
+				else break;
+				e = e.slice(o);
+				let s = a.join("\n"), c = s.replace(this.rules.other.blockquoteSetextReplace, "\n    $1").replace(this.rules.other.blockquoteSetextReplace2, "");
+				n = n ? `${n}
+${s}` : s, r = r ? `${r}
+${c}` : c;
+				let l = this.lexer.state.top;
+				if (this.lexer.state.top = !0, this.lexer.blockTokens(c, i, !0), this.lexer.state.top = l, e.length === 0) break;
+				let u = i.at(-1);
+				if (u?.type === "code") break;
+				if (u?.type === "blockquote") {
+					let t = u, a = t.raw + "\n" + e.join("\n"), o = this.blockquote(a);
+					i[i.length - 1] = o, n = n.substring(0, n.length - t.raw.length) + o.raw, r = r.substring(0, r.length - t.text.length) + o.text;
+					break;
+				}
+				if (u?.type === "list") {
+					let t = u, a = t.raw + "\n" + e.join("\n"), o = this.list(a);
+					i[i.length - 1] = o, n = n.substring(0, n.length - u.raw.length) + o.raw, r = r.substring(0, r.length - t.raw.length) + o.raw, e = a.substring(i.at(-1).raw.length).split("\n");
+				}
+			}
+			return {
+				type: "blockquote",
+				raw: n,
+				tokens: i,
+				text: r
+			};
+		}
+	}
+	list(e) {
+		let t = this.rules.block.list.exec(e);
+		if (t) {
+			let n = t[1].trim(), r = n.length > 1, i = {
+				type: "list",
+				raw: "",
+				ordered: r,
+				start: r ? +n.slice(0, -1) : "",
+				loose: !1,
+				items: []
+			};
+			n = r ? `\\d{1,9}\\${n.slice(-1)}` : `\\${n}`, this.options.pedantic && (n = r ? n : "[*+-]");
+			let a = this.rules.other.listItemRegex(n), o = !1;
+			for (; e;) {
+				let n = !1, r = "", s = "";
+				if (!(t = a.exec(e)) || this.rules.block.hr.test(e)) break;
+				r = t[0], e = e.substring(r.length);
+				let c = t[2].split("\n", 1)[0].replace(this.rules.other.listReplaceTabs, (e) => " ".repeat(3 * e.length)), l = e.split("\n", 1)[0], u = !c.trim(), d = 0;
+				if (this.options.pedantic ? (d = 2, s = c.trimStart()) : u ? d = t[1].length + 1 : (d = t[2].search(this.rules.other.nonSpaceChar), d = d > 4 ? 1 : d, s = c.slice(d), d += t[1].length), u && this.rules.other.blankLine.test(l) && (r += l + "\n", e = e.substring(l.length + 1), n = !0), !n) {
+					let t = this.rules.other.nextBulletRegex(d), n = this.rules.other.hrRegex(d), i = this.rules.other.fencesBeginRegex(d), a = this.rules.other.headingBeginRegex(d), o = this.rules.other.htmlBeginRegex(d);
+					for (; e;) {
+						let f = e.split("\n", 1)[0], p;
+						if (l = f, this.options.pedantic ? (l = l.replace(this.rules.other.listReplaceNesting, "  "), p = l) : p = l.replace(this.rules.other.tabCharGlobal, "    "), i.test(l) || a.test(l) || o.test(l) || t.test(l) || n.test(l)) break;
+						if (p.search(this.rules.other.nonSpaceChar) >= d || !l.trim()) s += "\n" + p.slice(d);
+						else {
+							if (u || c.replace(this.rules.other.tabCharGlobal, "    ").search(this.rules.other.nonSpaceChar) >= 4 || i.test(c) || a.test(c) || n.test(c)) break;
+							s += "\n" + l;
+						}
+						!u && !l.trim() && (u = !0), r += f + "\n", e = e.substring(f.length + 1), c = p.slice(d);
+					}
+				}
+				i.loose || (o ? i.loose = !0 : this.rules.other.doubleBlankLine.test(r) && (o = !0));
+				let f = null, p;
+				this.options.gfm && (f = this.rules.other.listIsTask.exec(s)) && (p = f[0] !== "[ ] ", s = s.replace(this.rules.other.listReplaceTask, "")), i.items.push({
+					type: "list_item",
+					raw: r,
+					task: !!f,
+					checked: p,
+					loose: !1,
+					text: s,
+					tokens: []
+				}), i.raw += r;
+			}
+			let s = i.items.at(-1);
+			if (s) s.raw = s.raw.trimEnd(), s.text = s.text.trimEnd();
+			else return;
+			i.raw = i.raw.trimEnd();
+			for (let e = 0; e < i.items.length; e++) if (this.lexer.state.top = !1, i.items[e].tokens = this.lexer.blockTokens(i.items[e].text, []), !i.loose) {
+				let t = i.items[e].tokens.filter((e) => e.type === "space");
+				i.loose = t.length > 0 && t.some((e) => this.rules.other.anyLine.test(e.raw));
+			}
+			if (i.loose) for (let e = 0; e < i.items.length; e++) i.items[e].loose = !0;
+			return i;
+		}
+	}
+	html(e) {
+		let t = this.rules.block.html.exec(e);
+		if (t) return {
+			type: "html",
+			block: !0,
+			raw: t[0],
+			pre: t[1] === "pre" || t[1] === "script" || t[1] === "style",
+			text: t[0]
+		};
+	}
+	def(e) {
+		let t = this.rules.block.def.exec(e);
+		if (t) {
+			let e = t[1].toLowerCase().replace(this.rules.other.multipleSpaceGlobal, " "), n = t[2] ? t[2].replace(this.rules.other.hrefBrackets, "$1").replace(this.rules.inline.anyPunctuation, "$1") : "", r = t[3] ? t[3].substring(1, t[3].length - 1).replace(this.rules.inline.anyPunctuation, "$1") : t[3];
+			return {
+				type: "def",
+				tag: e,
+				raw: t[0],
+				href: n,
+				title: r
+			};
+		}
+	}
+	table(e) {
+		let t = this.rules.block.table.exec(e);
+		if (!t || !this.rules.other.tableDelimiter.test(t[2])) return;
+		let n = rg(t[1]), r = t[2].replace(this.rules.other.tableAlignChars, "").split("|"), i = t[3]?.trim() ? t[3].replace(this.rules.other.tableRowBlankLine, "").split("\n") : [], a = {
+			type: "table",
+			raw: t[0],
+			header: [],
+			align: [],
+			rows: []
+		};
+		if (n.length === r.length) {
+			for (let e of r) this.rules.other.tableAlignRight.test(e) ? a.align.push("right") : this.rules.other.tableAlignCenter.test(e) ? a.align.push("center") : this.rules.other.tableAlignLeft.test(e) ? a.align.push("left") : a.align.push(null);
+			for (let e = 0; e < n.length; e++) a.header.push({
+				text: n[e],
+				tokens: this.lexer.inline(n[e]),
+				header: !0,
+				align: a.align[e]
+			});
+			for (let e of i) a.rows.push(rg(e, a.header.length).map((e, t) => ({
+				text: e,
+				tokens: this.lexer.inline(e),
+				header: !1,
+				align: a.align[t]
+			})));
+			return a;
+		}
+	}
+	lheading(e) {
+		let t = this.rules.block.lheading.exec(e);
+		if (t) return {
+			type: "heading",
+			raw: t[0],
+			depth: t[2].charAt(0) === "=" ? 1 : 2,
+			text: t[1],
+			tokens: this.lexer.inline(t[1])
+		};
+	}
+	paragraph(e) {
+		let t = this.rules.block.paragraph.exec(e);
+		if (t) {
+			let e = t[1].charAt(t[1].length - 1) === "\n" ? t[1].slice(0, -1) : t[1];
+			return {
+				type: "paragraph",
+				raw: t[0],
+				text: e,
+				tokens: this.lexer.inline(e)
+			};
+		}
+	}
+	text(e) {
+		let t = this.rules.block.text.exec(e);
+		if (t) return {
+			type: "text",
+			raw: t[0],
+			text: t[0],
+			tokens: this.lexer.inline(t[0])
+		};
+	}
+	escape(e) {
+		let t = this.rules.inline.escape.exec(e);
+		if (t) return {
+			type: "escape",
+			raw: t[0],
+			text: t[1]
+		};
+	}
+	tag(e) {
+		let t = this.rules.inline.tag.exec(e);
+		if (t) return !this.lexer.state.inLink && this.rules.other.startATag.test(t[0]) ? this.lexer.state.inLink = !0 : this.lexer.state.inLink && this.rules.other.endATag.test(t[0]) && (this.lexer.state.inLink = !1), !this.lexer.state.inRawBlock && this.rules.other.startPreScriptTag.test(t[0]) ? this.lexer.state.inRawBlock = !0 : this.lexer.state.inRawBlock && this.rules.other.endPreScriptTag.test(t[0]) && (this.lexer.state.inRawBlock = !1), {
+			type: "html",
+			raw: t[0],
+			inLink: this.lexer.state.inLink,
+			inRawBlock: this.lexer.state.inRawBlock,
+			block: !1,
+			text: t[0]
+		};
+	}
+	link(e) {
+		let t = this.rules.inline.link.exec(e);
+		if (t) {
+			let e = t[2].trim();
+			if (!this.options.pedantic && this.rules.other.startAngleBracket.test(e)) {
+				if (!this.rules.other.endAngleBracket.test(e)) return;
+				let t = ig(e.slice(0, -1), "\\");
+				if ((e.length - t.length) % 2 == 0) return;
+			} else {
+				let e = ag(t[2], "()");
+				if (e === -2) return;
+				if (e > -1) {
+					let n = (t[0].indexOf("!") === 0 ? 5 : 4) + t[1].length + e;
+					t[2] = t[2].substring(0, e), t[0] = t[0].substring(0, n).trim(), t[3] = "";
+				}
+			}
+			let n = t[2], r = "";
+			if (this.options.pedantic) {
+				let e = this.rules.other.pedanticHrefTitle.exec(n);
+				e && (n = e[1], r = e[3]);
+			} else r = t[3] ? t[3].slice(1, -1) : "";
+			return n = n.trim(), this.rules.other.startAngleBracket.test(n) && (n = this.options.pedantic && !this.rules.other.endAngleBracket.test(e) ? n.slice(1) : n.slice(1, -1)), og(t, {
+				href: n && n.replace(this.rules.inline.anyPunctuation, "$1"),
+				title: r && r.replace(this.rules.inline.anyPunctuation, "$1")
+			}, t[0], this.lexer, this.rules);
+		}
+	}
+	reflink(e, t) {
+		let n;
+		if ((n = this.rules.inline.reflink.exec(e)) || (n = this.rules.inline.nolink.exec(e))) {
+			let e = t[(n[2] || n[1]).replace(this.rules.other.multipleSpaceGlobal, " ").toLowerCase()];
+			if (!e) {
+				let e = n[0].charAt(0);
+				return {
+					type: "text",
+					raw: e,
+					text: e
+				};
+			}
+			return og(n, e, n[0], this.lexer, this.rules);
+		}
+	}
+	emStrong(e, t, n = "") {
+		let r = this.rules.inline.emStrongLDelim.exec(e);
+		if (r && !(r[3] && n.match(this.rules.other.unicodeAlphaNumeric)) && (!(r[1] || r[2]) || !n || this.rules.inline.punctuation.exec(n))) {
+			let n = [...r[0]].length - 1, i, a, o = n, s = 0, c = r[0][0] === "*" ? this.rules.inline.emStrongRDelimAst : this.rules.inline.emStrongRDelimUnd;
+			for (c.lastIndex = 0, t = t.slice(-1 * e.length + n); (r = c.exec(t)) != null;) {
+				if (!(i = r[1] || r[2] || r[3] || r[4] || r[5] || r[6])) continue;
+				if (a = [...i].length, r[3] || r[4]) {
+					o += a;
+					continue;
+				}
+				if ((r[5] || r[6]) && n % 3 && !((n + a) % 3)) {
+					s += a;
+					continue;
+				}
+				if ((o -= a) > 0) continue;
+				a = Math.min(a, a + o + s);
+				let t = [...r[0]][0].length, c = e.slice(0, n + r.index + t + a);
+				if (Math.min(n, a) % 2) {
+					let e = c.slice(1, -1);
+					return {
+						type: "em",
+						raw: c,
+						text: e,
+						tokens: this.lexer.inlineTokens(e)
+					};
+				}
+				let l = c.slice(2, -2);
+				return {
+					type: "strong",
+					raw: c,
+					text: l,
+					tokens: this.lexer.inlineTokens(l)
+				};
+			}
+		}
+	}
+	codespan(e) {
+		let t = this.rules.inline.code.exec(e);
+		if (t) {
+			let e = t[2].replace(this.rules.other.newLineCharGlobal, " "), n = this.rules.other.nonSpaceChar.test(e), r = this.rules.other.startingSpaceChar.test(e) && this.rules.other.endingSpaceChar.test(e);
+			return n && r && (e = e.substring(1, e.length - 1)), {
+				type: "codespan",
+				raw: t[0],
+				text: e
+			};
+		}
+	}
+	br(e) {
+		let t = this.rules.inline.br.exec(e);
+		if (t) return {
+			type: "br",
+			raw: t[0]
+		};
+	}
+	del(e) {
+		let t = this.rules.inline.del.exec(e);
+		if (t) return {
+			type: "del",
+			raw: t[0],
+			text: t[2],
+			tokens: this.lexer.inlineTokens(t[2])
+		};
+	}
+	autolink(e) {
+		let t = this.rules.inline.autolink.exec(e);
+		if (t) {
+			let e, n;
+			return t[2] === "@" ? (e = t[1], n = "mailto:" + e) : (e = t[1], n = e), {
+				type: "link",
+				raw: t[0],
+				text: e,
+				href: n,
+				tokens: [{
+					type: "text",
+					raw: e,
+					text: e
+				}]
+			};
+		}
+	}
+	url(e) {
+		let t;
+		if (t = this.rules.inline.url.exec(e)) {
+			let e, n;
+			if (t[2] === "@") e = t[0], n = "mailto:" + e;
+			else {
+				let r;
+				do
+					r = t[0], t[0] = this.rules.inline._backpedal.exec(t[0])?.[0] ?? "";
+				while (r !== t[0]);
+				e = t[0], n = t[1] === "www." ? "http://" + t[0] : t[0];
+			}
+			return {
+				type: "link",
+				raw: t[0],
+				text: e,
+				href: n,
+				tokens: [{
+					type: "text",
+					raw: e,
+					text: e
+				}]
+			};
+		}
+	}
+	inlineText(e) {
+		let t = this.rules.inline.text.exec(e);
+		if (t) {
+			let e = this.lexer.state.inRawBlock;
+			return {
+				type: "text",
+				raw: t[0],
+				text: t[0],
+				escaped: e
+			};
+		}
+	}
+}, lg = class e {
+	constructor(e) {
+		q(this, "tokens", void 0), q(this, "options", void 0), q(this, "state", void 0), q(this, "tokenizer", void 0), q(this, "inlineQueue", void 0), this.tokens = [], this.tokens.links = /* @__PURE__ */ Object.create(null), this.options = e || pf, this.options.tokenizer = this.options.tokenizer || new cg(), this.tokenizer = this.options.tokenizer, this.tokenizer.options = this.options, this.tokenizer.lexer = this, this.inlineQueue = [], this.state = {
+			inLink: !1,
+			inRawBlock: !1,
+			top: !0
+		};
+		let t = {
+			other: Y,
+			block: hh.normal,
+			inline: gh.normal
+		};
+		this.options.pedantic ? (t.block = hh.pedantic, t.inline = gh.pedantic) : this.options.gfm && (t.block = hh.gfm, t.inline = this.options.breaks ? gh.breaks : gh.gfm), this.tokenizer.rules = t;
+	}
+	static get rules() {
+		return {
+			block: hh,
+			inline: gh
+		};
+	}
+	static lex(t, n) {
+		return new e(n).lex(t);
+	}
+	static lexInline(t, n) {
+		return new e(n).inlineTokens(t);
+	}
+	lex(e) {
+		e = e.replace(Y.carriageReturn, "\n"), this.blockTokens(e, this.tokens);
+		for (let e = 0; e < this.inlineQueue.length; e++) {
+			let t = this.inlineQueue[e];
+			this.inlineTokens(t.src, t.tokens);
+		}
+		return this.inlineQueue = [], this.tokens;
+	}
+	blockTokens(e, t = [], n = !1) {
+		for (this.options.pedantic && (e = e.replace(Y.tabCharGlobal, "    ").replace(Y.spaceLine, "")); e;) {
+			let r;
+			if (this.options.extensions?.block?.some((n) => (r = n.call({ lexer: this }, e, t)) ? (e = e.substring(r.raw.length), t.push(r), !0) : !1)) continue;
+			if (r = this.tokenizer.space(e)) {
+				e = e.substring(r.raw.length);
+				let n = t.at(-1);
+				r.raw.length === 1 && n !== void 0 ? n.raw += "\n" : t.push(r);
+				continue;
+			}
+			if (r = this.tokenizer.code(e)) {
+				e = e.substring(r.raw.length);
+				let n = t.at(-1);
+				n?.type === "paragraph" || n?.type === "text" ? (n.raw += "\n" + r.raw, n.text += "\n" + r.text, this.inlineQueue.at(-1).src = n.text) : t.push(r);
+				continue;
+			}
+			if ((r = this.tokenizer.fences(e)) || (r = this.tokenizer.heading(e)) || (r = this.tokenizer.hr(e)) || (r = this.tokenizer.blockquote(e)) || (r = this.tokenizer.list(e)) || (r = this.tokenizer.html(e))) {
+				e = e.substring(r.raw.length), t.push(r);
+				continue;
+			}
+			if (r = this.tokenizer.def(e)) {
+				e = e.substring(r.raw.length);
+				let n = t.at(-1);
+				n?.type === "paragraph" || n?.type === "text" ? (n.raw += "\n" + r.raw, n.text += "\n" + r.raw, this.inlineQueue.at(-1).src = n.text) : this.tokens.links[r.tag] || (this.tokens.links[r.tag] = {
+					href: r.href,
+					title: r.title
+				});
+				continue;
+			}
+			if ((r = this.tokenizer.table(e)) || (r = this.tokenizer.lheading(e))) {
+				e = e.substring(r.raw.length), t.push(r);
+				continue;
+			}
+			let i = e;
+			if (this.options.extensions?.startBlock) {
+				let t = 1e400, n = e.slice(1), r;
+				this.options.extensions.startBlock.forEach((e) => {
+					typeof (r = e.call({ lexer: this }, n)) == "number" && r >= 0 && (t = Math.min(t, r));
+				}), t < 1e400 && t >= 0 && (i = e.substring(0, t + 1));
+			}
+			if (this.state.top && (r = this.tokenizer.paragraph(i))) {
+				let a = t.at(-1);
+				n && a?.type === "paragraph" ? (a.raw += "\n" + r.raw, a.text += "\n" + r.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = a.text) : t.push(r), n = i.length !== e.length, e = e.substring(r.raw.length);
+			} else if (r = this.tokenizer.text(e)) {
+				e = e.substring(r.raw.length);
+				let n = t.at(-1);
+				n?.type === "text" ? (n.raw += "\n" + r.raw, n.text += "\n" + r.text, this.inlineQueue.pop(), this.inlineQueue.at(-1).src = n.text) : t.push(r);
+			} else if (e) {
+				let t = "Infinite loop on byte: " + e.charCodeAt(0);
+				if (this.options.silent) {
+					console.error(t);
+					break;
+				}
+				throw Error(t);
+			}
+		}
+		return this.state.top = !0, t;
+	}
+	inline(e, t = []) {
+		return this.inlineQueue.push({
+			src: e,
+			tokens: t
+		}), t;
+	}
+	inlineTokens(e, t = []) {
+		let n = e, r = null;
+		if (this.tokens.links) {
+			let e = Object.keys(this.tokens.links);
+			if (e.length > 0) for (; (r = this.tokenizer.rules.inline.reflinkSearch.exec(n)) != null;) e.includes(r[0].slice(r[0].lastIndexOf("[") + 1, -1)) && (n = n.slice(0, r.index) + "[" + "a".repeat(r[0].length - 2) + "]" + n.slice(this.tokenizer.rules.inline.reflinkSearch.lastIndex));
+		}
+		for (; (r = this.tokenizer.rules.inline.anyPunctuation.exec(n)) != null;) n = n.slice(0, r.index) + "++" + n.slice(this.tokenizer.rules.inline.anyPunctuation.lastIndex);
+		for (; (r = this.tokenizer.rules.inline.blockSkip.exec(n)) != null;) n = n.slice(0, r.index) + "[" + "a".repeat(r[0].length - 2) + "]" + n.slice(this.tokenizer.rules.inline.blockSkip.lastIndex);
+		let i = !1, a = "";
+		for (; e;) {
+			i || (a = ""), i = !1;
+			let r;
+			if (this.options.extensions?.inline?.some((n) => (r = n.call({ lexer: this }, e, t)) ? (e = e.substring(r.raw.length), t.push(r), !0) : !1)) continue;
+			if ((r = this.tokenizer.escape(e)) || (r = this.tokenizer.tag(e)) || (r = this.tokenizer.link(e))) {
+				e = e.substring(r.raw.length), t.push(r);
+				continue;
+			}
+			if (r = this.tokenizer.reflink(e, this.tokens.links)) {
+				e = e.substring(r.raw.length);
+				let n = t.at(-1);
+				r.type === "text" && n?.type === "text" ? (n.raw += r.raw, n.text += r.text) : t.push(r);
+				continue;
+			}
+			if ((r = this.tokenizer.emStrong(e, n, a)) || (r = this.tokenizer.codespan(e)) || (r = this.tokenizer.br(e)) || (r = this.tokenizer.del(e)) || (r = this.tokenizer.autolink(e)) || !this.state.inLink && (r = this.tokenizer.url(e))) {
+				e = e.substring(r.raw.length), t.push(r);
+				continue;
+			}
+			let o = e;
+			if (this.options.extensions?.startInline) {
+				let t = 1e400, n = e.slice(1), r;
+				this.options.extensions.startInline.forEach((e) => {
+					typeof (r = e.call({ lexer: this }, n)) == "number" && r >= 0 && (t = Math.min(t, r));
+				}), t < 1e400 && t >= 0 && (o = e.substring(0, t + 1));
+			}
+			if (r = this.tokenizer.inlineText(o)) {
+				e = e.substring(r.raw.length), r.raw.slice(-1) !== "_" && (a = r.raw.slice(-1)), i = !0;
+				let n = t.at(-1);
+				n?.type === "text" ? (n.raw += r.raw, n.text += r.text) : t.push(r);
+			} else if (e) {
+				let t = "Infinite loop on byte: " + e.charCodeAt(0);
+				if (this.options.silent) {
+					console.error(t);
+					break;
+				}
+				throw Error(t);
+			}
+		}
+		return t;
+	}
+}, ug = class {
+	constructor(e) {
+		q(this, "options", void 0), q(this, "parser", void 0), this.options = e || pf;
+	}
+	space(e) {
+		return "";
+	}
+	code({ text: e, lang: t, escaped: n }) {
+		let r = (t || "").match(Y.notSpaceStart)?.[0], i = e.replace(Y.endingNewline, "") + "\n";
+		return r ? "<pre><code class=\"language-" + tg(r) + "\">" + (n ? i : tg(i, !0)) + "</code></pre>\n" : "<pre><code>" + (n ? i : tg(i, !0)) + "</code></pre>\n";
+	}
+	blockquote({ tokens: e }) {
+		return `<blockquote>
+${this.parser.parse(e)}</blockquote>
+`;
+	}
+	html({ text: e }) {
+		return e;
+	}
+	heading({ tokens: e, depth: t }) {
+		return `<h${t}>${this.parser.parseInline(e)}</h${t}>
+`;
+	}
+	hr(e) {
+		return "<hr>\n";
+	}
+	list(e) {
+		let t = e.ordered, n = e.start, r = "";
+		for (let t = 0; t < e.items.length; t++) {
+			let n = e.items[t];
+			r += this.listitem(n);
+		}
+		let i = t ? "ol" : "ul", a = t && n !== 1 ? " start=\"" + n + "\"" : "";
+		return "<" + i + a + ">\n" + r + "</" + i + ">\n";
+	}
+	listitem(e) {
+		let t = "";
+		if (e.task) {
+			let n = this.checkbox({ checked: !!e.checked });
+			e.loose ? e.tokens[0]?.type === "paragraph" ? (e.tokens[0].text = n + " " + e.tokens[0].text, e.tokens[0].tokens && e.tokens[0].tokens.length > 0 && e.tokens[0].tokens[0].type === "text" && (e.tokens[0].tokens[0].text = n + " " + tg(e.tokens[0].tokens[0].text), e.tokens[0].tokens[0].escaped = !0)) : e.tokens.unshift({
+				type: "text",
+				raw: n + " ",
+				text: n + " ",
+				escaped: !0
+			}) : t += n + " ";
+		}
+		return t += this.parser.parse(e.tokens, !!e.loose), `<li>${t}</li>
+`;
+	}
+	checkbox({ checked: e }) {
+		return "<input " + (e ? "checked=\"\" " : "") + "disabled=\"\" type=\"checkbox\">";
+	}
+	paragraph({ tokens: e }) {
+		return `<p>${this.parser.parseInline(e)}</p>
+`;
+	}
+	table(e) {
+		let t = "", n = "";
+		for (let t = 0; t < e.header.length; t++) n += this.tablecell(e.header[t]);
+		t += this.tablerow({ text: n });
+		let r = "";
+		for (let t = 0; t < e.rows.length; t++) {
+			let i = e.rows[t];
+			n = "";
+			for (let e = 0; e < i.length; e++) n += this.tablecell(i[e]);
+			r += this.tablerow({ text: n });
+		}
+		return r &&= `<tbody>${r}</tbody>`, "<table>\n<thead>\n" + t + "</thead>\n" + r + "</table>\n";
+	}
+	tablerow({ text: e }) {
+		return `<tr>
+${e}</tr>
+`;
+	}
+	tablecell(e) {
+		let t = this.parser.parseInline(e.tokens), n = e.header ? "th" : "td";
+		return (e.align ? `<${n} align="${e.align}">` : `<${n}>`) + t + `</${n}>
+`;
+	}
+	strong({ tokens: e }) {
+		return `<strong>${this.parser.parseInline(e)}</strong>`;
+	}
+	em({ tokens: e }) {
+		return `<em>${this.parser.parseInline(e)}</em>`;
+	}
+	codespan({ text: e }) {
+		return `<code>${tg(e, !0)}</code>`;
+	}
+	br(e) {
+		return "<br>";
+	}
+	del({ tokens: e }) {
+		return `<del>${this.parser.parseInline(e)}</del>`;
+	}
+	link({ href: e, title: t, tokens: n }) {
+		let r = this.parser.parseInline(n), i = ng(e);
+		if (i === null) return r;
+		e = i;
+		let a = "<a href=\"" + e + "\"";
+		return t && (a += " title=\"" + tg(t) + "\""), a += ">" + r + "</a>";
+	}
+	image({ href: e, title: t, text: n, tokens: r }) {
+		r && (n = this.parser.parseInline(r, this.parser.textRenderer));
+		let i = ng(e);
+		if (i === null) return tg(n);
+		e = i;
+		let a = `<img src="${e}" alt="${n}"`;
+		return t && (a += ` title="${tg(t)}"`), a += ">";
+	}
+	text(e) {
+		return "tokens" in e && e.tokens ? this.parser.parseInline(e.tokens) : "escaped" in e && e.escaped ? e.text : tg(e.text);
+	}
+}, dg = class {
+	strong({ text: e }) {
+		return e;
+	}
+	em({ text: e }) {
+		return e;
+	}
+	codespan({ text: e }) {
+		return e;
+	}
+	del({ text: e }) {
+		return e;
+	}
+	html({ text: e }) {
+		return e;
+	}
+	text({ text: e }) {
+		return e;
+	}
+	link({ text: e }) {
+		return "" + e;
+	}
+	image({ text: e }) {
+		return "" + e;
+	}
+	br() {
+		return "";
+	}
+}, fg = class e {
+	constructor(e) {
+		q(this, "options", void 0), q(this, "renderer", void 0), q(this, "textRenderer", void 0), this.options = e || pf, this.options.renderer = this.options.renderer || new ug(), this.renderer = this.options.renderer, this.renderer.options = this.options, this.renderer.parser = this, this.textRenderer = new dg();
+	}
+	static parse(t, n) {
+		return new e(n).parse(t);
+	}
+	static parseInline(t, n) {
+		return new e(n).parseInline(t);
+	}
+	parse(e, t = !0) {
+		let n = "";
+		for (let r = 0; r < e.length; r++) {
+			let i = e[r];
+			if (this.options.extensions?.renderers?.[i.type]) {
+				let e = i, t = this.options.extensions.renderers[e.type].call({ parser: this }, e);
+				if (t !== !1 || ![
+					"space",
+					"hr",
+					"heading",
+					"code",
+					"table",
+					"blockquote",
+					"list",
+					"html",
+					"paragraph",
+					"text"
+				].includes(e.type)) {
+					n += t || "";
+					continue;
+				}
+			}
+			let a = i;
+			switch (a.type) {
+				case "space":
+					n += this.renderer.space(a);
+					continue;
+				case "hr":
+					n += this.renderer.hr(a);
+					continue;
+				case "heading":
+					n += this.renderer.heading(a);
+					continue;
+				case "code":
+					n += this.renderer.code(a);
+					continue;
+				case "table":
+					n += this.renderer.table(a);
+					continue;
+				case "blockquote":
+					n += this.renderer.blockquote(a);
+					continue;
+				case "list":
+					n += this.renderer.list(a);
+					continue;
+				case "html":
+					n += this.renderer.html(a);
+					continue;
+				case "paragraph":
+					n += this.renderer.paragraph(a);
+					continue;
+				case "text": {
+					let i = a, o = this.renderer.text(i);
+					for (; r + 1 < e.length && e[r + 1].type === "text";) i = e[++r], o += "\n" + this.renderer.text(i);
+					n += t ? this.renderer.paragraph({
+						type: "paragraph",
+						raw: o,
+						text: o,
+						tokens: [{
+							type: "text",
+							raw: o,
+							text: o,
+							escaped: !0
+						}]
+					}) : o;
+					continue;
+				}
+				default: {
+					let e = "Token with \"" + a.type + "\" type was not found.";
+					if (this.options.silent) return console.error(e), "";
+					throw Error(e);
+				}
+			}
+		}
+		return n;
+	}
+	parseInline(e, t = this.renderer) {
+		let n = "";
+		for (let r = 0; r < e.length; r++) {
+			let i = e[r];
+			if (this.options.extensions?.renderers?.[i.type]) {
+				let e = this.options.extensions.renderers[i.type].call({ parser: this }, i);
+				if (e !== !1 || ![
+					"escape",
+					"html",
+					"link",
+					"image",
+					"strong",
+					"em",
+					"codespan",
+					"br",
+					"del",
+					"text"
+				].includes(i.type)) {
+					n += e || "";
+					continue;
+				}
+			}
+			let a = i;
+			switch (a.type) {
+				case "escape":
+					n += t.text(a);
+					break;
+				case "html":
+					n += t.html(a);
+					break;
+				case "link":
+					n += t.link(a);
+					break;
+				case "image":
+					n += t.image(a);
+					break;
+				case "strong":
+					n += t.strong(a);
+					break;
+				case "em":
+					n += t.em(a);
+					break;
+				case "codespan":
+					n += t.codespan(a);
+					break;
+				case "br":
+					n += t.br(a);
+					break;
+				case "del":
+					n += t.del(a);
+					break;
+				case "text":
+					n += t.text(a);
+					break;
+				default: {
+					let e = "Token with \"" + a.type + "\" type was not found.";
+					if (this.options.silent) return console.error(e), "";
+					throw Error(e);
+				}
+			}
+		}
+		return n;
+	}
+}, pg = (df = class {
+	constructor(e) {
+		q(this, "options", void 0), q(this, "block", void 0), this.options = e || pf;
+	}
+	preprocess(e) {
+		return e;
+	}
+	postprocess(e) {
+		return e;
+	}
+	processAllTokens(e) {
+		return e;
+	}
+	provideLexer() {
+		return this.block ? lg.lex : lg.lexInline;
+	}
+	provideParser() {
+		return this.block ? fg.parse : fg.parseInline;
+	}
+}, q(df, "passThroughHooks", /* @__PURE__ */ new Set([
+	"preprocess",
+	"postprocess",
+	"processAllTokens"
+])), df), mg = new class {
+	constructor(...e) {
+		q(this, "defaults", ff()), q(this, "options", this.setOptions), q(this, "parse", this.parseMarkdown(!0)), q(this, "parseInline", this.parseMarkdown(!1)), q(this, "Parser", fg), q(this, "Renderer", ug), q(this, "TextRenderer", dg), q(this, "Lexer", lg), q(this, "Tokenizer", cg), q(this, "Hooks", pg), this.use(...e);
+	}
+	walkTokens(e, t) {
+		let n = [];
+		for (let r of e) switch (n = n.concat(t.call(this, r)), r.type) {
+			case "table": {
+				let e = r;
+				for (let r of e.header) n = n.concat(this.walkTokens(r.tokens, t));
+				for (let r of e.rows) for (let e of r) n = n.concat(this.walkTokens(e.tokens, t));
+				break;
+			}
+			case "list": {
+				let e = r;
+				n = n.concat(this.walkTokens(e.items, t));
+				break;
+			}
+			default: {
+				let e = r;
+				this.defaults.extensions?.childTokens?.[e.type] ? this.defaults.extensions.childTokens[e.type].forEach((r) => {
+					let i = e[r].flat(1e400);
+					n = n.concat(this.walkTokens(i, t));
+				}) : e.tokens && (n = n.concat(this.walkTokens(e.tokens, t)));
+			}
+		}
+		return n;
+	}
+	use(...e) {
+		let t = this.defaults.extensions || {
+			renderers: {},
+			childTokens: {}
+		};
+		return e.forEach((e) => {
+			let n = { ...e };
+			if (n.async = this.defaults.async || n.async || !1, e.extensions && (e.extensions.forEach((e) => {
+				if (!e.name) throw Error("extension name required");
+				if ("renderer" in e) {
+					let n = t.renderers[e.name];
+					n ? t.renderers[e.name] = function(...t) {
+						let r = e.renderer.apply(this, t);
+						return r === !1 && (r = n.apply(this, t)), r;
+					} : t.renderers[e.name] = e.renderer;
+				}
+				if ("tokenizer" in e) {
+					if (!e.level || e.level !== "block" && e.level !== "inline") throw Error("extension level must be 'block' or 'inline'");
+					let n = t[e.level];
+					n ? n.unshift(e.tokenizer) : t[e.level] = [e.tokenizer], e.start && (e.level === "block" ? t.startBlock ? t.startBlock.push(e.start) : t.startBlock = [e.start] : e.level === "inline" && (t.startInline ? t.startInline.push(e.start) : t.startInline = [e.start]));
+				}
+				"childTokens" in e && e.childTokens && (t.childTokens[e.name] = e.childTokens);
+			}), n.extensions = t), e.renderer) {
+				let t = this.defaults.renderer || new ug(this.defaults);
+				for (let n in e.renderer) {
+					if (!(n in t)) throw Error(`renderer '${n}' does not exist`);
+					if (["options", "parser"].includes(n)) continue;
+					let r = n, i = e.renderer[r], a = t[r];
+					t[r] = (...e) => {
+						let n = i.apply(t, e);
+						return n === !1 && (n = a.apply(t, e)), n || "";
+					};
+				}
+				n.renderer = t;
+			}
+			if (e.tokenizer) {
+				let t = this.defaults.tokenizer || new cg(this.defaults);
+				for (let n in e.tokenizer) {
+					if (!(n in t)) throw Error(`tokenizer '${n}' does not exist`);
+					if ([
+						"options",
+						"rules",
+						"lexer"
+					].includes(n)) continue;
+					let r = n, i = e.tokenizer[r], a = t[r];
+					t[r] = (...e) => {
+						let n = i.apply(t, e);
+						return n === !1 && (n = a.apply(t, e)), n;
+					};
+				}
+				n.tokenizer = t;
+			}
+			if (e.hooks) {
+				let t = this.defaults.hooks || new pg();
+				for (let n in e.hooks) {
+					if (!(n in t)) throw Error(`hook '${n}' does not exist`);
+					if (["options", "block"].includes(n)) continue;
+					let r = n, i = e.hooks[r], a = t[r];
+					t[r] = pg.passThroughHooks.has(n) ? (e) => {
+						if (this.defaults.async) return Promise.resolve(i.call(t, e)).then((e) => a.call(t, e));
+						let n = i.call(t, e);
+						return a.call(t, n);
+					} : (...e) => {
+						let n = i.apply(t, e);
+						return n === !1 && (n = a.apply(t, e)), n;
+					};
+				}
+				n.hooks = t;
+			}
+			if (e.walkTokens) {
+				let t = this.defaults.walkTokens, r = e.walkTokens;
+				n.walkTokens = function(e) {
+					let n = [];
+					return n.push(r.call(this, e)), t && (n = n.concat(t.call(this, e))), n;
+				};
+			}
+			this.defaults = {
+				...this.defaults,
+				...n
+			};
+		}), this;
+	}
+	setOptions(e) {
+		return this.defaults = {
+			...this.defaults,
+			...e
+		}, this;
+	}
+	lexer(e, t) {
+		return lg.lex(e, t ?? this.defaults);
+	}
+	parser(e, t) {
+		return fg.parse(e, t ?? this.defaults);
+	}
+	parseMarkdown(e) {
+		return (t, n) => {
+			let r = { ...n }, i = {
+				...this.defaults,
+				...r
+			}, a = this.onError(!!i.silent, !!i.async);
+			if (this.defaults.async === !0 && r.async === !1) return a(/* @__PURE__ */ Error("marked(): The async option was set to true by an extension. Remove async: false from the parse options object to return a Promise."));
+			if (t == null) return a(/* @__PURE__ */ Error("marked(): input parameter is undefined or null"));
+			if (typeof t != "string") return a(/* @__PURE__ */ Error("marked(): input parameter is of type " + Object.prototype.toString.call(t) + ", string expected"));
+			i.hooks && (i.hooks.options = i, i.hooks.block = e);
+			let o = i.hooks ? i.hooks.provideLexer() : e ? lg.lex : lg.lexInline, s = i.hooks ? i.hooks.provideParser() : e ? fg.parse : fg.parseInline;
+			if (i.async) return Promise.resolve(i.hooks ? i.hooks.preprocess(t) : t).then((e) => o(e, i)).then((e) => i.hooks ? i.hooks.processAllTokens(e) : e).then((e) => i.walkTokens ? Promise.all(this.walkTokens(e, i.walkTokens)).then(() => e) : e).then((e) => s(e, i)).then((e) => i.hooks ? i.hooks.postprocess(e) : e).catch(a);
+			try {
+				i.hooks && (t = i.hooks.preprocess(t));
+				let e = o(t, i);
+				i.hooks && (e = i.hooks.processAllTokens(e)), i.walkTokens && this.walkTokens(e, i.walkTokens);
+				let n = s(e, i);
+				return i.hooks && (n = i.hooks.postprocess(n)), n;
+			} catch (e) {
+				return a(e);
+			}
+		};
+	}
+	onError(e, t) {
+		return (n) => {
+			if (n.message += "\nPlease report this to https://github.com/markedjs/marked.", e) {
+				let e = "<p>An error occurred:</p><pre>" + tg(n.message + "", !0) + "</pre>";
+				return t ? Promise.resolve(e) : e;
+			}
+			if (t) return Promise.reject(n);
+			throw n;
+		};
+	}
+}();
+function X(e, t) {
+	return mg.parse(e, t);
+}
+X.options = X.setOptions = function(e) {
+	return mg.setOptions(e), X.defaults = mg.defaults, mf(X.defaults), X;
+}, X.getDefaults = ff, X.defaults = pf, X.use = function(...e) {
+	return mg.use(...e), X.defaults = mg.defaults, mf(X.defaults), X;
+}, X.walkTokens = function(e, t) {
+	return mg.walkTokens(e, t);
+}, X.parseInline = mg.parseInline, X.Parser = fg, X.parser = fg.parse, X.Renderer = ug, X.TextRenderer = dg, X.Lexer = lg, X.lexer = lg.lex, X.Tokenizer = cg, X.Hooks = pg, X.parse = X, X.options, X.setOptions, X.use, X.walkTokens, X.parseInline, fg.parse, lg.lex, o`
   .ha-md-rich {
     font-size: 0.88rem;
     line-height: 1.52;
@@ -3660,9 +6790,9 @@ o`
     }
     .ha-chat-master-detail {
       display: grid;
-      grid-template-columns: 300px minmax(0, 1fr);
+      grid-template-columns: 320px minmax(0, 1fr);
       min-height: min(68dvh, 720px);
-      height: min(72dvh, 760px);
+      height: min(74dvh, 780px);
       border-radius: 18px;
       overflow: hidden;
       border: 1px solid var(--ha-ui-glass-border);
@@ -3686,6 +6816,9 @@ o`
       border-bottom: 1px solid var(--ha-ui-glass-border);
     }
     .ha-chat-sidebar-search {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
       padding: 8px 10px;
       border-bottom: 1px solid var(--ha-ui-glass-border);
     }
@@ -3699,7 +6832,20 @@ o`
       padding: 7px 10px;
       font: inherit;
       font-size: 0.82rem;
-      outline: none;
+    }
+    .ha-chat-sidebar-search input:focus-visible {
+      outline: 2px solid var(--faserf-focus-ring, Highlight);
+      outline-offset: 2px;
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--ha-ui-glass-border));
+    }
+    .ha-chat-sidebar-filters {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.72rem;
+      color: var(--muted);
     }
     .ha-chat-session-list {
       flex: 1 1 auto;
@@ -3709,46 +6855,152 @@ o`
       padding: 6px;
       gap: 4px;
     }
-    .ha-chat-session-item {
+    .ha-chat-group {
       display: flex;
       flex-direction: column;
       gap: 2px;
+      margin-bottom: 4px;
+    }
+    .ha-chat-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
       width: 100%;
-      text-align: left;
-      padding: 9px 11px;
+      padding: 6px 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .ha-chat-group-head:hover {
+      background: var(--surface-2, rgba(255, 255, 255, 0.04));
+      color: var(--primary-text-color);
+    }
+    .ha-chat-group-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 2px;
+    }
+    .ha-chat-session-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
       border-radius: 12px;
       border: 1px solid transparent;
+      transition: background 140ms ease, border-color 140ms ease;
+    }
+    .ha-chat-session-wrap:hover {
+      background: var(--surface-2, rgba(255, 255, 255, 0.05));
+    }
+    .ha-chat-session-wrap.active {
+      background: color-mix(in srgb, var(--accent) 16%, var(--ha-ui-glass-elevated));
+      border-color: color-mix(in srgb, var(--accent) 34%, var(--ha-ui-glass-border));
+    }
+    .ha-chat-session-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
       background: transparent;
       color: var(--primary-text-color);
       cursor: pointer;
-      transition: background 140ms ease, border-color 140ms ease;
+      font: inherit;
     }
-    .ha-chat-session-item:hover {
-      background: var(--surface-2, rgba(255, 255, 255, 0.05));
+    .ha-chat-avatar {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: color-mix(in srgb, var(--accent) 20%, var(--surface-2));
+      color: var(--primary-text-color);
     }
-    .ha-chat-session-item.active {
-      background: color-mix(in srgb, var(--accent) 16%, var(--ha-ui-glass-elevated));
-      border-color: color-mix(in srgb, var(--accent) 34%, var(--ha-ui-glass-border));
+    .ha-chat-avatar-dot {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--pos, #22c55e);
+      border: 2px solid var(--surface-1, var(--ha-ui-glass-bg));
+    }
+    .ha-chat-session-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1 1 auto;
+      min-width: 0;
     }
     .ha-chat-session-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      min-width: 0;
     }
     .ha-chat-session-title {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .ha-chat-session-sub {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .ha-chat-session-actions {
+      display: none;
+      align-items: center;
+      gap: 2px;
+      padding-right: 4px;
+      flex-shrink: 0;
+    }
+    .ha-chat-session-wrap:hover .ha-chat-session-actions,
+    .ha-chat-session-wrap:focus-within .ha-chat-session-actions,
+    .ha-chat-session-wrap.active .ha-chat-session-actions {
+      display: flex;
+    }
+    .ha-chat-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.74rem;
+      padding: 0;
+    }
+    .ha-chat-mini-btn:hover {
+      background: var(--surface-2, rgba(255, 255, 255, 0.1));
+      color: var(--primary-text-color);
+    }
+    .ha-chat-mini-btn.danger:hover {
+      color: var(--neg);
     }
     .ha-chat-detail {
       display: flex;
@@ -3764,6 +7016,18 @@ o`
       padding: 11px 14px;
       border-bottom: 1px solid var(--ha-ui-glass-border);
       background: var(--ha-ui-glass-elevated);
+      flex-wrap: wrap;
+    }
+    .ha-chat-readonly-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 14px;
+      font-size: 0.76rem;
+      color: var(--warn, #f59e0b);
+      background: color-mix(in srgb, var(--warn, #f59e0b) 10%, transparent);
+      border-bottom: 1px solid var(--ha-ui-glass-border);
     }
     .ha-chat-detail-body {
       flex: 1 1 auto;
@@ -3774,6 +7038,16 @@ o`
     .ha-chat-detail-foot {
       padding: 10px 12px;
       border-top: 1px solid var(--ha-ui-glass-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .ha-chat-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
     }
     .ha-chat-back-btn {
       display: none;
@@ -3782,7 +7056,7 @@ o`
       .ha-chat-master-detail {
         grid-template-columns: 1fr;
         height: calc(100dvh - 180px - env(safe-area-inset-bottom, 0px));
-        min-height: 420px;
+        min-height: 440px;
       }
       .ha-chat-master-detail.show-detail .ha-chat-sidebar {
         display: none;
@@ -3792,6 +7066,9 @@ o`
       }
       .ha-chat-back-btn {
         display: inline-flex;
+      }
+      .ha-chat-session-actions {
+        display: flex;
       }
     }
     .ha-chat-feed {
@@ -3807,14 +7084,14 @@ o`
       height: 100%;
     }
     .ha-chat-msg {
-      max-width: min(88%, 680px);
+      max-width: min(88%, 720px);
       padding: 11px 14px;
       border-radius: 16px;
       border: 1px solid var(--ha-ui-glass-border);
       background: var(--ha-ui-glass-bg);
       backdrop-filter: var(--ha-ui-glass-blur);
       -webkit-backdrop-filter: var(--ha-ui-glass-blur);
-      animation: ha-tab-enter 220ms var(--ha-ui-spring) both;
+      animation: ha-tab-enter 200ms var(--ha-ui-spring) both;
     }
     .ha-chat-msg.user {
       align-self: flex-end;
@@ -3829,7 +7106,7 @@ o`
     .ha-chat-msg.system {
       align-self: center;
       max-width: 100%;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
     .ha-chat-meta {
@@ -3847,6 +7124,20 @@ o`
       text-align: right;
       margin-top: 5px;
       opacity: 0.78;
+    }
+    @keyframes ha-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .ha-stream-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      margin-left: 2px;
+      vertical-align: text-bottom;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: ha-blink 900ms steps(1) infinite;
     }
     .ha-steps-card,
     .ha-tool-group {
@@ -3902,11 +7193,37 @@ o`
       font: inherit;
       font-size: 0.88rem;
       padding: 6px 8px;
-      outline: none;
+    }
+    .ha-chat-input:focus-visible {
+      outline: 2px solid var(--faserf-focus-ring, Highlight);
+      outline-offset: 2px;
+      border-radius: 6px;
     }
   `;
-// node_modules/@faserf/ha-ui/dist/ha-ui/config-view/styles.js
-var ol = o`
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/styles.js
+var hg = o`
+  .ha-cfg-appearance-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    border-radius: var(--faserf-radius-md, 14px);
+    background: var(--ha-ui-glass-bg);
+    border: 1px solid var(--ha-ui-glass-border);
+    backdrop-filter: var(--ha-ui-glass-blur);
+    -webkit-backdrop-filter: var(--ha-ui-glass-blur);
+  }
+  .ha-cfg-appearance-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--primary-text-color);
+  }
   .ha-cfg-field {
     display: flex;
     flex-direction: column;
@@ -3920,9 +7237,14 @@ var ol = o`
     gap: 8px;
   }
   .ha-cfg-label {
-    font-size: 0.81rem;
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--primary-text-color);
+  }
+  .ha-cfg-req {
+    color: var(--neg);
+    margin-left: 3px;
+    font-weight: 700;
   }
   .ha-cfg-info-btn {
     display: inline-flex;
@@ -3988,6 +7310,11 @@ var ol = o`
   .ha-cfg-select:focus,
   .ha-cfg-textarea:focus {
     border-color: var(--accent);
+  }
+  .ha-cfg-input[aria-invalid="true"],
+  .ha-cfg-select[aria-invalid="true"],
+  .ha-cfg-textarea[aria-invalid="true"] {
+    border-color: var(--neg);
   }
   .ha-cfg-toggle-card {
     display: flex;
@@ -4083,7 +7410,7 @@ var ol = o`
   }
   .ha-cfg-menu-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 10px;
   }
   .ha-cfg-menu-card {
@@ -4092,7 +7419,7 @@ var ol = o`
     align-items: flex-start;
     gap: 4px;
     min-height: var(--faserf-tap-min, 44px);
-    padding: 14px;
+    padding: 14px 16px;
     border-radius: 12px;
     border: 1px solid var(--ha-ui-glass-border);
     background: var(--surface-2);
@@ -4100,16 +7427,36 @@ var ol = o`
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: border-color 160ms ease, transform var(--ha-ui-spring-fast);
+    transition: border-color 160ms ease, transform var(--ha-ui-spring-fast), background 160ms ease;
   }
   .ha-cfg-menu-card:hover {
     border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 6%, var(--surface-2));
     transform: translate3d(0, -1px, 0);
   }
   .ha-cfg-err {
     font-size: 0.77rem;
     color: var(--neg);
     margin-top: 2px;
+    font-weight: 500;
+  }
+  .ha-cfg-err-banner {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--neg) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--neg) 35%, transparent);
+    color: var(--neg);
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+  .ha-cfg-saved-banner {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--pos) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--pos) 35%, transparent);
+    color: var(--pos);
+    font-size: 0.82rem;
+    margin-bottom: 12px;
   }
   .ha-cfg-step-head {
     display: flex;
@@ -4117,13 +7464,52 @@ var ol = o`
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--ha-ui-glass-border);
   }
+  .ha-cfg-step-badges {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ha-cfg-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--ha-ui-glass-border);
+  }
+  .ha-cfg-actions-right {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-switch-track,
+    .ha-switch-track::after,
+    .ha-cfg-menu-card,
+    .ha-cfg-pill-opt {
+      transition: none !important;
+    }
+  }
 `;
-// node_modules/@faserf/ha-ui/dist/ha-ui/config-view/api.js
-function sl(e) {
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/api.js
+function gg(e, t) {
+	if (!e) return !1;
+	let n = /* @__PURE__ */ new Set([...Object.keys(e), ...Object.keys(t)]);
+	for (let r of n) {
+		let n = e[r], i = t[r];
+		if (n !== i && JSON.stringify(n ?? null) !== JSON.stringify(i ?? null)) return !0;
+	}
+	return !1;
+}
+function _g(e) {
 	let t = {};
 	for (let n of e?.data_schema ?? []) {
 		let e = n.description?.suggested_value;
@@ -4131,12 +7517,49 @@ function sl(e) {
 	}
 	return t;
 }
-async function cl(e, t, n, r) {
+function e_(e) {
+	return (e?.locale?.language || e?.language || "en").toLowerCase();
+}
+function t_(e, t) {
+	return e === "de" || e === "en" ? e : e_(t).startsWith("de") ? "de" : "en";
+}
+function n_(e, t, n) {
+	if (n) return n[`component.${e}.options.${t}`] || n[`component.${e}.config.${t}`];
+}
+function r_(e, t, n, r = "en") {
+	let i = n_(e, `error.${t}`, n);
+	if (i) return i;
+	let a = {
+		cannot_connect: ["Failed to connect.", "Verbindung fehlgeschlagen."],
+		invalid_auth: ["Invalid authentication credentials.", "Ungültige Zugangsdaten."],
+		unknown: ["Unexpected error occurred.", "Ein unerwarteter Fehler ist aufgetreten."]
+	}[t];
+	return a ? r === "de" ? a[1] : a[0] : t.replace(/_/g, " ");
+}
+function i_(e, t, n, r = "en") {
+	return t ? n_(e, `abort.${t}`, n) || (t === "already_configured" ? r === "de" ? "Dieser Dienst ist bereits eingerichtet." : "This service is already configured." : t.replace(/_/g, " ")) : r === "de" ? "Der Konfigurationsdialog wurde beendet." : "The configuration flow ended.";
+}
+async function a_(e, t) {
+	if (!e.callWS) return {};
+	let n = e_(e) || "en", r = (r) => e.callWS({
+		type: "frontend/get_translations",
+		category: r,
+		integration: t,
+		language: n
+	}).then((e) => e?.resources ?? {}).catch(() => ({})), [i, a] = await Promise.all([r("options"), r("config")]);
+	return {
+		...a,
+		...i
+	};
+}
+async function o_(e, t, n, r) {
 	let i = r?.entries && r.entries.length > 0 ? r.entries : await e.callApi("GET", `config/config_entries/entry?domain=${encodeURIComponent(t)}`);
 	if (!i.length) return {
 		entries: [],
 		flow: null,
 		values: {},
+		initialValues: {},
+		dirty: !1,
 		stepHistory: [],
 		loading: !1
 	};
@@ -4146,141 +7569,145 @@ async function cl(e, t, n, r) {
 		selectedEntryId: a.entry_id,
 		flow: null,
 		values: {},
+		initialValues: {},
+		dirty: !1,
 		stepHistory: [],
 		liveTranslations: r?.liveTranslations ?? {},
 		loading: !1
 	};
-	let o = r?.liveTranslations !== void 0 && Object.keys(r.liveTranslations).length > 0 ? Promise.resolve(r.liveTranslations) : e.callWS ? e.callWS({
-		type: "frontend/get_translations",
-		category: "options",
-		integration: t,
-		language: e.language || "en"
-	}).then((e) => e?.resources ?? {}).catch(() => ({})) : Promise.resolve({}), [s, c] = await Promise.all([e.callApi("POST", "config/config_entries/options/flow", { handler: a.entry_id }), o]);
+	let o = r?.liveTranslations !== void 0 && Object.keys(r.liveTranslations).length > 0 ? Promise.resolve(r.liveTranslations) : a_(e, t), [s, c] = await Promise.all([e.callApi("POST", "config/config_entries/options/flow", { handler: a.entry_id }), o]), l = _g(s);
 	return {
 		entries: i,
 		selectedEntryId: a.entry_id,
 		flow: s,
 		stepHistory: s.step_id ? [s.step_id] : [],
-		values: sl(s),
+		values: { ...l },
+		initialValues: l,
+		dirty: !1,
 		liveTranslations: c,
 		loading: !1,
 		error: ""
 	};
 }
-async function ll(e, t, n, r) {
-	let i = r ? ul(r, n) : n;
+async function s_(e, t, n, r) {
+	let i = r ? c_(r, n) : n;
 	return e.callApi("POST", `config/config_entries/options/flow/${t}`, i);
 }
-function ul(e, t) {
+function c_(e, t) {
 	let n = {}, r = new Map(e.map((e) => [e.name, e]));
 	for (let [e, i] of Object.entries(t)) (!r.get(e)?.optional || i !== "" && i != null) && (n[e] = i);
 	return n;
 }
-async function dl(e, t) {
+async function l_(e, t) {
 	await e.callApi("POST", `config/config_entries/entry/${encodeURIComponent(t)}/reload`);
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/config-view/fields.js
-function eu(e) {
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/fields.js
+function u_(e) {
 	return e.replace(/_/g, " ").replace(/\b\w/g, (e) => e.toUpperCase());
 }
-function tu(e, t, n, r, i) {
-	let a = t ? n?.fieldDocs?.steps?.[t] : void 0, o = r && t ? i?.[`component.${r}.options.step.${t}.data.${e}`] : void 0, s = r && t ? i?.[`component.${r}.options.step.${t}.data_description.${e}`] : void 0;
+function d_(e, t, n, r, i) {
+	let a = t ? n?.fieldDocs?.steps?.[t] : void 0, o = r && t ? i?.[`component.${r}.options.step.${t}.data.${e}`] || i?.[`component.${r}.config.step.${t}.data.${e}`] : void 0, s = r && t ? i?.[`component.${r}.options.step.${t}.data_description.${e}`] || i?.[`component.${r}.config.step.${t}.data_description.${e}`] : void 0;
 	return {
-		label: o || a?.data?.[e] || n?.fieldDocs?.flatLabels?.[e] || eu(e),
+		label: o || a?.data?.[e] || n?.fieldDocs?.flatLabels?.[e] || u_(e),
 		description: s || a?.dataDescriptions?.[e] || n?.fieldDocs?.flatDescriptions?.[e] || void 0
 	};
 }
-function nu(e, t, n, r) {
-	if (!n) return S;
-	let i = r?.meta, a = [`Type: ${e.type || "custom"}`];
-	e.default !== void 0 && e.default !== "" && a.push(`Default: ${String(e.default)}`);
-	let o = e.selector?.number?.min ?? e.valueMin, s = e.selector?.number?.max ?? e.valueMax;
-	return (o !== void 0 || s !== void 0) && a.push(`Range: ${o ?? "—"} .. ${s ?? "—"}`), b`
+function f_(e, t, n, r, i) {
+	if (!n) return D;
+	let a = r === "de", o = i?.meta, s = [`${a ? "Typ" : "Type"}: ${e.type || "custom"}`];
+	e.default !== void 0 && e.default !== "" && s.push(`${a ? "Standard" : "Default"}: ${String(e.default)}`);
+	let c = e.selector?.number?.min ?? e.valueMin, l = e.selector?.number?.max ?? e.valueMax;
+	return (c !== void 0 || l !== void 0) && s.push(`${a ? "Bereich" : "Range"}: ${c ?? "—"} .. ${l ?? "—"}`), T`
     <div class="ha-cfg-info-box">
-      <div>${t || "No detailed inline description configured for this setting."}</div>
-      <div style="font-size:0.72rem;color:var(--muted);margin-top:5px">${a.join(" • ")}</div>
+      <div>${t || (a ? "Keine detaillierte Beschreibung für diese Einstellung hinterlegt." : "No detailed inline description configured for this setting.")}</div>
+      <div style="font-size:0.72rem;color:var(--muted);margin-top:5px">${s.join(" • ")}</div>
       <div class="ha-cfg-info-links">
-        ${r?.onOpenReadme && i?.readmeConfigSectionId ? b`
+        ${i?.onOpenReadme && o?.readmeConfigSectionId ? T`
               <button
                 type="button"
                 class="ha-ui-btn"
                 style="padding:4px 10px;font-size:0.74rem;min-height:var(--faserf-tap-min,44px)"
-                @click=${() => r.onOpenReadme?.(i.readmeConfigSectionId)}
+                @click=${() => i.onOpenReadme?.(o.readmeConfigSectionId)}
               >
-                Open README & Config
+                ${a ? "README & Konfig öffnen" : "Open README & Config"}
               </button>
-            ` : S}
-        ${i?.documentation ? b`
+            ` : D}
+        ${o?.documentation ? T`
               <a
                 class="ha-ui-btn"
                 style="padding:4px 10px;font-size:0.74rem;min-height:var(--faserf-tap-min,44px)"
-                href=${i.documentation}
+                href=${o.documentation}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 GitHub Docs ↗
               </a>
-            ` : S}
+            ` : D}
       </div>
     </div>
   `;
 }
-function ru(e, t, n, r, i, a, o) {
-	let { label: s, description: c } = tu(e.name, r, o?.meta, o?.meta?.domain, n.liveTranslations), l = !!n.openInfoKeys?.[e.name], u = function(e, t, n) {
-		return n ? b`
+function p_(e, t, n, r) {
+	if (!r) return D;
+	let i = n === "de" ? "Details & Dokumentation anzeigen" : "Show setting details & documentation";
+	return T`
     <button
       type="button"
       class="ha-cfg-info-btn ${t ? "active" : ""}"
-      title="Show setting details & documentation"
-      aria-label="Show setting details & documentation"
+      title=${i}
+      aria-label=${i}
       aria-expanded=${t ? "true" : "false"}
       @click=${(t) => {
-			t.preventDefault(), t.stopPropagation(), n(e);
-		}}
+		t.preventDefault(), t.stopPropagation(), r(e);
+	}}
     >
       i
     </button>
-  ` : S;
-	}(e.name, l, o?.onToggleInfo), d = nu(e, c, l, o), f = i ? b`<div class="ha-cfg-err">${i}</div>` : S;
-	if (e.type === "boolean" || e.selector?.boolean !== void 0) return b`
+  `;
+}
+function m_(e, t) {
+	return T`<span class="ha-cfg-label">${e}${t.required === !0 && !t.optional ? T`<span class="ha-cfg-req" aria-hidden="true">*</span>` : D}</span>`;
+}
+function h_(e, t, n, r, i, a, o) {
+	let s = o?.meta?.domain ?? "", c = t_(o?.locale, o?.hass), l = c === "de", { label: u, description: d } = d_(e.name, r, o?.meta, s, n.liveTranslations), f = !!n.openInfoKeys?.[e.name], p = p_(e.name, f, c, o?.onToggleInfo), m = f_(e, d, f, c, o), h = i ? r_(s, i, n.liveTranslations, c) : void 0, g = h ? T`<div class="ha-cfg-err" role="alert">${h}</div>` : D, _ = h ? "true" : "false";
+	if (e.type === "boolean" || e.selector?.boolean !== void 0) return T`
       <div class="ha-cfg-toggle-card">
         <div class="ha-cfg-toggle-top">
           <div style="display:flex;align-items:center;gap:8px;min-width:0">
-            <span class="ha-cfg-label">${s}</span>
-            ${u}
+            ${m_(u, e)}
+            ${p}
           </div>
           <label class="ha-switch">
             <input
               type="checkbox"
               .checked=${!!t}
+              aria-label=${u}
               @change=${(t) => a(e.name, t.target.checked)}
             />
             <span class="ha-switch-track"></span>
           </label>
         </div>
-        ${d}
-        ${f}
+        ${m}
+        ${g}
       </div>
     `;
-	let p = e.selector?.select, m = e.options ?? p?.options;
-	if (m) {
-		let n = Array.isArray(m) ? m.map((e) => Array.isArray(e) ? [String(e[0]), String(e[1])] : e && typeof e == "object" && "value" in e ? [String(e.value), String(e.label ?? e.value)] : [String(e), String(e)]) : Object.entries(m).map(([e, t]) => [e, String(t)]);
-		if (p?.multiple) {
+	let ee = e.selector?.select, v = e.options ?? ee?.options;
+	if (v) {
+		let n = Array.isArray(v) ? v.map((e) => Array.isArray(e) ? [String(e[0]), String(e[1])] : e && typeof e == "object" && "value" in e ? [String(e.value), String(e.label ?? e.value)] : [String(e), String(e)]) : Object.entries(v).map(([e, t]) => [e, String(t)]);
+		if (ee?.multiple) {
 			let r = Array.isArray(t) ? t.map(String) : [];
-			return b`
+			return T`
         <div class="ha-cfg-field">
-          <div class="ha-cfg-label-row">
-            <label class="ha-cfg-label">${s}</label>
-            ${u}
-          </div>
-          ${d}
+          <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+          ${m}
           <div class="ha-cfg-pills">
             ${n.map(([t, n]) => {
 				let i = r.includes(t);
-				return b`
+				return T`
                 <button
                   type="button"
                   class="ha-cfg-pill-opt ${i ? "active" : ""}"
+                  aria-pressed=${i ? "true" : "false"}
                   @click=${() => {
 					let n = i ? r.filter((e) => e !== t) : [...r, t];
 					a(e.name, n);
@@ -4291,103 +7718,95 @@ function ru(e, t, n, r, i, a, o) {
               `;
 			})}
           </div>
-          ${f}
+          ${g}
         </div>
       `;
 		}
 		if (n.length > 0 && n.length <= 4) {
 			let r = String(t ?? "");
-			return b`
+			return T`
         <div class="ha-cfg-field">
-          <div class="ha-cfg-label-row">
-            <label class="ha-cfg-label">${s}</label>
-            ${u}
-          </div>
-          ${d}
+          <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+          ${m}
           <div class="ha-cfg-pills">
-            ${n.map(([t, n]) => b`
+            ${n.map(([t, n]) => T`
                 <button
                   type="button"
                   class="ha-cfg-pill-opt ${r === t ? "active" : ""}"
+                  aria-pressed=${r === t ? "true" : "false"}
                   @click=${() => a(e.name, t)}
                 >
                   ${n}
                 </button>
               `)}
           </div>
-          ${f}
+          ${g}
         </div>
       `;
 		}
-		return b`
+		return T`
       <div class="ha-cfg-field">
-        <div class="ha-cfg-label-row">
-          <label class="ha-cfg-label">${s}</label>
-          ${u}
-        </div>
-        ${d}
+        <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+        ${m}
         <select
           class="ha-cfg-select"
+          aria-invalid=${_}
           .value=${String(t ?? "")}
           @change=${(t) => a(e.name, t.target.value)}
         >
-          ${n.map(([e, n]) => b`<option value=${e} ?selected=${String(t ?? "") === e}>${n}</option>`)}
+          ${n.map(([e, n]) => T`<option value=${e} ?selected=${String(t ?? "") === e}>${n}</option>`)}
         </select>
-        ${f}
+        ${g}
       </div>
     `;
 	}
 	if (e.selector?.entity !== void 0 && o?.hass?.states) {
 		let n = e.selector.entity?.domain, r = Array.isArray(n) ? n.map(String) : n ? [String(n)] : null, i = Object.keys(o.hass.states).filter((e) => !r || r.some((t) => e.startsWith(`${t}.`))).sort();
-		return b`
+		return T`
       <div class="ha-cfg-field">
-        <div class="ha-cfg-label-row">
-          <label class="ha-cfg-label">${s}</label>
-          ${u}
-        </div>
-        ${d}
+        <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+        ${m}
         <select
           class="ha-cfg-select"
+          aria-invalid=${_}
           .value=${String(t ?? "")}
           @change=${(t) => a(e.name, t.target.value)}
         >
-          <option value="">— Select Entity —</option>
+          <option value="">${l ? "— Entität wählen —" : "— Select Entity —"}</option>
           ${i.map((e) => {
 			let n = o.hass?.states?.[e]?.attributes?.friendly_name;
-			return b`<option value=${e} ?selected=${String(t ?? "") === e}>${n ? `${n} (${e})` : e}</option>`;
+			return T`<option value=${e} ?selected=${String(t ?? "") === e}>${n ? `${n} (${e})` : e}</option>`;
 		})}
         </select>
-        ${f}
+        ${g}
       </div>
     `;
 	}
-	let h = e.selector?.number;
-	if (e.type === "integer" || e.type === "float" || h) {
-		let n = h?.min ?? e.valueMin, r = h?.max ?? e.valueMax, i = h?.step ?? (e.type === "float" ? .1 : 1), o = h?.unit_of_measurement, c = n !== void 0 && r !== void 0 && r > n, l = Number(t ?? n ?? 0);
-		return b`
+	let y = e.selector?.number;
+	if (e.type === "integer" || e.type === "float" || y) {
+		let n = y?.min ?? e.valueMin, r = y?.max ?? e.valueMax, i = y?.step ?? (e.type === "float" ? .1 : 1), o = y?.unit_of_measurement, s = n !== void 0 && r !== void 0 && r > n, c = Number(t ?? n ?? 0);
+		return T`
       <div class="ha-cfg-field">
-        <div class="ha-cfg-label-row">
-          <label class="ha-cfg-label">${s}${o ? ` (${o})` : ""}</label>
-          ${u}
-        </div>
-        ${d}
+        <div class="ha-cfg-label-row">${m_(`${u}${o ? ` (${o})` : ""}`, e)}${p}</div>
+        ${m}
         <div class="ha-cfg-range-row">
-          ${c ? b`
+          ${s ? T`
                 <input
                   type="range"
                   min=${n}
                   max=${r}
                   step=${i}
-                  .value=${String(l)}
+                  .value=${String(c)}
                   @input=${(t) => a(e.name, Number(t.target.value))}
                 />
-              ` : S}
+              ` : D}
           <input
             class="ha-cfg-input"
-            style=${c ? "max-width:110px" : ""}
+            aria-invalid=${_}
+            style=${s ? "max-width:110px" : ""}
             type="number"
-            min=${n ?? S}
-            max=${r ?? S}
+            min=${n ?? D}
+            max=${r ?? D}
             step=${i}
             .value=${String(t ?? "")}
             @input=${(t) => {
@@ -4396,219 +7815,304 @@ function ru(e, t, n, r, i, a, o) {
 		}}
           />
         </div>
-        ${f}
+        ${g}
       </div>
     `;
 	}
-	if (e.selector?.object !== void 0) return b`
+	if (e.selector?.object !== void 0) {
+		let n = typeof t == "string" ? t : JSON.stringify(t ?? {}, null, 2), r = !1;
+		if (typeof t == "string" && t.trim()) try {
+			JSON.parse(t);
+		} catch {
+			r = !0;
+		}
+		return T`
       <div class="ha-cfg-field">
-        <div class="ha-cfg-label-row">
-          <label class="ha-cfg-label">${s}</label>
-          ${u}
-        </div>
-        ${d}
+        <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+        ${m}
         <textarea
           class="ha-cfg-textarea"
+          aria-invalid=${r || h ? "true" : "false"}
           rows="4"
-          .value=${typeof t == "string" ? t : JSON.stringify(t ?? {}, null, 2)}
+          .value=${n}
           @change=${(t) => {
-		let n = t.target.value;
-		try {
-			a(e.name, JSON.parse(n));
-		} catch {
-			a(e.name, n);
-		}
-	}}
+			let n = t.target.value;
+			try {
+				a(e.name, JSON.parse(n));
+			} catch {
+				a(e.name, n);
+			}
+		}}
         ></textarea>
-        ${f}
+        ${r ? T`<div class="ha-cfg-err" role="alert">${l ? "Ungültiges JSON-Format." : "Invalid JSON syntax."}</div>` : D}
+        ${g}
       </div>
     `;
-	if (e.selector?.text?.multiline) return b`
+	}
+	if (e.selector?.text?.multiline) return T`
       <div class="ha-cfg-field">
-        <div class="ha-cfg-label-row">
-          <label class="ha-cfg-label">${s}</label>
-          ${u}
-        </div>
-        ${d}
+        <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+        ${m}
         <textarea
           class="ha-cfg-textarea"
+          aria-invalid=${_}
           rows="3"
           .value=${String(t ?? "")}
           @input=${(t) => a(e.name, t.target.value)}
         ></textarea>
-        ${f}
+        ${g}
       </div>
     `;
-	let ee = e.selector?.text?.type === "password" || /token|password|secret|api_key|passphrase/i.test(e.name), te = !!n.revealedSecrets?.[e.name];
-	return b`
-    <div class="ha-cfg-field">
-      <div class="ha-cfg-label-row">
-        <label class="ha-cfg-label">${s}</label>
-        ${u}
-      </div>
-      ${d}
-      <div style="display:flex;gap:6px;align-items:center">
+	if (e.selector?.time !== void 0) return T`
+      <div class="ha-cfg-field">
+        <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+        ${m}
         <input
           class="ha-cfg-input"
-          type=${ee && !te ? "password" : "text"}
+          aria-invalid=${_}
+          type="time"
           .value=${String(t ?? "")}
           @input=${(t) => a(e.name, t.target.value)}
         />
-        ${ee && o?.onToggleSecret ? b`
+        ${g}
+      </div>
+    `;
+	if (e.selector?.date !== void 0) return T`
+      <div class="ha-cfg-field">
+        <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+        ${m}
+        <input
+          class="ha-cfg-input"
+          aria-invalid=${_}
+          type="date"
+          .value=${String(t ?? "")}
+          @input=${(t) => a(e.name, t.target.value)}
+        />
+        ${g}
+      </div>
+    `;
+	let b = e.selector?.text?.type, te = b === "password" || /token|password|secret|api_key|passphrase/i.test(e.name), x = !!n.revealedSecrets?.[e.name], S = te && !x ? "password" : b === "url" || b === "email" ? b : "text";
+	return T`
+    <div class="ha-cfg-field">
+      <div class="ha-cfg-label-row">${m_(u, e)}${p}</div>
+      ${m}
+      <div style="display:flex;gap:6px;align-items:center">
+        <input
+          class="ha-cfg-input"
+          aria-invalid=${_}
+          type=${S}
+          autocomplete=${te ? "new-password" : "off"}
+          .value=${String(t ?? "")}
+          @input=${(t) => a(e.name, t.target.value)}
+        />
+        ${te && o?.onToggleSecret ? T`
               <button
                 type="button"
                 class="ha-ui-btn"
-                style="min-height:var(--faserf-tap-min,44px);padding:8px 12px;font-size:0.76rem"
+                style="min-height:var(--faserf-tap-min,44px);padding:8px 12px;font-size:0.76rem;flex-shrink:0"
                 @click=${() => o.onToggleSecret?.(e.name)}
               >
-                ${te ? "Hide" : "Show"}
+                ${x ? l ? "Verbergen" : "Hide" : l ? "Anzeigen" : "Show"}
               </button>
-            ` : S}
+            ` : D}
       </div>
-      ${f}
+      ${g}
     </div>
   `;
 }
-function iu(e, t, n, r, i, a, o) {
-	let s = si(a), c = a ? b`
-        <div class="ha-glass-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-            <div>
-              <div class="ha-hero-eyebrow">Appearance (This Device)</div>
-              <div style="font-size:0.82rem;color:var(--muted);margin-top:2px">Choose your preferred color theme.</div>
-            </div>
-            <faserf-theme-switch
-              .theme=${s.theme}
-              .oled=${s.oled}
-              @change=${(e) => {
-		j(e.detail.theme, e.detail.oled, {
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/config-view/view.js
+function g_(e, t, n, r, i, a, o) {
+	let s = a === "de", c = t.menu_options ?? [], l = Array.isArray(c) ? c.map((e) => [e, u_(e)]) : Object.entries(c).map(([e, t]) => [e, String(t)]);
+	return T`
+    <div class="ha-cfg-step-head">
+      <div>
+        <strong style="font-size:0.96rem">${r}</strong>
+        ${i ? T`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${i}</div>` : D}
+      </div>
+      ${L(s ? "Aktion wählen" : "Choose Action", "accent")}
+    </div>
+    <div class="ha-cfg-menu-grid">
+      ${l.map(([r, i]) => {
+		let a = function(e, t, n, r, i) {
+			return {
+				label: t && n_(e, `step.${t}.menu_options.${n}`, i) || r,
+				description: t ? n_(e, `step.${t}.menu_option_descriptions.${n}`, i) : void 0
+			};
+		}(e, t.step_id, r, i, n.liveTranslations);
+		return T`
+          <button
+            type="button"
+            class="ha-cfg-menu-card"
+            @click=${() => o?.onSelectMenu?.(r)}
+          >
+            <strong style="font-size:0.9rem">${a.label}</strong>
+            <span style="font-size:0.76rem;color:var(--muted)">
+              ${a.description || (s ? `${a.label} öffnen →` : `Open ${a.label} step →`)}
+            </span>
+          </button>
+        `;
+	})}
+    </div>
+    ${(n.stepHistory?.length ?? 0) > 1 && o?.onBackStep ? T`
+          <div class="ha-cfg-actions">
+            <button type="button" class="ha-ui-btn" @click=${o.onBackStep}>
+              ← ${s ? "Zurück" : "Back"}
+            </button>
+          </div>
+        ` : D}
+  `;
+}
+function __(e, t, n, r, i, a, o) {
+	let s = t_(o?.locale, o?.hass), c = s === "de", l = (e) => {
+		o?.onNavigateHa ? o.onNavigateHa(e) : to(e);
+	}, u = er(a), d = a ? T`
+        <div class="ha-cfg-appearance-bar">
+          <div class="ha-cfg-appearance-meta">
+            <span>${c ? "Darstellung (dieses Gerät)" : "Appearance (this device)"}</span>
+          </div>
+          <faserf-theme-switch
+            .theme=${u.theme}
+            .oled=${u.oled}
+            @change=${(e) => {
+		N(e.detail.theme, e.detail.oled, {
 			root: a,
 			persist: !0
 		}), a.requestUpdate?.();
 	}}
-            ></faserf-theme-switch>
-          </div>
+          ></faserf-theme-switch>
         </div>
-      ` : S;
-	if (t.loading) return b`${c}${uc(4, 54)}`;
-	let l = t.entries ?? [];
-	if (!l.length) return b`${c}${q({
-		title: "No Config Entries Found",
-		subtitle: `Configure ${e} in Home Assistant Settings -> Devices & Services.`,
-		actionLabel: "Open HA Integrations",
-		onAction: () => window.parent?.location?.assign("/config/integrations")
+      ` : D;
+	if (t.loading) return T`${d}${ts(4, 54)}`;
+	let f = t.entries ?? [];
+	if (!f.length) return T`${d}${ns({
+		title: c ? "Keine Konfigurationseinträge gefunden" : "No Config Entries Found",
+		subtitle: c ? `Richte ${e} unter Einstellungen → Geräte & Dienste ein.` : `Configure ${e} in Home Assistant Settings → Devices & Services.`,
+		actionLabel: c ? "HA-Integrationen öffnen" : "Open HA Integrations",
+		onAction: () => l(so(e))
 	})}`;
-	let u = l.find((e) => e.entry_id === t.selectedEntryId) ?? l[0], d = t.flow, f = d?.data_schema ?? [], p = d?.step_id ? o?.meta?.fieldDocs?.steps?.[d.step_id] : void 0, m = p?.title || (d?.step_id ? eu(d.step_id) : "Options");
-	return b`
+	let p = f.find((e) => e.entry_id === t.selectedEntryId) ?? f[0], m = so(e, p.entry_id), h = t.flow, g = h?.data_schema ?? [], _ = h?.step_id ? o?.meta?.fieldDocs?.steps?.[h.step_id] : void 0, ee = function(e, t, n, r) {
+		return t ? {
+			title: n_(e, `step.${t}.title`, n) || r?.title,
+			description: n_(e, `step.${t}.description`, n) || r?.description
+		} : r ?? {};
+	}(e, h?.step_id, t.liveTranslations, _), v = ee.title || (h?.step_id ? u_(h.step_id) : c ? "Optionen" : "Options"), y = p.state === "loaded" ? c ? "Geladen" : "Loaded" : p.state === "setup_retry" ? c ? "Wiederholen" : "Retrying" : p.state, b = (t.stepHistory?.length ?? 0) > 1 && !!o?.onBackStep, te = typeof window < "u" ? `${window.location.origin}${window.location.pathname}?tab=settings&config_entry=${encodeURIComponent(p.entry_id)}` : `?tab=settings&config_entry=${encodeURIComponent(p.entry_id)}`;
+	return T`
     <div class="ha-tab-enter">
-      ${c}
-      ${cc({
-		eyebrow: "Integration Settings",
-		value: u.title || e,
-		subtitle: `Entry state: ${u.state}${d?.step_id ? ` • Step: ${m}` : ""}`,
-		badge: K(u.state === "loaded" ? "Loaded" : u.state, u.state === "loaded" ? "pos" : "warn"),
-		actions: b`
-          ${o?.onReloadEntry ? b`
+      ${d}
+      ${_o({
+		eyebrow: c ? `Integrationseinstellungen • ${e}` : `Integration Settings • ${e}`,
+		value: p.title || e,
+		subtitle: `${c ? "Status" : "Entry state"}: ${y}${h?.step_id ? ` • ${c ? "Schritt" : "Step"}: ${v}` : ""}`,
+		badge: L(y, p.state === "loaded" ? "pos" : "warn"),
+		actions: T`
+          ${o?.onReloadEntry ? T`
                 <button
+                  type="button"
                   class="ha-ui-btn"
                   ?disabled=${t.reloadingEntry}
-                  @click=${() => o.onReloadEntry?.(u.entry_id)}
+                  @click=${() => o.onReloadEntry?.(p.entry_id)}
                 >
-                  ${t.reloadingEntry ? "Reloading..." : "Reload Entry"}
+                  ${t.reloadingEntry ? c ? "Lädt neu…" : "Reloading…" : c ? "Neu laden" : "Reload Entry"}
                 </button>
-              ` : S}
-          <a class="ha-ui-btn" href=${`/config/integrations/integration/${e}`} target="_top">
-            HA Settings ↗
-          </a>
+              ` : D}
+          ${o?.onCopyDeepLink ? T`
+                <button
+                  type="button"
+                  class="ha-ui-btn"
+                  title=${c ? "Direktlink zu diesen Einstellungen kopieren" : "Copy direct link to these settings"}
+                  @click=${() => o.onCopyDeepLink?.(te)}
+                >
+                  ${c ? "Link" : "Copy Link"}
+                </button>
+              ` : D}
+          ${o?.standalone ? D : T`
+                <a
+                  class="ha-ui-btn"
+                  href=${m}
+                  target="_top"
+                  @click=${(e) => {
+			o?.onNavigateHa && (e.preventDefault(), l(m));
+		}}
+                >
+                  ${c ? "HA-Einstellungen ↗" : "HA Settings ↗"}
+                </a>
+              `}
         `
 	})}
 
-      ${l.length > 1 ? b`
+      ${f.length > 1 ? T`
             <div class="ha-glass-card">
-              <label class="ha-cfg-label" for="ha-cfg-entry">Config Entry</label>
+              <label class="ha-cfg-label" for="ha-cfg-entry">${c ? "Konfigurationseintrag" : "Config Entry"}</label>
               <select
                 id="ha-cfg-entry"
                 class="ha-cfg-select"
                 style="margin-top:6px"
-                .value=${u.entry_id}
+                .value=${p.entry_id}
                 @change=${(e) => i(e.target.value)}
               >
-                ${l.map((e) => b`<option value=${e.entry_id}>${e.title}</option>`)}
+                ${f.map((e) => T`<option value=${e.entry_id}>${e.title}</option>`)}
               </select>
             </div>
-          ` : S}
+          ` : D}
 
       <div class="ha-glass-card">
-        ${d?.type === "create_entry" ? q({
-		title: "Settings Saved",
-		subtitle: "Your configuration changes have been applied.",
-		actionLabel: "Re-open Options",
-		onAction: () => i(u.entry_id)
-	}) : d?.type === "show_progress" ? q({
-		title: "Operation In Progress",
-		subtitle: d.progress_action ? `Step: ${eu(d.progress_action)}` : "Home Assistant is applying this configuration step...",
-		actionLabel: "Check Progress",
-		onAction: () => i(u.entry_id)
-	}) : d?.type === "abort" ? q({
-		title: "Options Flow Aborted",
-		subtitle: d.reason ? `Reason: ${d.reason}` : "The configuration flow ended.",
-		actionLabel: "Restart Flow",
-		onAction: () => i(u.entry_id)
-	}) : d?.type === "menu" && d.menu_options ? function(e, t, n, r) {
-		let i = e.menu_options ?? [], a = Array.isArray(i) ? i.map((e) => [e, eu(e)]) : Object.entries(i).map(([e, t]) => [e, String(t)]);
-		return b`
-    <div class="ha-cfg-step-head">
-      <div>
-        <strong style="font-size:0.96rem">${t}</strong>
-        ${n ? b`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${n}</div>` : S}
-      </div>
-      ${K("Choose Action", "accent")}
-    </div>
-    <div class="ha-cfg-menu-grid">
-      ${a.map(([e, t]) => b`
-          <button
-            type="button"
-            class="ha-cfg-menu-card"
-            @click=${() => r?.onSelectMenu?.(e)}
-          >
-            <strong style="font-size:0.9rem">${t}</strong>
-            <span style="font-size:0.75rem;color:var(--muted)">Open ${t} step →</span>
-          </button>
-        `)}
-    </div>
-  `;
-	}(d, m, p?.description, o) : f.length ? b`
-                    <div class="ha-cfg-step-head">
-                      <div>
-                        <strong style="font-size:0.96rem">${m}</strong>
-                        ${p?.description ? b`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${p.description}</div>` : S}
+        ${h?.type === "create_entry" ? ns({
+		title: c ? "Einstellungen gespeichert" : "Settings Saved",
+		subtitle: c ? "Deine Konfigurationsänderungen wurden übernommen." : "Your configuration changes have been applied.",
+		actionLabel: c ? "Optionen erneut öffnen" : "Re-open Options",
+		onAction: () => i(p.entry_id)
+	}) : h?.type === "show_progress" ? ns({
+		title: c ? "Vorgang läuft…" : "Operation In Progress",
+		subtitle: h.progress_action ? `${c ? "Schritt" : "Step"}: ${u_(h.progress_action)}` : c ? "Home Assistant wendet diese Einstellung gerade an…" : "Home Assistant is applying this configuration step…",
+		actionLabel: c ? "Fortschritt prüfen" : "Check Progress",
+		onAction: () => i(p.entry_id)
+	}) : h?.type === "abort" ? ns({
+		title: c ? "Dialog abgebrochen" : "Options Flow Aborted",
+		subtitle: i_(e, h.reason, t.liveTranslations, s),
+		actionLabel: c ? "Neu starten" : "Restart Flow",
+		onAction: () => i(p.entry_id)
+	}) : h?.type === "menu" && h.menu_options ? g_(e, h, t, v, ee.description, s, o) : g.length ? T`
+                      <div class="ha-cfg-step-head">
+                        <div>
+                          <strong style="font-size:0.96rem">${v}</strong>
+                          ${ee.description ? T`<div style="font-size:0.8rem;color:var(--muted);margin-top:2px">${ee.description}</div>` : D}
+                        </div>
+                        <div class="ha-cfg-step-badges">
+                          ${t.dirty ? L(c ? "Ungespeichert" : "Unsaved", "warn") : D}
+                          ${(t.stepHistory?.length ?? 0) > 1 ? L(`${c ? "Schritt" : "Step"} ${t.stepHistory?.length}`, "accent") : D}
+                        </div>
                       </div>
-                      ${(t.stepHistory?.length ?? 0) > 1 ? K(`Step ${t.stepHistory?.length}`, "accent") : S}
-                    </div>
-                    ${d?.errors?.base ? b`<div class="ha-cfg-err" style="margin-bottom:10px">${d.errors.base}</div>` : S}
-                    ${f.map((e) => ru(e, t.values[e.name], t, d?.step_id, d?.errors?.[e.name], n, o))}
-                    ${t.error ? b`<div class="ha-cfg-err" style="margin-bottom:10px">${t.error}</div>` : S}
-                    ${t.savedMsg ? b`<div style="color:var(--pos);font-size:0.84rem;margin-bottom:10px">${t.savedMsg}</div>` : S}
-                    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px">
-                      <button class="ha-ui-btn" ?disabled=${t.saving} @click=${() => i(u.entry_id)}>
-                        Reset
-                      </button>
-                      <button class="ha-ui-btn primary" ?disabled=${t.saving} @click=${r}>
-                        ${t.saving ? "Applying..." : "Save & Continue"}
-                      </button>
-                    </div>
-                  ` : q({
-		title: "No Inline Options Available",
-		subtitle: "This integration uses entity-based or zero-config settings.",
-		actionLabel: "Open in HA Settings",
-		onAction: () => window.parent?.location?.assign(`/config/integrations/integration/${e}`)
+                      ${h?.errors?.base ? T`<div class="ha-cfg-err-banner" role="alert">${r_(e, h.errors.base, t.liveTranslations, s)}</div>` : D}
+                      ${g.map((e) => h_(e, t.values[e.name], t, h?.step_id, h?.errors?.[e.name], n, o))}
+                      ${t.error ? T`<div class="ha-cfg-err-banner" role="alert">${t.error}</div>` : D}
+                      ${t.savedMsg ? T`<div class="ha-cfg-saved-banner">${t.savedMsg}</div>` : D}
+                      <div class="ha-cfg-actions">
+                        ${b ? T`
+                              <button type="button" class="ha-ui-btn" ?disabled=${t.saving} @click=${o.onBackStep}>
+                                ← ${c ? "Zurück" : "Back"}
+                              </button>
+                            ` : D}
+                        <div class="ha-cfg-actions-right">
+                          <button type="button" class="ha-ui-btn" ?disabled=${t.saving} @click=${() => i(p.entry_id)}>
+                            ${c ? "Zurücksetzen" : "Reset"}
+                          </button>
+                          <button type="button" class="ha-ui-btn primary" ?disabled=${t.saving} @click=${r}>
+                            ${t.saving ? c ? "Speichert…" : "Applying…" : c ? "Speichern & weiter" : "Save & Continue"}
+                          </button>
+                        </div>
+                      </div>
+                    ` : ns({
+		title: c ? "Keine Inline-Optionen verfügbar" : "No Inline Options Available",
+		subtitle: c ? "Diese Integration nutzt entitätsbasierte oder Zero-Config-Einstellungen." : "This integration uses entity-based or zero-config settings.",
+		actionLabel: c ? "In HA-Einstellungen öffnen" : "Open in HA Settings",
+		onAction: () => l(m)
 	})}
       </div>
     </div>
   `;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/controls.js
-var au = o`
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/controls.js
+var e1 = o`
   .ha-filter-bar {
     display: flex;
     flex-direction: column;
@@ -4628,19 +8132,20 @@ var au = o`
   }
   .ha-search-input {
     width: 100%;
+    min-height: var(--faserf-tap-min, 44px);
     padding: 9px 12px 9px 34px;
-    border-radius: 12px;
-    border: 1px solid var(--ha-ui-glass-border);
-    background: var(--ha-ui-glass-bg);
-    color: var(--primary-text-color);
+    border-radius: var(--faserf-radius-sm, 10px);
+    border: 1px solid var(--faserf-border, var(--border));
+    background: var(--faserf-surface, var(--surface));
+    color: var(--faserf-text, var(--primary-text-color));
     font: inherit;
     font-size: 0.86rem;
-    outline: none;
     transition: border-color 150ms ease, box-shadow 150ms ease;
   }
-  .ha-search-input:focus {
-    border-color: var(--accent);
-    box-shadow: var(--ha-ui-focus-ring);
+  .ha-search-input:focus-visible {
+    border-color: var(--faserf-accent, var(--accent));
+    outline: 2px solid var(--faserf-focus-ring, var(--accent));
+    outline-offset: 2px;
   }
   .ha-search-icon {
     position: absolute;
@@ -4662,22 +8167,25 @@ var au = o`
     display: none;
   }
   .ha-chip {
-    border: 1px solid var(--ha-ui-glass-border);
-    background: var(--ha-ui-glass-bg);
-    color: var(--muted);
+    border: 1px solid var(--faserf-border, var(--border));
+    background: var(--faserf-surface, var(--surface));
+    color: var(--faserf-text-muted, var(--muted));
     border-radius: 999px;
-    padding: 5px 12px;
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 6px 14px;
     font: inherit;
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
     transition: all 160ms var(--ha-ui-spring);
   }
   .ha-chip.active {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: var(--accent);
-    border-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    background: var(--faserf-accent-soft, color-mix(in oklch, var(--accent) 16%, transparent));
+    color: var(--faserf-accent-text, var(--accent));
+    border-color: color-mix(in oklch, var(--faserf-accent, var(--accent)) 45%, transparent);
   }
   .ha-seg {
     display: inline-flex;
@@ -4757,9 +8265,9 @@ var au = o`
   }
   .ha-mobile-card {
     padding: 12px;
-    border-radius: 12px;
-    background: var(--surface-2);
-    border: 1px solid var(--ha-ui-glass-border);
+    border-radius: var(--faserf-radius-md, 14px);
+    background: var(--faserf-surface, var(--surface));
+    border: 1px solid var(--faserf-border, var(--border));
   }
   @media (min-width: 640px) {
     .ha-mobile-cards {
@@ -4829,8 +8337,8 @@ var au = o`
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--neg) 22%, transparent);
   }
 `;
-function ou(e) {
-	return b`
+function t1(e) {
+	return T`
     <div class="ha-filter-bar">
       <div class="ha-filter-top">
         <div class="ha-search-wrap">
@@ -4846,12 +8354,12 @@ function ou(e) {
             @input=${(t) => e.onQueryChange(t.target.value)}
           />
         </div>
-        ${e.countLabel ? K(e.countLabel, "neutral") : S}
-        ${e.rightSlot ?? S}
+        ${e.countLabel ? L(e.countLabel, "neutral") : D}
+        ${e.rightSlot ?? D}
       </div>
-      ${e.chips?.length && e.onChipChange ? b`
+      ${e.chips?.length && e.onChipChange ? T`
             <div class="ha-chip-row" role="tablist">
-              ${e.chips.map((t) => b`
+              ${e.chips.map((t) => T`
                   <button
                     type="button"
                     class="ha-chip ${e.activeChip === t.id ? "active" : ""}"
@@ -4861,14 +8369,14 @@ function ou(e) {
                   </button>
                 `)}
             </div>
-          ` : S}
+          ` : D}
     </div>
   `;
 }
-function su(e, t, n, r = "View options") {
-	return b`
+function n1(e, t, n, r = "View options") {
+	return T`
     <div class="ha-seg" role="group" aria-label=${r}>
-      ${e.map((e) => b`
+      ${e.map((e) => T`
           <button
             class=${t === e.id ? "active" : ""}
             aria-pressed=${t === e.id ? "true" : "false"}
@@ -4880,19 +8388,211 @@ function su(e, t, n, r = "View options") {
     </div>
   `;
 }
-function cu(e, t = "info", n, r, i) {
-	return e ? b`
+function r1(e, t = "info", n, r, i) {
+	return e ? T`
     <div class="ha-toast ${t === "info" ? "" : t}" role="status" aria-live="polite">
       <span>${e}</span>
       <div style="display:flex;align-items:center;gap:6px">
-        ${n && r ? b`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>${n}</button>` : S}
-        ${i ? b`<button class="ha-icon-btn" style="min-width:var(--faserf-tap-min,44px);min-height:var(--faserf-tap-min,44px)" aria-label="Dismiss" @click=${i}>✕</button>` : S}
+        ${n && r ? T`<button class="ha-ui-btn" style="padding:4px 10px;font-size:0.76rem" @click=${r}>${n}</button>` : D}
+        ${i ? T`<button class="ha-icon-btn" style="min-width:var(--faserf-tap-min,44px);min-height:var(--faserf-tap-min,44px)" aria-label="Dismiss" @click=${i}>✕</button>` : D}
       </div>
     </div>
-  ` : S;
+  ` : D;
 }
-// node_modules/@faserf/ha-ui/dist/ha-ui/overview-view.js
-var lu = o`
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/overview-view-sections.js
+function i1(e, t) {
+	let n = e.toLowerCase();
+	return n === "unavailable" || n === "unknown" || n === "error" || n === "problem" ? "neg" : n === "on" || n === "connected" || n === "ok" || n === "home" || n === "active" ? "pos" : n === "off" || n === "idle" || n === "standby" || n === "not_home" ? "neutral" : t === "update" && n === "on" ? "warn" : "accent";
+}
+function a1(e) {
+	if (e == null) return "—";
+	if (typeof e == "object") try {
+		return JSON.stringify(e, null, 2);
+	} catch {
+		return String(e);
+	}
+	return String(e);
+}
+async function o1(e, t, n, r, i) {
+	if (!e.callService) return;
+	let [a] = t.split(".");
+	i.onStateChange({ busyEntityId: t });
+	try {
+		await e.callService(a, n, {
+			entity_id: t,
+			...r
+		}), i.onNotify?.(`Updated ${t}`);
+	} catch (e) {
+		i.onNotify?.(e instanceof Error ? e.message : String(e), !0);
+	} finally {
+		i.onStateChange({ busyEntityId: void 0 });
+	}
+}
+function s1(e, t) {
+	e && e.dispatchEvent(new CustomEvent("hass-more-info", {
+		detail: { entityId: t },
+		bubbles: !0,
+		composed: !0
+	}));
+}
+async function c1(e, t) {
+	try {
+		await navigator.clipboard?.writeText(e), t.onNotify?.(`Copied ${e}`);
+	} catch {
+		t.onNotify?.(e);
+	}
+}
+function l1(e, t, n, r, i, a) {
+	if (!t || !e.callService || t.state === "unavailable") return D;
+	let [o] = n.split(".");
+	if (o === "switch" || o === "light" || o === "input_boolean") {
+		let r = t.state === "on";
+		return T`
+      <button
+        class="ha-ov-inline-btn"
+        ?disabled=${i}
+        @click=${() => void o1(e, n, r ? "turn_off" : "turn_on", {}, a)}
+      >
+        ${r ? "Turn Off" : "Turn On"}
+      </button>
+    `;
+	}
+	if (o === "button" || o === "input_button") return T`
+      <button
+        class="ha-ov-inline-btn"
+        ?disabled=${i}
+        @click=${() => void o1(e, n, "press", {}, a)}
+      >
+        Press
+      </button>
+    `;
+	if (o === "select" && Array.isArray(t.attributes?.options)) {
+		let r = t.attributes.options;
+		return T`
+      <select
+        class="ha-ov-inline-input"
+        .value=${t.state}
+        ?disabled=${i}
+        @change=${(t) => void o1(e, n, "select_option", { option: t.target.value }, a)}
+      >
+        ${r.map((e) => T`<option value=${e} ?selected=${e === t.state}>${e}</option>`)}
+      </select>
+    `;
+	}
+	return o === "number" ? T`
+      <input
+        class="ha-ov-inline-input"
+        type="number"
+        min=${Number(t.attributes?.min ?? 0)}
+        max=${Number(t.attributes?.max ?? 100)}
+        step=${Number(t.attributes?.step ?? 1)}
+        .value=${t.state}
+        ?disabled=${i}
+        @change=${(t) => void o1(e, n, "set_value", { value: Number(t.target.value) }, a)}
+      />
+    ` : D;
+}
+function u1(e, t, n, r) {
+	return T`
+    <div class="ha-ov-kpi-row">
+      <div class="ha-ov-kpi">
+        <div class="ha-hero-eyebrow">Entities</div>
+        <div class="ha-ov-kpi-val">${e.entities.length}</div>
+      </div>
+      <div class="ha-ov-kpi">
+        <div class="ha-hero-eyebrow">Devices</div>
+        <div class="ha-ov-kpi-val">${t || 1}</div>
+      </div>
+      <div class="ha-ov-kpi">
+        <div class="ha-hero-eyebrow">Active</div>
+        <div class="ha-ov-kpi-val" style="color:var(--pos)">${Math.max(0, e.entities.length - n)}</div>
+      </div>
+      <div class="ha-ov-kpi" style="cursor:pointer" @click=${() => r.onStateChange({ onlyIssues: !e.onlyIssues })}>
+        <div class="ha-hero-eyebrow">${e.onlyIssues ? "Filter: Issues" : "Issues"}</div>
+        <div class="ha-ov-kpi-val" style="color:${n ? "var(--warn)" : "var(--muted)"}">${n}</div>
+      </div>
+    </div>
+  `;
+}
+function d1(e, t, n, r, i) {
+	let a = t[n.entity_id], o = n.entity_id.split(".")[0] || "entity", s = String(a?.attributes?.friendly_name || n.name || n.original_name || n.entity_id), c = a ? String(a.state) : "unknown", l = a?.attributes?.unit_of_measurement ? ` ${a.attributes.unit_of_measurement}` : "", u = !!r.expandedEntityIds[n.entity_id], d = Object.entries(a?.attributes ?? {}).filter(([e]) => e !== "friendly_name" && e !== "icon");
+	return T`
+    <div class="ha-ov-ent-row">
+      <div class="ha-ov-ent-main">
+        <div class="ha-ov-ent-info" style="cursor:pointer" @click=${(e) => s1(e.currentTarget, n.entity_id)}>
+          <div class="ha-ov-ent-name">${s}</div>
+          <div class="ha-ov-ent-id">${n.entity_id}</div>
+        </div>
+        <div class="ha-ov-ent-actions">
+          ${e ? l1(e, a, n.entity_id, o, r.busyEntityId === n.entity_id, i) : D}
+          ${L(`${c}${l}`, i1(c, o))}
+          <button
+            class="ha-ov-inline-btn"
+            title="Copy Entity ID"
+            @click=${() => void c1(n.entity_id, i)}
+          >
+            Copy ID
+          </button>
+          <button
+            class="ha-ov-inline-btn"
+            title="Open HA History & More Info"
+            @click=${(e) => s1(e.currentTarget, n.entity_id)}
+          >
+            Details
+          </button>
+          <button
+            class="ha-ov-inline-btn"
+            title="Inspect Attributes"
+            aria-expanded=${u ? "true" : "false"}
+            @click=${() => i.onStateChange({ expandedEntityIds: {
+		...r.expandedEntityIds,
+		[n.entity_id]: !u
+	} })}
+          >
+            ${u ? "Hide Attrs" : `Attrs (${d.length})`}
+          </button>
+        </div>
+      </div>
+      ${u ? T`
+            <div class="ha-ov-attr-box">
+              ${d.length ? T`
+                    <div class="ha-ov-attr-grid">
+                      ${d.map(([e, t]) => T`
+                          <div class="ha-ov-attr-item">
+                            <span class="ha-ov-attr-k">${e}</span>
+                            <span class="ha-ov-attr-v">${a1(t)}</span>
+                          </div>
+                        `)}
+                    </div>
+                  ` : T`<div style="font-size:0.78rem;color:var(--muted)">No extra attributes reported.</div>`}
+            </div>
+          ` : D}
+    </div>
+  `;
+}
+function f1(e, t, n, r, i, a, o) {
+	let s = i === "__integration__" ? void 0 : n.devices[i];
+	return T`
+    <div class="ha-glass-card">
+      <div class="ha-ov-dev-head">
+        <div>
+          <strong style="font-size:0.96rem">${s ? s.name_by_user || s.name || s.model || "Device" : `${t.name} Entities`}</strong>
+          <div class="ha-ov-dev-meta">${(s ? [
+		s.manufacturer,
+		s.model,
+		s.sw_version ? `FW ${s.sw_version}` : ""
+	].filter(Boolean) : [`${a.length} ungrouped entity(s)`]).join(" • ") || "Integration Device"}</div>
+        </div>
+        ${L(`${a.length} entities`, "neutral")}
+      </div>
+      <div class="ha-ov-ent-list">
+        ${a.map((t) => d1(e, r, t, n, o))}
+      </div>
+    </div>
+  `;
+}
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/overview-view.js
+var p1 = o`
   .ha-ov-kpi-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -4901,15 +8601,17 @@ var lu = o`
   }
   .ha-ov-kpi {
     padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--ha-ui-glass-bg);
-    border: 1px solid var(--ha-ui-glass-border);
+    border-radius: var(--faserf-radius-md, 14px);
+    background: var(--faserf-surface, var(--surface));
+    border: 1px solid var(--faserf-border, var(--border));
+    box-shadow: var(--faserf-shadow-1);
   }
   .ha-ov-kpi-val {
     font-size: 1.35rem;
     font-weight: 800;
     line-height: 1.15;
     margin-top: 4px;
+    font-variant-numeric: tabular-nums;
   }
   .ha-ov-dev-head {
     display: flex;
@@ -4919,11 +8621,11 @@ var lu = o`
     flex-wrap: wrap;
     padding-bottom: 10px;
     margin-bottom: 8px;
-    border-bottom: 1px solid var(--ha-ui-glass-border);
+    border-bottom: 1px solid var(--faserf-border, var(--border));
   }
   .ha-ov-dev-meta {
     font-size: 0.76rem;
-    color: var(--muted);
+    color: var(--faserf-text-muted, var(--muted));
     margin-top: 2px;
   }
   .ha-ov-ent-list {
@@ -4932,14 +8634,14 @@ var lu = o`
     gap: 6px;
   }
   .ha-ov-ent-row {
-    border-radius: 12px;
-    background: var(--surface-2);
-    border: 1px solid color-mix(in srgb, var(--ha-ui-glass-border) 75%, transparent);
+    border-radius: var(--faserf-radius-sm, 10px);
+    background: var(--faserf-surface-2, var(--surface-2));
+    border: 1px solid var(--faserf-border, var(--border));
     padding: 10px 12px;
     transition: border-color 150ms ease;
   }
   .ha-ov-ent-row:hover {
-    border-color: color-mix(in srgb, var(--accent) 42%, var(--ha-ui-glass-border));
+    border-color: color-mix(in oklch, var(--faserf-accent, var(--accent)) 45%, var(--faserf-border, var(--border)));
   }
   .ha-ov-ent-main {
     display: flex;
@@ -4973,7 +8675,7 @@ var lu = o`
   .ha-ov-attr-box {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px dashed var(--ha-ui-glass-border);
+    border-top: 1px dashed var(--faserf-border, var(--border));
   }
   .ha-ov-attr-grid {
     display: grid;
@@ -4987,50 +8689,52 @@ var lu = o`
     gap: 2px;
     padding: 6px 8px;
     border-radius: 8px;
-    background: var(--ha-ui-glass-bg);
-    border: 1px solid color-mix(in srgb, var(--ha-ui-glass-border) 55%, transparent);
+    background: var(--faserf-surface, var(--surface));
+    border: 1px solid var(--faserf-border, var(--border));
     min-width: 0;
   }
   .ha-ov-attr-k {
     font-size: 0.7rem;
     font-weight: 600;
-    color: var(--muted);
+    color: var(--faserf-text-muted, var(--muted));
     text-transform: uppercase;
     letter-spacing: 0.03em;
   }
   .ha-ov-attr-v {
     font-size: 0.78rem;
-    color: var(--primary-text-color);
+    color: var(--faserf-text, var(--primary-text-color));
     word-break: break-word;
     white-space: pre-wrap;
   }
   .ha-ov-inline-btn {
-    border: 1px solid var(--ha-ui-glass-border);
-    background: var(--ha-ui-glass-bg);
-    color: var(--primary-text-color);
+    border: 1px solid var(--faserf-border, var(--border));
+    background: var(--faserf-surface, var(--surface));
+    color: var(--faserf-text, var(--primary-text-color));
     border-radius: 8px;
-    padding: 4px 10px;
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 6px 12px;
     font: inherit;
     font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
   }
   .ha-ov-inline-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--faserf-accent, var(--accent));
+    color: var(--faserf-accent-text, var(--accent));
   }
   .ha-ov-inline-input {
-    border: 1px solid var(--ha-ui-glass-border);
-    background: var(--ha-ui-glass-bg);
-    color: var(--primary-text-color);
+    border: 1px solid var(--faserf-border, var(--border));
+    background: var(--faserf-surface, var(--surface));
+    color: var(--faserf-text, var(--primary-text-color));
     border-radius: 8px;
-    padding: 4px 8px;
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 4px 10px;
     font: inherit;
     font-size: 0.78rem;
     max-width: 150px;
   }
 `;
-async function uu(e, t) {
+async function m1(e, t) {
 	if (!e.callWS) return {
 		entities: Object.keys(e.states ?? {}).filter((e) => e.includes(t)).map((e) => ({
 			entity_id: e,
@@ -5048,101 +8752,9 @@ async function uu(e, t) {
 		error: ""
 	};
 }
-function du(e, t) {
-	let n = e.toLowerCase();
-	return n === "unavailable" || n === "unknown" || n === "error" || n === "problem" ? "neg" : n === "on" || n === "connected" || n === "ok" || n === "home" || n === "active" ? "pos" : n === "off" || n === "idle" || n === "standby" || n === "not_home" ? "neutral" : t === "update" && n === "on" ? "warn" : "accent";
-}
-function ed(e) {
-	if (e == null) return "—";
-	if (typeof e == "object") try {
-		return JSON.stringify(e, null, 2);
-	} catch {
-		return String(e);
-	}
-	return String(e);
-}
-async function td(e, t, n, r, i) {
-	if (!e.callService) return;
-	let [a] = t.split(".");
-	i.onStateChange({ busyEntityId: t });
-	try {
-		await e.callService(a, n, {
-			entity_id: t,
-			...r
-		}), i.onNotify?.(`Updated ${t}`);
-	} catch (e) {
-		i.onNotify?.(e instanceof Error ? e.message : String(e), !0);
-	} finally {
-		i.onStateChange({ busyEntityId: void 0 });
-	}
-}
-function nd(e, t) {
-	e && e.dispatchEvent(new CustomEvent("hass-more-info", {
-		detail: { entityId: t },
-		bubbles: !0,
-		composed: !0
-	}));
-}
-async function rd(e, t) {
-	try {
-		await navigator.clipboard?.writeText(e), t.onNotify?.(`Copied ${e}`);
-	} catch {
-		t.onNotify?.(e);
-	}
-}
-function id(e, t, n, r, i, a) {
-	if (!t || !e.callService || t.state === "unavailable") return S;
-	let [o] = n.split(".");
-	if (o === "switch" || o === "light" || o === "input_boolean") {
-		let r = t.state === "on";
-		return b`
-      <button
-        class="ha-ov-inline-btn"
-        ?disabled=${i}
-        @click=${() => void td(e, n, r ? "turn_off" : "turn_on", {}, a)}
-      >
-        ${r ? "Turn Off" : "Turn On"}
-      </button>
-    `;
-	}
-	if (o === "button" || o === "input_button") return b`
-      <button
-        class="ha-ov-inline-btn"
-        ?disabled=${i}
-        @click=${() => void td(e, n, "press", {}, a)}
-      >
-        Press
-      </button>
-    `;
-	if (o === "select" && Array.isArray(t.attributes?.options)) {
-		let r = t.attributes.options;
-		return b`
-      <select
-        class="ha-ov-inline-input"
-        .value=${t.state}
-        ?disabled=${i}
-        @change=${(t) => void td(e, n, "select_option", { option: t.target.value }, a)}
-      >
-        ${r.map((e) => b`<option value=${e} ?selected=${e === t.state}>${e}</option>`)}
-      </select>
-    `;
-	}
-	return o === "number" ? b`
-      <input
-        class="ha-ov-inline-input"
-        type="number"
-        min=${Number(t.attributes?.min ?? 0)}
-        max=${Number(t.attributes?.max ?? 100)}
-        step=${Number(t.attributes?.step ?? 1)}
-        .value=${t.state}
-        ?disabled=${i}
-        @change=${(t) => void td(e, n, "set_value", { value: Number(t.target.value) }, a)}
-      />
-    ` : S;
-}
-function ad(e, t, n, r, i) {
-	if (n.loading && !n.entities.length) return b`<div class="ha-tab-enter">${i?.headerSlot ?? S}${lc(3, 92)}</div>`;
-	if (n.error) return q({
+function h1(e, t, n, r, i) {
+	if (n.loading && !n.entities.length) return T`<div class="ha-tab-enter">${i?.headerSlot ?? D}${es(3, 92)}</div>`;
+	if (n.error) return ns({
 		title: "Could not load integration entities",
 		subtitle: n.error,
 		actionLabel: "Retry",
@@ -5177,41 +8789,26 @@ function ad(e, t, n, r, i) {
 		label: e.replace(/_/g, " "),
 		count: n.entities.filter((t) => t.entity_id.startsWith(`${e}.`)).length
 	}))], f = new Set(n.entities.map((e) => e.device_id).filter(Boolean)).size;
-	return b`
+	return T`
     <div class="ha-tab-enter">
-      ${i?.headerSlot ?? cc({
+      ${i?.headerSlot ?? _o({
 		eyebrow: t.domain,
 		value: t.name,
 		subtitle: `v${t.version} • ${n.entities.length} entities across ${f || 1} device(s)`,
-		badge: K(c === 0 ? "Healthy" : `${c} Attention`, c === 0 ? "pos" : "warn"),
-		actions: b`
+		badge: L(c === 0 ? "Healthy" : `${c} Attention`, c === 0 ? "pos" : "warn"),
+		actions: T`
           <button class="ha-ui-btn" @click=${r.onReload}>Refresh</button>
-          ${r.onOpenSettings ? b`<button class="ha-ui-btn primary" @click=${r.onOpenSettings}>Settings</button>` : S}
+          ${r.onOpenSettings ? T`<button class="ha-ui-btn primary" @click=${r.onOpenSettings}>Settings</button>` : D}
         `
 	})}
 
-      <div class="ha-ov-kpi-row">
-        <div class="ha-ov-kpi">
-          <div class="ha-hero-eyebrow">Entities</div>
-          <div class="ha-ov-kpi-val">${n.entities.length}</div>
-        </div>
-        <div class="ha-ov-kpi">
-          <div class="ha-hero-eyebrow">Devices</div>
-          <div class="ha-ov-kpi-val">${f || 1}</div>
-        </div>
-        <div class="ha-ov-kpi">
-          <div class="ha-hero-eyebrow">Active</div>
-          <div class="ha-ov-kpi-val" style="color:var(--pos)">${Math.max(0, n.entities.length - c)}</div>
-        </div>
-        <div class="ha-ov-kpi" style="cursor:pointer" @click=${() => r.onStateChange({ onlyIssues: !n.onlyIssues })}>
-          <div class="ha-hero-eyebrow">${n.onlyIssues ? "Filter: Issues" : "Issues"}</div>
-          <div class="ha-ov-kpi-val" style="color:${c ? "var(--warn)" : "var(--muted)"}">${c}</div>
-        </div>
-      </div>
+      ${u1(n, f, c, r)}
 
-      ${i?.beforeDevicesSlot ?? S}
+      ${i?.connectorsSlot ?? D}
 
-      ${ou({
+      ${i?.beforeDevicesSlot ?? D}
+
+      ${t1({
 		query: n.query,
 		placeholder: "Search entities, states, or IDs...",
 		onQueryChange: (e) => r.onStateChange({ query: e }),
@@ -5220,82 +8817,7 @@ function ad(e, t, n, r, i) {
 		onChipChange: (e) => r.onStateChange({ platformFilter: e })
 	})}
 
-      ${l.length ? Array.from(u.entries()).map(([i, o]) => {
-		let s = i === "__integration__" ? void 0 : n.devices[i];
-		return b`
-              <div class="ha-glass-card">
-                <div class="ha-ov-dev-head">
-                  <div>
-                    <strong style="font-size:0.96rem">${s ? s.name_by_user || s.name || s.model || "Device" : `${t.name} Entities`}</strong>
-                    <div class="ha-ov-dev-meta">${(s ? [
-			s.manufacturer,
-			s.model,
-			s.sw_version ? `FW ${s.sw_version}` : ""
-		].filter(Boolean) : [`${o.length} ungrouped entity(s)`]).join(" • ") || "Integration Device"}</div>
-                  </div>
-                  ${K(`${o.length} entities`, "neutral")}
-                </div>
-                <div class="ha-ov-ent-list">
-                  ${o.map((t) => {
-			let i = a[t.entity_id], o = t.entity_id.split(".")[0] || "entity", s = String(i?.attributes?.friendly_name || t.name || t.original_name || t.entity_id), c = i ? String(i.state) : "unknown", l = i?.attributes?.unit_of_measurement ? ` ${i.attributes.unit_of_measurement}` : "", u = !!n.expandedEntityIds[t.entity_id], d = Object.entries(i?.attributes ?? {}).filter(([e]) => e !== "friendly_name" && e !== "icon");
-			return b`
-                      <div class="ha-ov-ent-row">
-                        <div class="ha-ov-ent-main">
-                          <div class="ha-ov-ent-info" style="cursor:pointer" @click=${(e) => nd(e.currentTarget, t.entity_id)}>
-                            <div class="ha-ov-ent-name">${s}</div>
-                            <div class="ha-ov-ent-id">${t.entity_id}</div>
-                          </div>
-                          <div class="ha-ov-ent-actions">
-                            ${e ? id(e, i, t.entity_id, o, n.busyEntityId === t.entity_id, r) : S}
-                            ${K(`${c}${l}`, du(c, o))}
-                            <button
-                              class="ha-ov-inline-btn"
-                              title="Copy Entity ID"
-                              @click=${() => void rd(t.entity_id, r)}
-                            >
-                              Copy ID
-                            </button>
-                            <button
-                              class="ha-ov-inline-btn"
-                              title="Open HA History & More Info"
-                              @click=${(e) => nd(e.currentTarget, t.entity_id)}
-                            >
-                              Details
-                            </button>
-                            <button
-                              class="ha-ov-inline-btn"
-                              title="Inspect Attributes"
-                              aria-expanded=${u ? "true" : "false"}
-                              @click=${() => r.onStateChange({ expandedEntityIds: {
-				...n.expandedEntityIds,
-				[t.entity_id]: !u
-			} })}
-                            >
-                              ${u ? "Hide Attrs" : `Attrs (${d.length})`}
-                            </button>
-                          </div>
-                        </div>
-                        ${u ? b`
-                              <div class="ha-ov-attr-box">
-                                ${d.length ? b`
-                                      <div class="ha-ov-attr-grid">
-                                        ${d.map(([e, t]) => b`
-                                            <div class="ha-ov-attr-item">
-                                              <span class="ha-ov-attr-k">${e}</span>
-                                              <span class="ha-ov-attr-v">${ed(t)}</span>
-                                            </div>
-                                          `)}
-                                      </div>
-                                    ` : b`<div style="font-size:0.78rem;color:var(--muted)">No extra attributes reported.</div>`}
-                              </div>
-                            ` : S}
-                      </div>
-                    `;
-		})}
-                </div>
-              </div>
-            `;
-	}) : q({
+      ${l.length ? Array.from(u.entries()).map(([i, o]) => f1(e, t, n, a, i, o, r)) : ns({
 		title: n.entities.length ? "No matching entities" : "No entities registered yet",
 		subtitle: n.entities.length ? "Try clearing the search query or platform filter." : `Configure ${t.name} in Settings to add devices and entities.`,
 		actionLabel: n.entities.length ? "Clear Filters" : r.onOpenSettings ? "Open Settings" : void 0,
@@ -5306,28 +8828,28 @@ function ad(e, t, n, r, i) {
 		}) : r.onOpenSettings
 	})}
 
-      ${i?.afterDevicesSlot ?? S}
+      ${i?.afterDevicesSlot ?? D}
     </div>
   `;
 }
-// node_modules/@faserf/pwa-core/dist/offline-queue.js
-var od = [
+// ../../repo-template/frontend-template/pwa-core/dist/offline-queue.js
+var g1 = [
 	"/auth/",
 	"/health",
 	"logs/client",
 	"telemetry"
 ];
-function sd() {
+function _1() {
 	return typeof globalThis.crypto?.randomUUID == "function" ? globalThis.crypto.randomUUID() : `faserf-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
-function J(e, t) {
+function e0(e, t) {
 	typeof globalThis.window?.dispatchEvent == "function" && typeof CustomEvent == "function" && globalThis.window.dispatchEvent(new CustomEvent(e, { detail: t }));
 }
-var cd = class {
+var t0 = class {
 	constructor(e = {}) {
 		this.isFlushing = !1, this.lastDecision = null, this.lastDecisionTime = 0;
 		let t = e.appId || "default";
-		this.storageKey = `faserf_offline_queue:${t}`, this.maxItems = e.maxItems ?? 50, this.maxRetentionMs = e.maxRetentionMs ?? 3e5, this.baseBackoffMs = e.baseBackoffMs ?? 5e3, this.maxBackoffMs = e.maxBackoffMs ?? 3e5, this.decisionCooldownMs = e.decisionCooldownMs ?? 12e4, this.excludePatterns = e.excludePatterns ?? od;
+		this.storageKey = `faserf_offline_queue:${t}`, this.maxItems = e.maxItems ?? 50, this.maxRetentionMs = e.maxRetentionMs ?? 3e5, this.baseBackoffMs = e.baseBackoffMs ?? 5e3, this.maxBackoffMs = e.maxBackoffMs ?? 3e5, this.decisionCooldownMs = e.decisionCooldownMs ?? 12e4, this.excludePatterns = e.excludePatterns ?? g1;
 	}
 	read() {
 		try {
@@ -5360,7 +8882,7 @@ var cd = class {
 			r = JSON.parse(r);
 		} catch {}
 		let i = {
-			id: sd(),
+			id: _1(),
 			url: e.url,
 			method: t,
 			data: r,
@@ -5370,20 +8892,20 @@ var cd = class {
 			retries: 0,
 			extendedRetention: !1
 		};
-		return n.push(i), this.write(n), J("faserf:offline-queue-updated", {
+		return n.push(i), this.write(n), e0("faserf:offline-queue-updated", {
 			count: n.length,
 			storageKey: this.storageKey
 		}), i.id;
 	}
 	remove(e) {
 		let t = this.read().filter((t) => t.id !== e);
-		this.write(t), J("faserf:offline-queue-updated", {
+		this.write(t), e0("faserf:offline-queue-updated", {
 			count: t.length,
 			storageKey: this.storageKey
 		});
 	}
 	clear() {
-		this.write([]), J("faserf:offline-queue-updated", {
+		this.write([]), e0("faserf:offline-queue-updated", {
 			count: 0,
 			storageKey: this.storageKey
 		});
@@ -5394,7 +8916,7 @@ var cd = class {
 	}
 	incrementRetry(e, t = Date.now()) {
 		let n = this.read(), r = n.find((t) => t.id === e);
-		r && (r.retries = (r.retries || 0) + 1, r.lastAttempt = t, this.write(n), J("faserf:offline-queue-updated", {
+		r && (r.retries = (r.retries || 0) + 1, r.lastAttempt = t, this.write(n), e0("faserf:offline-queue-updated", {
 			count: n.length,
 			storageKey: this.storageKey
 		}));
@@ -5425,11 +8947,11 @@ var cd = class {
 			}
 			return t;
 		}).filter((e) => e !== null);
-		r && (this.write(i), J("faserf:offline-queue-updated", {
+		r && (this.write(i), e0("faserf:offline-queue-updated", {
 			count: i.length,
 			storageKey: this.storageKey
 		}));
-		for (let e of n) J("faserf:offline-action-expired", {
+		for (let e of n) e0("faserf:offline-action-expired", {
 			id: e.id,
 			url: e.url,
 			method: e.method,
@@ -5456,15 +8978,15 @@ var cd = class {
 				else try {
 					let t = await e(i), r = typeof t == "object" && t && "status" in t ? t.status : void 0;
 					if (typeof r == "number" && r >= 400) throw Object.assign(/* @__PURE__ */ Error(`HTTP ${r}`), { status: r });
-					this.remove(i.id), n.succeeded += 1, J("faserf:data-synchronized", {
+					this.remove(i.id), n.succeeded += 1, e0("faserf:data-synchronized", {
 						id: i.id,
 						url: i.url,
 						method: i.method
 					});
 				} catch (e) {
 					this.incrementRetry(i.id, t);
-					let r = ld(e);
-					if (r === 502 || r === 503 || r === 504 || ud(e)) {
+					let r = n0(e);
+					if (r === 502 || r === 503 || r === 504 || r0(e)) {
 						n.abortedOffline = !0;
 						break;
 					}
@@ -5477,7 +8999,7 @@ var cd = class {
 		}
 	}
 };
-function ld(e) {
+function n0(e) {
 	if (typeof e == "object" && e) {
 		let t = e;
 		if (typeof t.status == "number") return t.status;
@@ -5485,11 +9007,11 @@ function ld(e) {
 	}
 	return null;
 }
-function ud(e) {
+function r0(e) {
 	return e instanceof Error ? e.code === "ERR_NETWORK" || e.name === "TypeError" || /network error|failed to fetch|load failed/i.test(e.message) : !1;
 }
-// node_modules/@faserf/pwa-core/dist/network-supervisor.js
-var dd = class {
+// ../../repo-template/frontend-template/pwa-core/dist/network-supervisor.js
+var i0 = class {
 	constructor(e = {}) {
 		this.listeners = /* @__PURE__ */ new Set(), this.status = "online", this.isRetrying = !1, this.lastError = null, this.tickTimer = null, this.started = !1, this.handleOnline = () => {
 			this.checkNow();
@@ -5556,7 +9078,7 @@ var dd = class {
 	clearTimer() {
 		this.tickTimer !== null && (clearInterval(this.tickTimer), this.tickTimer = null);
 	}
-}, ef = class {
+}, a0 = class {
 	constructor(e = {}) {
 		this.startupTimer = null, this.recoveryTimer = null, this.memoryTimer = null, this.longTaskObserver = null, this.battery = null, this.batteryHandler = null, this.started = !1, this.storageKey = e.storageKey ?? "faserf_perf_mode", this.startupGraceMs = e.startupGraceMs ?? 2500, this.cooldownOnMs = e.cooldownOnMs ?? 15e3, this.cooldownOffMs = e.cooldownOffMs ?? 18e4, this.memoryPollMs = e.memoryPollMs ?? 1e4, this.className = e.className ?? "faserf-low-perf", this.onChange = e.onChange, this.preference = e.initialPreference ?? this.loadPreference(), this.lastSwitchAt = Date.now() - this.cooldownOffMs;
 	}
@@ -5576,6 +9098,12 @@ var dd = class {
 			globalThis.localStorage?.setItem(this.storageKey, e);
 		} catch {}
 		this.started && (this.stop(), this.start());
+	}
+	reportFrameDelta(e) {
+		this.preference === "intelligent" && e > 20 && this.applyMode(!0, `frame delta ${Math.round(e)}ms > 20ms threshold`);
+	}
+	getRecommendedShaderScale() {
+		return this.isActive() ? .2 : .35;
 	}
 	isActive() {
 		return !!globalThis.document?.documentElement?.classList.contains(this.className);
@@ -5667,10 +9195,10 @@ Object.freeze({
 		h: 265
 	}
 }), Object.freeze({ type: "SKIP_WAITING" });
-// node_modules/@faserf/ha-ui/dist/ha-ui/resilience.js
-var tf = class {
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/resilience.js
+var o0 = class {
 	constructor(e, t) {
-		this.queue = new cd({ appId: `ha-${e}` }), this.perfEngine = new ef({ storageKey: `faserf_ha_perf:${e}` }), this.supervisor = new dd({ onStatusChange: (e) => t?.(this.buildState(e)) });
+		this.queue = new t0({ appId: `ha-${e}` }), this.perfEngine = new a0({ storageKey: `faserf_ha_perf:${e}` }), this.supervisor = new i0({ onStatusChange: (e) => t?.(this.buildState(e)) });
 	}
 	buildState(e) {
 		return {
@@ -5690,7 +9218,7 @@ var tf = class {
 	stop() {
 		this.unsubscribe?.(), this.unsubscribe = void 0, this.supervisor.stop(), this.perfEngine.stop();
 	}
-}, nf = o`
+}, s0 = o`
   .ha-offline-banner {
     display: flex;
     align-items: center;
@@ -5719,7 +9247,7 @@ var tf = class {
     background: rgba(255, 255, 255, 0.12);
     font-family: var(--faserf-font-mono, monospace);
   }
-`, rf = o`
+`, c0 = o`
   :host {
     color-scheme: light dark;
     --ha-ui-spring: var(--faserf-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1));
@@ -5769,27 +9297,27 @@ var tf = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
-    --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
-    --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
+    --primary-background-color: var(--faserf-bg, oklch(0.985 0 0));
+    --ha-panel-background: var(--faserf-bg, oklch(0.985 0 0));
     --card-background-color: var(--faserf-surface, oklch(1 0 0));
     --ha-card-background: var(--faserf-surface, oklch(1 0 0));
-    --primary-text-color: var(--faserf-text, oklch(0.205 0.025 258));
-    --secondary-text-color: var(--faserf-text-muted, oklch(0.42 0.024 256));
-    --divider-color: var(--faserf-border, oklch(0.86 0.012 252));
+    --primary-text-color: var(--faserf-text, oklch(0.141 0.005 286));
+    --secondary-text-color: var(--faserf-text-muted, oklch(0.442 0.015 286));
+    --divider-color: var(--faserf-border, oklch(0.141 0.005 286 / 0.08));
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
-    --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
-    --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
-    --card-background-color: var(--faserf-surface, oklch(0.19 0.018 255));
-    --ha-card-background: var(--faserf-surface, oklch(0.19 0.018 255));
-    --primary-text-color: var(--faserf-text, oklch(0.955 0.008 250));
-    --secondary-text-color: var(--faserf-text-muted, oklch(0.73 0.022 255));
-    --divider-color: var(--faserf-border, oklch(1 0 0 / 0.12));
+    --primary-background-color: var(--faserf-bg, oklch(0.141 0.005 286));
+    --ha-panel-background: var(--faserf-bg, oklch(0.141 0.005 286));
+    --card-background-color: var(--faserf-surface, oklch(0.178 0.006 286));
+    --ha-card-background: var(--faserf-surface, oklch(0.178 0.006 286));
+    --primary-text-color: var(--faserf-text, oklch(0.985 0 0));
+    --secondary-text-color: var(--faserf-text-muted, oklch(0.712 0.012 286));
+    --divider-color: var(--faserf-border, oklch(1 0 0 / 0.08));
   }
 
   :host([data-faserf-theme="dark"][data-faserf-oled]),
@@ -5807,7 +9335,6 @@ var tf = class {
   .gpu-layer {
     transform: translate3d(0, 0, 0);
     backface-visibility: hidden;
-    will-change: transform, opacity;
     contain: layout style;
   }
 
@@ -6135,21 +9662,239 @@ o`
     cursor: pointer;
     padding: 0 2px;
   }
-`, o`
-  .ha-sheet-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.56);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    animation: ha-sheet-fade 160ms ease both;
+
+  .ha-seg-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--ha-ui-hairline, var(--border));
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  .ha-sheet-panel {
+  .ha-seg-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ha-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .ha-seg-btn:hover:not(:disabled) {
+    color: var(--primary-text-color);
+  }
+
+  .ha-seg-btn.active {
+    background: var(--surface);
+    color: var(--primary-text-color);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+  }
+
+  .ha-seg-btn:disabled {
+    opacity: 0.38;
+    cursor: not-allowed;
+  }
+
+  .ha-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 100%;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+
+  .ha-status-pill:hover {
+    border-color: var(--accent);
+  }
+
+  .ha-status-pill .ha-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--muted);
+  }
+
+  .ha-status-pill.ok {
+    color: var(--pos);
+    border-color: color-mix(in srgb, var(--pos) 30%, transparent);
+    background: color-mix(in srgb, var(--pos) 10%, transparent);
+  }
+  .ha-status-pill.ok .ha-status-dot { background: var(--pos); }
+
+  .ha-status-pill.warn {
+    color: var(--warn);
+    border-color: color-mix(in srgb, var(--warn) 35%, transparent);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+  }
+  .ha-status-pill.warn .ha-status-dot { background: var(--warn); }
+
+  .ha-status-pill.err {
+    color: var(--neg);
+    border-color: color-mix(in srgb, var(--neg) 35%, transparent);
+    background: color-mix(in srgb, var(--neg) 10%, transparent);
+  }
+  .ha-status-pill.err .ha-status-dot { background: var(--neg); }
+
+  .ha-status-pill.info {
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 32%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
+  .ha-status-pill.info .ha-status-dot { background: var(--accent); }
+
+  .ha-greeting-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding: 2px 2px 0;
+  }
+
+  .ha-greeting-title {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  .ha-greeting-sub {
+    margin: 3px 0 0;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .ha-briefing-strip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .ha-briefing-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+
+  .ha-briefing-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--ha-ui-hairline, var(--border));
+    font-size: 0.82rem;
+    line-height: 1.38;
+    text-align: left;
+    color: inherit;
+    font-family: inherit;
+    width: 100%;
+  }
+
+  .ha-briefing-item.clickable {
+    cursor: pointer;
+    transition: border-color 140ms ease, transform 120ms ease;
+  }
+
+  .ha-briefing-item.clickable:hover {
+    border-color: var(--accent);
+    transform: translate3d(0, -1px, 0);
+  }
+
+  .ha-briefing-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+    background: var(--accent);
+  }
+  .ha-briefing-dot.pos { background: var(--pos); }
+  .ha-briefing-dot.warn { background: var(--warn); }
+  .ha-briefing-dot.neg { background: var(--neg); }
+
+  .ha-brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .ha-disclosure {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .ha-disclosure > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .ha-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ha-disclosure > summary::after {
+    content: "â–¾";
+    font-size: 0.82rem;
+    transition: transform 160ms ease;
+  }
+
+  .ha-disclosure[open] > summary::after {
+    transform: rotate(180deg);
+  }
+`, o`
+  dialog.ha-sheet-dialog {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0 auto;
     width: 100%;
     max-width: 600px;
     max-height: min(88dvh, 820px);
@@ -6157,27 +9902,70 @@ o`
     flex-direction: column;
     border-radius: 22px 22px 0 0;
     background: var(--ha-ui-sheet-bg, var(--surface));
+    color: var(--primary-text-color, var(--faserf-text));
     border: 1px solid var(--ha-ui-glass-border);
     border-bottom: none;
-    box-shadow: var(--faserf-sheet-shadow, 0 -10px 40px rgba(0, 0, 0, 0.36));
+    box-shadow: var(--faserf-sheet-shadow, var(--faserf-shadow-4));
     padding: 8px 18px calc(18px + env(safe-area-inset-bottom, 0px));
     overflow: hidden;
-    animation: ha-sheet-up 240ms var(--ha-ui-spring) both;
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    transition:
+      opacity 220ms var(--ha-ui-spring),
+      transform 260ms var(--ha-ui-spring),
+      overlay 220ms allow-discrete,
+      display 220ms allow-discrete;
+  }
+
+  dialog.ha-sheet-dialog::backdrop {
+    background: var(--faserf-overlay, rgba(0, 0, 0, 0.56));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 1;
+    transition:
+      opacity 200ms ease,
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+
+  @starting-style {
+    dialog.ha-sheet-dialog[open] {
+      opacity: 0;
+      transform: translate3d(0, 28px, 0);
+    }
+    dialog.ha-sheet-dialog[open]::backdrop {
+      opacity: 0;
+    }
   }
 
   @media (min-width: 720px) {
-    .ha-sheet-backdrop {
-      align-items: center;
-      padding: 20px;
-    }
-
-    .ha-sheet-panel {
-      width: min(620px, 100%);
-      max-height: min(86vh, 780px);
+    dialog.ha-sheet-dialog {
+      inset: 0;
+      margin: auto;
+      width: min(620px, calc(100vw - 40px));
+      max-height: min(86dvh, 780px);
       border-radius: 20px;
       border-bottom: 1px solid var(--ha-ui-glass-border);
       padding: 18px 22px 22px;
-      animation: ha-modal-in 220ms var(--ha-ui-spring) both;
+    }
+
+    @starting-style {
+      dialog.ha-sheet-dialog[open] {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0) scale(0.97);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.ha-sheet-dialog,
+    dialog.ha-sheet-dialog::backdrop {
+      transition: none;
+      transform: none;
+    }
+    dialog.ha-sheet-dialog::backdrop {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
   }
 
@@ -6223,7 +10011,7 @@ o`
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
-    padding-right: 2px;
+    padding-inline-end: 2px;
   }
 
   .ha-sheet-footer {
@@ -6235,41 +10023,62 @@ o`
     border-top: 1px solid var(--ha-ui-hairline, var(--border));
     flex-shrink: 0;
   }
-
-  @keyframes ha-sheet-fade {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  @keyframes ha-sheet-up {
-    from { transform: translate3d(0, 32px, 0); opacity: 0.6; }
-    to { transform: translate3d(0, 0, 0); opacity: 1; }
-  }
 `, o`
-  .ha-cmd-backdrop {
+  dialog.ha-cmd-dialog {
     position: fixed;
-    inset: 0;
-    z-index: 90;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: min(12vh, 92px) 16px 20px;
-    background: rgba(0, 0, 0, 0.56);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-
-  .ha-cmd-box {
-    width: min(580px, 100%);
-    max-height: min(72vh, 520px);
+    inset: min(12dvh, 92px) 16px auto 16px;
+    margin: 0 auto;
+    padding: 0;
+    width: min(580px, calc(100vw - 32px));
+    max-height: min(72dvh, 520px);
     display: flex;
     flex-direction: column;
     border-radius: 18px;
     background: var(--ha-ui-sheet-bg, var(--surface));
+    color: var(--primary-text-color, var(--faserf-text));
     border: 1px solid var(--ha-ui-glass-border);
-    box-shadow: var(--ha-ui-shadow-float, 0 22px 48px rgba(0, 0, 0, 0.42));
+    box-shadow: var(--ha-ui-shadow-float, var(--faserf-shadow-4));
     overflow: hidden;
-    animation: ha-modal-in 180ms var(--ha-ui-spring) both;
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 180ms var(--ha-ui-spring),
+      transform 220ms var(--ha-ui-spring),
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  dialog.ha-cmd-dialog::backdrop {
+    background: var(--faserf-overlay, rgba(0, 0, 0, 0.56));
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 1;
+    transition:
+      opacity 180ms ease,
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  @starting-style {
+    dialog.ha-cmd-dialog[open] {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0) scale(0.97);
+    }
+    dialog.ha-cmd-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    dialog.ha-cmd-dialog,
+    dialog.ha-cmd-dialog::backdrop {
+      transition: none;
+      transform: none;
+    }
+    dialog.ha-cmd-dialog::backdrop {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
   }
 
   .ha-cmd-input-row {
@@ -6283,12 +10092,17 @@ o`
   .ha-cmd-input {
     flex: 1;
     border: none;
-    outline: none;
     background: transparent;
     color: var(--primary-text-color);
     font: inherit;
     font-size: 0.96rem;
     padding: 4px 0;
+  }
+
+  .ha-cmd-input:focus-visible {
+    outline: 2px solid var(--faserf-focus-ring, Highlight);
+    outline-offset: 2px;
+    border-radius: 6px;
   }
 
   .ha-cmd-kbd {
@@ -6303,6 +10117,7 @@ o`
 
   .ha-cmd-list {
     overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 6px;
     display: flex;
     flex-direction: column;
@@ -6315,7 +10130,8 @@ o`
     justify-content: space-between;
     gap: 10px;
     width: 100%;
-    text-align: left;
+    min-height: var(--faserf-tap-min, 44px);
+    text-align: start;
     border: none;
     border-radius: 10px;
     padding: 10px 12px;
@@ -6326,8 +10142,14 @@ o`
   }
 
   .ha-cmd-item:hover,
-  .ha-cmd-item.active {
+  .ha-cmd-item.active,
+  .ha-cmd-item[aria-selected="true"] {
     background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  }
+
+  .ha-cmd-item:focus-visible {
+    outline: 2px solid var(--faserf-focus-ring, Highlight);
+    outline-offset: -2px;
   }
 
   .ha-cmd-item-title {
@@ -6347,58 +10169,158 @@ o`
     color: var(--muted);
   }
 `;
-// node_modules/@faserf/ha-ui/dist/ha-ui/panel-base.js
-var af, Y = function(e, t, n, r) {
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/panel-base-helpers.js
+function l0() {
+	return {
+		entities: [],
+		devices: {},
+		query: "",
+		platformFilter: "all",
+		expandedEntityIds: {}
+	};
+}
+function u0() {
+	return {
+		subTab: "overview",
+		readmeSectionId: "overview"
+	};
+}
+function d0() {
+	return {
+		status: "online",
+		queuedCount: 0,
+		secondsToRetry: 15,
+		isRetrying: !1,
+		lowPerf: !1
+	};
+}
+function f0(e) {
+	let t = e;
+	return (t?.locale?.language ?? t?.language ?? "").toLowerCase().startsWith("de");
+}
+function p0(e, t, n, r, i, a) {
+	let o = t?.path || (typeof window < "u" ? window.location.pathname : ""), s = typeof window < "u" ? window.location.search : "", c = typeof window < "u" ? window.location.hash : "", l = oo(e.panelConfig, s, o, c), u = !!l.entryId || /[?&](tab|view|config_entry|step)=/i.test(s) || /(config_entry=|tab=|settings|about)/i.test(c) || /\/(settings|config|about)\/?$/i.test(o);
+	if (!a && !u) return {
+		shouldApply: !1,
+		tab: "",
+		sysTab: "config",
+		shouldLoadConfig: !1
+	};
+	let d = /[?&]tab=([a-z0-9_-]+)/i.exec(s)?.[1]?.toLowerCase(), f = n.map((e) => e.id.toLowerCase()), p = d && f.includes(d) ? d : l.tab, m = l.aboutSubTab || l.readmeSectionId ? {
+		...l.aboutSubTab ? { subTab: l.aboutSubTab } : {},
+		...l.readmeSectionId ? { readmeSectionId: l.readmeSectionId } : {}
+	} : void 0, h = !(a || !r || p !== "system" || l.sysTab !== "config" || i.loading || i.entries && (!l.entryId || i.selectedEntryId === l.entryId));
+	return {
+		shouldApply: !0,
+		tab: p,
+		sysTab: l.sysTab,
+		preferredEntryId: l.entryId,
+		aboutPatch: m,
+		shouldLoadConfig: h
+	};
+}
+function m0(e, t, n, r, i) {
+	return {
+		tab: e,
+		sysTab: t,
+		entryId: e === "system" && t === "config" ? n ?? r : void 0,
+		aboutSubTab: i.subTab,
+		readmeSectionId: i.readmeSectionId
+	};
+}
+function h0(e, t, n) {
+	if (t.type === "form" || t.type === "menu") {
+		let n = [...e.stepHistory ?? [], t.step_id || t.type], r = t.type === "form" ? _g(t) : e.initialValues;
+		return {
+			...e,
+			saving: !1,
+			flow: t,
+			stepHistory: n,
+			values: t.type === "form" ? { ...r } : e.values,
+			initialValues: r,
+			dirty: !1
+		};
+	}
+	return {
+		...e,
+		saving: !1,
+		flow: t,
+		dirty: !1,
+		savedMsg: n ? "Einstellungen gespeichert." : "Settings saved."
+	};
+}
+function g0(e, t, n, r, i) {
+	let a = e.panelConfig, o = a?.overviewMode !== "disabled", s = t.length === 0 && a?.customSubpage?.enabled !== !1, c = [], l = {
+		id: "overview",
+		label: i ? "Übersicht" : "Overview",
+		badge: r || void 0,
+		icon: E`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`
+	}, u = {
+		id: "custom",
+		label: a?.customSubpage?.label || "Details",
+		icon: E`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2.1 6.8L12 16l-6.6 4 2.1-6.8L2 9h7z"/></svg>`
+	};
+	o && c.push(l);
+	for (let e of t) c.push({
+		id: e.id,
+		label: e.label,
+		icon: e.icon,
+		badge: e.badge
+	});
+	return s && c.push(u), {
+		tabs: c,
+		overviewEnabled: o,
+		customEnabled: s,
+		defaultTab: o ? "overview" : t[0]?.id ?? "custom",
+		activeDomainTab: t.find((e) => e.id === n),
+		activePrimary: n === "system" ? "" : n
+	};
+}
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/panel-base.js
+var _0, ev = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}, X = class extends T {
+}, Z = class extends A {
 	constructor() {
-		super(...arguments), this.narrow = !1, this._tab = "overview", this._sysTab = "config", this._toast = "", this._overview = {
-			entities: [],
-			devices: {},
-			query: "",
-			platformFilter: "all",
-			expandedEntityIds: {}
-		}, this._about = {
-			subTab: "overview",
-			readmeSectionId: "overview"
-		}, this._cfg = { values: {} }, this._onLocationChanged = () => {
+		super(...arguments), this.narrow = !1, this.standalone = !1, this._tab = "overview", this._sysTab = "config", this._toast = "", this._overview = l0(), this._about = u0(), this._cfg = { values: {} }, this._onLocationChanged = () => {
 			this._applyRouteFromLocation(!1);
-		}, this._resilienceState = {
-			status: "online",
-			queuedCount: 0,
-			secondsToRetry: 15,
-			isRetrying: !1,
-			lowPerf: !1
-		};
+		}, this._resilienceState = d0();
 	}
 	renderHomeSection() {
-		return S;
+		return D;
 	}
 	renderCustomSection() {
-		return S;
+		return D;
+	}
+	getDomainTabs() {
+		return [];
+	}
+	get topBarActions() {
+		return D;
+	}
+	get isGerman() {
+		return f0(this.hass);
 	}
 	get panelIcon() {
-		return nn`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12h6M12 9v6"/></svg>`;
+		return E`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 12h6M12 9v6"/></svg>`;
 	}
 	getOverviewSlots() {}
 	_applyRouteFromLocation(e = !1) {
-		let t = this.route?.path || (typeof window < "u" ? window.location.pathname : ""), n = typeof window < "u" ? window.location.search : "", r = ec(this.repoMeta.panelConfig, n, t), i = !!r.entryId || /[?&](tab|view|config_entry)=/i.test(n) || /\/(settings|config|about)\/?$/i.test(t);
-		(e || i) && (this._tab = r.tab, this._sysTab = r.sysTab, this._preferredEntryId = r.entryId, (r.aboutSubTab || r.readmeSectionId) && (this._about = {
+		let t = p0(this.repoMeta, this.route, this.getDomainTabs(), !!this.hass, this._cfg, e);
+		t.shouldApply && (this._tab = t.tab, this._sysTab = t.sysTab, this._preferredEntryId = t.preferredEntryId, t.aboutPatch && (this._about = {
 			...this._about,
-			...r.aboutSubTab ? { subTab: r.aboutSubTab } : {},
-			...r.readmeSectionId ? { readmeSectionId: r.readmeSectionId } : {}
-		}), !e && this.hass && this._tab === "system" && this._sysTab === "config" && !this._cfg.loading && (!this._cfg.entries || r.entryId && this._cfg.selectedEntryId !== r.entryId) && this._loadConfig(r.entryId));
+			...t.aboutPatch
+		}), t.shouldLoadConfig && this._loadConfig(t.preferredEntryId));
 	}
 	connectedCallback() {
 		super.connectedCallback();
 		let e = this.repoMeta;
-		this._about = {
+		ro(this), this._about = {
 			...this._about,
 			readmeSectionId: e.readmeSections[0]?.id ?? "overview"
-		}, this._applyRouteFromLocation(!0), typeof window < "u" && (window.addEventListener("location-changed", this._onLocationChanged), window.addEventListener("popstate", this._onLocationChanged)), this._resilience = new tf(e.domain ?? "panel", (e) => {
+		}, this._applyRouteFromLocation(!0), typeof window < "u" && (window.addEventListener("location-changed", this._onLocationChanged), window.addEventListener("popstate", this._onLocationChanged)), this._resilience = new o0(e.domain ?? "panel", (e) => {
 			this._resilienceState = e, this.classList.toggle("faserf-low-perf", e.lowPerf);
 		}), this._resilience.start((e) => {
 			this._resilienceState = e, this.classList.toggle("faserf-low-perf", e.lowPerf);
@@ -6415,6 +10337,16 @@ var af, Y = function(e, t, n, r) {
 			this._toast = "", this._toastTimer = void 0;
 		}, t);
 	}
+	async copyText(e) {
+		try {
+			await navigator.clipboard.writeText(e), this.showToast(this.isGerman ? "In Zwischenablage kopiert." : "Copied to clipboard.");
+		} catch {
+			this.showToast(this.isGerman ? "Kopieren fehlgeschlagen." : "Copy failed.");
+		}
+	}
+	_goBackConfigStep() {
+		(this._cfg.stepHistory ?? []).length <= 1 || this._loadConfig(this._cfg.selectedEntryId ?? this._preferredEntryId);
+	}
 	async _loadOverview() {
 		if (this.hass) {
 			this._overview = {
@@ -6423,7 +10355,7 @@ var af, Y = function(e, t, n, r) {
 				error: ""
 			};
 			try {
-				let e = await uu(this.hass, this.repoMeta.domain);
+				let e = await m1(this.hass, this.repoMeta.domain);
 				this._overview = {
 					...this._overview,
 					...e
@@ -6438,13 +10370,7 @@ var af, Y = function(e, t, n, r) {
 		}
 	}
 	_syncUrl() {
-		tc({
-			tab: this._tab,
-			sysTab: this._sysTab,
-			entryId: this._tab === "system" && this._sysTab === "config" ? this._cfg.selectedEntryId ?? this._preferredEntryId : void 0,
-			aboutSubTab: this._about.subTab,
-			readmeSectionId: this._about.readmeSectionId
-		});
+		co(m0(this._tab, this._sysTab, this._cfg.selectedEntryId, this._preferredEntryId, this._about));
 	}
 	_openSystem(e = "config", t) {
 		this._tab = "system", this._sysTab = e, t && (this._preferredEntryId = t), this._syncUrl(), e === "config" && this.hass && (!this._cfg.entries || t) && !this._cfg.loading && this._loadConfig(t ?? this._preferredEntryId), e === "about" && this._about.subTab === "issues" && !this._about.issues && !this._about.issuesLoading && this._loadIssues();
@@ -6458,7 +10384,7 @@ var af, Y = function(e, t, n, r) {
 				savedMsg: ""
 			};
 			try {
-				let t = await cl(this.hass, this.repoMeta.domain, e, {
+				let t = await o_(this.hass, this.repoMeta.domain, e, {
 					entries: this._cfg.entries,
 					liveTranslations: this._cfg.liveTranslations
 				});
@@ -6485,22 +10411,8 @@ var af, Y = function(e, t, n, r) {
 				savedMsg: ""
 			};
 			try {
-				let n = await ll(this.hass, t, e ?? this._cfg.values, e ? void 0 : this._cfg.flow?.data_schema);
-				if (n.type === "form" || n.type === "menu") {
-					let e = [...this._cfg.stepHistory ?? [], n.step_id || n.type];
-					this._cfg = {
-						...this._cfg,
-						saving: !1,
-						flow: n,
-						stepHistory: e,
-						values: n.type === "form" ? sl(n) : this._cfg.values
-					};
-				} else this._cfg = {
-					...this._cfg,
-					saving: !1,
-					flow: n,
-					savedMsg: "Settings saved."
-				};
+				let n = await s_(this.hass, t, e ?? this._cfg.values, e ? void 0 : this._cfg.flow?.data_schema);
+				this._cfg = h0(this._cfg, n, this.isGerman);
 			} catch (e) {
 				this._cfg = {
 					...this._cfg,
@@ -6518,7 +10430,7 @@ var af, Y = function(e, t, n, r) {
 				error: ""
 			};
 			try {
-				await dl(this.hass, e), this.showToast("Integration entry reloaded."), await this._loadConfig(e), await this._loadOverview();
+				await l_(this.hass, e), this.showToast("Integration entry reloaded."), await this._loadConfig(e), await this._loadOverview();
 			} catch (e) {
 				this._cfg = {
 					...this._cfg,
@@ -6539,7 +10451,7 @@ var af, Y = function(e, t, n, r) {
 			issuesError: ""
 		};
 		try {
-			let e = await nl(this.repoMeta.githubRepo);
+			let e = await as(this.repoMeta.githubRepo, !1, this.hass);
 			this._about = {
 				...this._about,
 				issues: e,
@@ -6567,58 +10479,53 @@ var af, Y = function(e, t, n, r) {
 		};
 	}
 	render() {
-		let e = this.repoMeta, t = e.panelConfig, n = t?.overviewMode !== "disabled", r = t?.customSubpage?.enabled !== !1, i = [], a = {
-			id: "overview",
-			label: "Overview",
-			badge: this._overview.entities.length || void 0,
-			icon: nn`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`
-		}, o = {
-			id: "custom",
-			label: t?.customSubpage?.label || "Details",
-			icon: nn`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2 2.1 6.8L12 16l-6.6 4 2.1-6.8L2 9h7z"/></svg>`
-		};
-		n && i.push(a), r && i.push(o);
-		let s = n ? "overview" : "custom", c = this._tab === "system" ? "" : this._tab, l = this.panelIcon;
-		return b`
-      ${us({
+		let e = this.repoMeta, t = e.panelConfig, { tabs: n, overviewEnabled: r, customEnabled: i, defaultTab: a, activeDomainTab: o, activePrimary: s } = g0(e, this.getDomainTabs(), this._tab, this._overview.entities.length, this.isGerman), c = this.panelIcon, l = this.topBarActions;
+		return T`
+      ${io({
 			host: this,
 			title: e.name || t?.title || e.domain,
-			icon: l,
-			showBack: this._tab !== s,
+			icon: c,
+			standalone: this.standalone,
+			actions: l === D ? void 0 : l,
+			showBack: !this.standalone && this._tab !== a,
 			onBack: () => {
-				this._tab = s, this._syncUrl();
+				this._tab = a, this._syncUrl();
 			}
 		})}
       <div class="ha-content">
-        ${this._tab === "overview" && n ? b`
+        ${this._tab === "overview" && r ? T`
               ${this.renderHomeSection()}
-              ${ad(this.hass, e, this._overview, this.getOverviewCallbacks(), this.getOverviewSlots())}
-            ` : this._tab === "custom" && r ? b`${this.renderCustomSection()}` : b`
-                <div class="ha-subtabs">
-                  <button
-                    class="ha-subtab ${this._sysTab === "config" ? "active" : ""}"
-                    @click=${() => this._openSystem("config")}
-                  >
-                    Settings
-                  </button>
-                  <button
-                    class="ha-subtab ${this._sysTab === "about" ? "active" : ""}"
-                    @click=${() => this._openSystem("about")}
-                  >
-                    About &amp; README
-                  </button>
-                </div>
-                ${this._sysTab === "config" ? iu(e.domain, this._cfg, (e, t) => {
+              ${h1(this.hass, e, this._overview, this.getOverviewCallbacks(), this.getOverviewSlots())}
+            ` : o ? T`${o.render()}` : this._tab === "custom" && i ? T`${this.renderCustomSection()}` : T`
+                  <div class="ha-subtabs">
+                    <button
+                      class="ha-subtab ${this._sysTab === "config" ? "active" : ""}"
+                      @click=${() => this._openSystem("config")}
+                    >
+                      ${this.isGerman ? "Einstellungen" : "Settings"}
+                    </button>
+                    <button
+                      class="ha-subtab ${this._sysTab === "about" ? "active" : ""}"
+                      @click=${() => this._openSystem("about")}
+                    >
+                      ${this.isGerman ? "Über & README" : "About & README"}
+                    </button>
+                  </div>
+                  ${this._sysTab === "config" ? __(e.domain, this._cfg, (e, t) => {
+			let n = {
+				...this._cfg.values,
+				[e]: t
+			};
 			this._cfg = {
 				...this._cfg,
-				values: {
-					...this._cfg.values,
-					[e]: t
-				}
+				values: n,
+				dirty: gg(this._cfg.initialValues, n)
 			};
 		}, () => void this._saveConfig(), (e) => void this._loadConfig(e), this, {
 			meta: e,
 			hass: this.hass,
+			locale: this.isGerman ? "de" : "en",
+			standalone: this.standalone,
 			onToggleInfo: (e) => {
 				this._cfg = {
 					...this._cfg,
@@ -6638,6 +10545,7 @@ var af, Y = function(e, t, n, r) {
 				};
 			},
 			onSelectMenu: (e) => void this._saveConfig({ next_step_id: e }),
+			onBackStep: () => this._goBackConfigStep(),
 			onOpenReadme: (e) => {
 				this._about = {
 					...this._about,
@@ -6645,44 +10553,517 @@ var af, Y = function(e, t, n, r) {
 					readmeSectionId: e
 				}, this._openSystem("about");
 			},
-			onReloadEntry: (e) => void this._reloadEntry(e)
-		}) : rl(e, this._about, (e) => {
+			onReloadEntry: (e) => void this._reloadEntry(e),
+			onNavigateHa: (e) => to(e),
+			onCopyDeepLink: (e) => void this.copyText(e)
+		}) : os(e, this._about, (e) => {
 			this._about = {
 				...this._about,
 				...e
 			}, this._syncUrl(), e.subTab === "issues" && !this._about.issues && !this._about.issuesLoading && this._loadIssues();
-		}, () => void this._loadIssues())}
-              `}
+		}, () => void this._loadIssues(), {
+			locale: this.isGerman ? "de" : "en",
+			standalone: this.standalone,
+			onNavigateHa: (e) => to(e),
+			onCopyText: (e) => void this.copyText(e),
+			onOpenSettings: () => this._openSystem("config")
+		})}
+                `}
       </div>
-      ${this._toast ? cu(this._toast, "info", void 0, void 0, () => {
+      ${this._toast ? r1(this._toast, "info", void 0, void 0, () => {
 			this._toast = "";
-		}) : S}
-      ${ds(i, c, (e) => {
+		}) : D}
+      ${ao(n, s, (e) => {
 			this._tab = e, this._syncUrl();
 		}, "Navigation", {
 			active: this._tab === "system",
-			label: "Settings & About",
+			label: this.isGerman ? "Einstellungen & Über" : "Settings & About",
 			onClick: () => this._openSystem(this._sysTab)
 		})}
     `;
 	}
 };
-af = X, af.baseStyles = [
-	rf,
-	cs,
-	sc,
-	au,
-	lu,
-	dc,
-	ol,
-	nf
-], Y([E({ attribute: !1 })], X.prototype, "hass", void 0), Y([E({ attribute: !1 })], X.prototype, "route", void 0), Y([E({ type: Boolean })], X.prototype, "narrow", void 0), Y([D()], X.prototype, "_tab", void 0), Y([D()], X.prototype, "_sysTab", void 0), Y([D()], X.prototype, "_preferredEntryId", void 0), Y([D()], X.prototype, "_toast", void 0), Y([D()], X.prototype, "_overview", void 0), Y([D()], X.prototype, "_about", void 0), Y([D()], X.prototype, "_cfg", void 0), Y([D()], X.prototype, "_resilienceState", void 0);
+_0 = Z, _0.baseStyles = [
+	c0,
+	eo,
+	go,
+	e1,
+	p1,
+	ho,
+	hg,
+	s0
+], ev([j({ attribute: !1 })], Z.prototype, "hass", void 0), ev([j({ attribute: !1 })], Z.prototype, "route", void 0), ev([j({ type: Boolean })], Z.prototype, "narrow", void 0), ev([j({ type: Boolean })], Z.prototype, "standalone", void 0), ev([M()], Z.prototype, "_tab", void 0), ev([M()], Z.prototype, "_sysTab", void 0), ev([M()], Z.prototype, "_preferredEntryId", void 0), ev([M()], Z.prototype, "_toast", void 0), ev([M()], Z.prototype, "_overview", void 0), ev([M()], Z.prototype, "_about", void 0), ev([M()], Z.prototype, "_cfg", void 0), ev([M()], Z.prototype, "_resilienceState", void 0), o`
+  .ha-chart-card {
+    padding: var(--faserf-space-md, 1rem);
+    border-radius: var(--faserf-radius-lg, 18px);
+    background: var(--faserf-surface);
+    border: 1px solid var(--faserf-border);
+    box-shadow: var(--faserf-shadow-1);
+  }
+  .ha-chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ha-chart-title {
+    margin: 0;
+    font-size: var(--faserf-text-base, 1rem);
+    font-weight: 700;
+    color: var(--faserf-text);
+  }
+`;
+// ../../repo-template/frontend-template/ha-ui/dist/ha-ui/dashboard-card-base.js
+var tv, nv = function(e, t, n, r) {
+	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
+	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
+	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
+	return i > 3 && a && Object.defineProperty(t, n, a), a;
+}, rv = class extends A {
+	constructor() {
+		super(...arguments), this._config = {}, this.eco = "ha";
+	}
+	setConfig(e) {
+		this._config = e ?? {};
+	}
+	getCardSize() {
+		return 3;
+	}
+	getGridOptions() {
+		return {
+			columns: 12,
+			rows: 3,
+			min_columns: 6,
+			min_rows: 2
+		};
+	}
+	updated(e) {
+		if (super.updated(e), e.has("hass")) {
+			let e = er(this), t = _n(e.theme, this.hass, this);
+			N(e.theme, e.oled, {
+				root: this,
+				eco: this.eco,
+				hass: this.hass
+			}), this.setAttribute("data-faserf-resolved-theme", t);
+		}
+	}
+	findStateBySuffix(e) {
+		let t = this.hass?.states ?? {}, n = Object.keys(t).find((t) => t.startsWith("sensor.") && e.some((e) => t.endsWith(e)));
+		return n ? t[n].state : null;
+	}
+};
+tv = rv, tv.styles = [c0, o`
+      :host {
+        display: block;
+      }
+      ha-card {
+        display: block;
+        padding: var(--faserf-space-md, 1rem);
+        background: var(--ha-card-background, var(--faserf-surface));
+        border: 1px solid var(--ha-card-border-color, var(--faserf-border));
+        border-radius: var(--ha-card-border-radius, var(--faserf-radius-lg, 18px));
+        color: var(--primary-text-color, var(--faserf-text));
+      }
+      .dc-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .dc-title {
+        margin: 0;
+        font-size: var(--faserf-text-base, 1rem);
+        font-weight: 700;
+      }
+      .dc-link {
+        color: var(--faserf-accent-text, var(--primary-color));
+        text-decoration: none;
+        font-size: var(--faserf-text-xs, 0.78rem);
+        font-weight: 600;
+        min-height: var(--faserf-tap-min, 44px);
+        display: inline-flex;
+        align-items: center;
+      }
+      .dc-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+        gap: 8px;
+      }
+      .dc-tile {
+        background: var(--faserf-surface-2, var(--secondary-background-color));
+        border: 1px solid var(--faserf-border, var(--divider-color));
+        border-radius: var(--faserf-radius-sm, 10px);
+        padding: 10px;
+        text-align: center;
+      }
+      .dc-val {
+        font-size: var(--faserf-text-lg, 1.125rem);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--faserf-text, var(--primary-text-color));
+      }
+      .dc-lbl {
+        font-size: var(--faserf-text-xs, 0.75rem);
+        color: var(--faserf-text-muted, var(--secondary-text-color));
+      }
+    `], nv([j({ attribute: !1 })], rv.prototype, "hass", void 0), nv([M()], rv.prototype, "_config", void 0), o`
+  .ha-fe-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border-radius: var(--faserf-radius-md, 14px);
+    background: var(--faserf-surface);
+    border: 1px solid var(--faserf-border);
+    margin-bottom: 12px;
+  }
+  .ha-fe-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: var(--faserf-text-sm, 0.875rem);
+  }
+  .ha-fe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(192px, 1fr));
+    gap: 10px;
+  }
+  .ha-fe-tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px;
+    border-radius: var(--faserf-radius-md, 14px);
+    background: var(--faserf-surface);
+    border: 1px solid var(--faserf-border);
+    transition: border-color var(--faserf-duration-fast, 160ms) ease;
+  }
+  .ha-fe-tile:hover {
+    border-color: var(--faserf-accent);
+  }
+  .ha-fe-btn {
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 6px 12px;
+    border-radius: var(--faserf-radius-sm, 10px);
+    border: 1px solid var(--faserf-border);
+    background: var(--faserf-surface-2);
+    color: var(--faserf-text);
+    font: inherit;
+    font-size: var(--faserf-text-xs, 0.78rem);
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ha-fe-btn.primary {
+    background: var(--faserf-accent);
+    color: var(--faserf-on-accent);
+    border-color: transparent;
+  }
+`, o`
+  .ha-ir-card {
+    background: var(--faserf-surface);
+    border: 1px solid var(--faserf-border);
+    border-radius: var(--faserf-radius-lg, 18px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ha-ir-field label {
+    display: block;
+    font-size: var(--faserf-text-sm, 0.875rem);
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--faserf-text);
+  }
+  .ha-ir-input,
+  .ha-ir-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: var(--faserf-radius-sm, 10px);
+    border: 1px solid var(--faserf-border);
+    background: var(--faserf-surface-2);
+    color: var(--faserf-text);
+    font: inherit;
+    min-height: var(--faserf-tap-min, 44px);
+  }
+  .ha-ir-textarea {
+    min-height: 96px;
+    resize: vertical;
+  }
+  .ha-ir-pre {
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    background: var(--faserf-surface-2);
+    border: 1px solid var(--faserf-border);
+    border-radius: var(--faserf-radius-sm, 10px);
+    padding: 12px;
+    font-family: var(--faserf-font-mono);
+    font-size: var(--faserf-text-xs, 0.78rem);
+    max-height: 240px;
+    overflow: auto;
+  }
+`, o`
+  .ha-quota-buckets {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .ha-quota-bucket {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .ha-quota-bucket-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .ha-quota-bucket-head strong {
+    color: var(--primary-text-color);
+    font-variant-numeric: tabular-nums;
+  }
+  .ha-quota-bar-track {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-2, rgba(255, 255, 255, 0.08));
+    overflow: hidden;
+  }
+  .ha-quota-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+    transition: width 300ms var(--ha-ui-spring, ease);
+  }
+  .ha-quota-bar-fill.warn {
+    background: var(--warn, #f59e0b);
+  }
+  .ha-quota-bar-fill.neg {
+    background: var(--neg, #ef4444);
+  }
+  .ha-breakdown-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ha-breakdown-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ha-breakdown-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+  }
+  .ha-breakdown-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ha-breakdown-value {
+    color: var(--muted);
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .ha-spark-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 54px;
+    padding-top: 4px;
+  }
+  .ha-spark-col {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    min-width: 0;
+  }
+  .ha-spark-bar {
+    width: 100%;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: color-mix(in srgb, var(--accent) 80%, transparent);
+    transition: height 240ms ease;
+  }
+  .ha-spark-lbl {
+    font-size: 0.62rem;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+`, o`
+  .ha-log-shell {
+    background: var(--faserf-surface);
+    border: 1px solid var(--faserf-border);
+    border-radius: var(--faserf-radius-lg, 18px);
+    overflow: hidden;
+  }
+  .ha-log-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--faserf-border);
+    background: var(--faserf-surface-2);
+  }
+  .ha-log-list {
+    max-height: 420px;
+    overflow: auto;
+    font-family: var(--faserf-font-mono);
+    font-size: var(--faserf-text-xs, 0.78rem);
+  }
+  .ha-log-row {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 8px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--faserf-border);
+    align-items: baseline;
+  }
+  .ha-log-row:last-child {
+    border-bottom: none;
+  }
+  .ha-log-lvl {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+  .ha-log-lvl.error { color: var(--faserf-err); }
+  .ha-log-lvl.warning { color: var(--faserf-warn); }
+  .ha-log-lvl.info { color: var(--faserf-info); }
+  .ha-log-lvl.debug { color: var(--faserf-text-muted); }
+`, o`
+  .ha-std-shell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--faserf-space-md, 1rem);
+    container-type: inline-size;
+  }
+  .ha-std-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 4px;
+    border-radius: var(--faserf-radius-md, 14px);
+    background: var(--faserf-surface-2, var(--surface-2));
+    border: 1px solid var(--faserf-border, var(--border));
+  }
+  .ha-std-tab {
+    appearance: none;
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 0 14px;
+    border-radius: var(--faserf-radius-sm, 10px);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--faserf-text-muted, var(--muted));
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .ha-std-tab[aria-selected="true"] {
+    background: var(--faserf-accent, var(--accent));
+    color: var(--faserf-on-accent, #ffffff);
+  }
+  .ha-std-tab:focus-visible,
+  .ha-std-refresh:focus-visible {
+    outline: 2px solid var(--faserf-focus-ring, Highlight);
+    outline-offset: 2px;
+  }
+  .ha-std-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--faserf-space-sm, 0.75rem);
+  }
+  .ha-std-card {
+    padding: var(--faserf-density-pad, 1rem);
+    border-radius: var(--faserf-radius-lg, 18px);
+    background: var(--faserf-surface, var(--surface));
+    border: 1px solid var(--faserf-border, var(--border));
+    box-shadow: var(--faserf-shadow-1);
+  }
+  .ha-std-kpi-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--faserf-text-muted, var(--muted));
+  }
+  .ha-std-kpi-value {
+    margin-block-start: 4px;
+    font-size: clamp(1.25rem, 1rem + 0.8cqi, 1.65rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .ha-std-kpi-sub {
+    margin-block-start: 2px;
+    font-size: 0.78rem;
+    color: var(--faserf-text-muted, var(--muted));
+  }
+  .ha-std-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ha-std-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--faserf-radius-sm, 10px);
+    background: var(--faserf-surface-2, var(--surface-2));
+    border: 1px solid var(--faserf-border, var(--border));
+    font-variant-numeric: tabular-nums;
+  }
+  .ha-std-refresh {
+    appearance: none;
+    min-height: var(--faserf-tap-min, 44px);
+    padding: 0 14px;
+    border-radius: var(--faserf-radius-sm, 10px);
+    border: 1px solid var(--faserf-border, var(--border));
+    background: var(--faserf-surface-2, var(--surface-2));
+    color: var(--faserf-text, var(--primary-text-color));
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  @container (max-width: 34rem) {
+    .ha-std-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+`;
 // panel/src/auth-modal.ts
-function of(e, t, n) {
-	return su(e, t, n, "Authentication method");
+function iv(e, t, n) {
+	return n1(e, t, n, "Authentication method");
 }
-var sf = "https://www.epicgames.com/id/api/redirect?clientId=34a02cf8f4414e29b15921876da36f9a&responseType=code";
-function cf(e) {
+var av = "https://www.epicgames.com/id/api/redirect?clientId=34a02cf8f4414e29b15921876da36f9a&responseType=code";
+function ov(e) {
 	let t = e.trim();
 	if (!t) return "";
 	let n = t.match(/"(?:authorizationCode|code|exchangeCode)"\s*:\s*"([a-fA-F0-9]{32})"/);
@@ -6692,15 +11073,15 @@ function cf(e) {
 	let i = t.match(/\b([a-fA-F0-9]{32})\b/);
 	return i ? i[1] : "";
 }
-function lf(e, t, n, r) {
-	let i = n?.oauth_urls?.[e] || "", a = e === "epic" || e === "unreal", o = a ? cf(t.oauthCode) : "", s = a ? "Paste the entire JSON response, redirect URL, or raw 32-char authorizationCode:" : "After redirect to the blank embed.gog.com page, copy the full URL from your address bar and paste it here:";
-	return b`
+function sv(e, t, n, r) {
+	let i = n?.oauth_urls?.[e] || "", a = e === "epic" || e === "unreal", o = a ? ov(t.oauthCode) : "", s = a ? "Paste the entire JSON response, redirect URL, or raw 32-char authorizationCode:" : "After redirect to the blank embed.gog.com page, copy the full URL from your address bar and paste it here:";
+	return T`
     <div class="gf-step-box">
       <div class="gf-step-num">Step 1</div>
       <div class="gf-step-body">
         <p class="ha-ui-muted">Sign in with your ${t.label} account in a new browser tab.</p>
         <div class="gf-actions">
-          ${i ? b`
+          ${i ? T`
                 <a
                   class="ha-ui-btn primary"
                   href=${i}
@@ -6710,18 +11091,18 @@ function lf(e, t, n, r) {
                 >
                   Open ${a ? "Epic Games" : "GOG"} Login ↗
                 </a>
-              ` : b`<span class="gf-banner warn">Login URL unavailable — refresh status and try again.</span>`}
-          ${a ? b`
+              ` : T`<span class="gf-banner warn">Login URL unavailable — refresh status and try again.</span>`}
+          ${a ? T`
                 <a
                   class="ha-ui-btn"
-                  href=${sf}
+                  href=${av}
                   target="_blank"
                   rel="noopener noreferrer"
                   @click=${(e) => e.stopPropagation()}
                 >
                   Already signed in? Get Code JSON ↗
                 </a>
-              ` : S}
+              ` : D}
         </div>
       </div>
     </div>
@@ -6736,7 +11117,7 @@ function lf(e, t, n, r) {
           placeholder=${a ? "{\"authorizationCode\":\"...\"} or code=... or 32-char hex" : "https://embed.gog.com/on_login_success?code=..."}
           @input=${(e) => r.onUpdate({ oauthCode: e.target.value })}
         ></textarea>
-        ${a && o ? b`<div class="gf-banner info"><span>${K("Code detected", "pos")} <code>${o.slice(0, 6)}…${o.slice(-4)}</code></span></div>` : S}
+        ${a && o ? T`<div class="gf-banner info"><span>${L("Code detected", "pos")} <code>${o.slice(0, 6)}…${o.slice(-4)}</code></span></div>` : D}
         <button
           type="button"
           class="ha-ui-btn primary"
@@ -6751,9 +11132,9 @@ function lf(e, t, n, r) {
     </div>
   `;
 }
-function uf(e, t, n) {
-	return b`
-    ${of([
+function cv(e, t, n) {
+	return T`
+    ${iv([
 		{
 			id: "qr",
 			label: "QR Code (Recommended)"
@@ -6777,30 +11158,30 @@ function uf(e, t, n) {
 			info: ""
 		}), t === "qr" && !e.steamQrImage && n.onSteamQrStart();
 	})}
-    ${e.method === "qr" ? b`
+    ${e.method === "qr" ? T`
           <div class="gf-qr-wrap">
-            ${e.steamQrImage ? b`
+            ${e.steamQrImage ? T`
                   <div class="gf-qr-card">
                     <img src=${e.steamQrImage} alt="Steam QR Code" class="gf-qr-img" />
                   </div>
-                  <p class="ha-ui-muted" style="text-align:center">
+                  <p class="ha-ui-muted gf-text-center">
                     Scan with the <strong>Steam Mobile App</strong> — login completes automatically.
                   </p>
                   <div class="gf-actions-center">
-                    ${e.steamQrUrl ? b`<a class="ha-ui-btn" href=${e.steamQrUrl} target="_blank" rel="noopener noreferrer">Open in Steam App ↗</a>` : S}
+                    ${e.steamQrUrl ? T`<a class="ha-ui-btn" href=${e.steamQrUrl} target="_blank" rel="noopener noreferrer">Open in Steam App ↗</a>` : D}
                     <button type="button" class="ha-ui-btn" ?disabled=${e.busy} @click=${() => n.onSteamQrStart()}>
                       Refresh QR
                     </button>
                   </div>
-                ` : b`
+                ` : T`
                   <p class="ha-ui-muted">Generating Steam QR code...</p>
                   <button type="button" class="ha-ui-btn primary" ?disabled=${e.busy} @click=${() => n.onSteamQrStart()}>
                     Generate QR Code
                   </button>
                 `}
           </div>
-        ` : S}
-    ${e.method === "credentials" ? e.steamNeedGuard ? b`
+        ` : D}
+    ${e.method === "credentials" ? e.steamNeedGuard ? T`
             <div class="ha-cfg-field">
               <label class="ha-cfg-label">Steam Guard / Email 2FA Code</label>
               <input
@@ -6819,7 +11200,7 @@ function uf(e, t, n) {
             >
               ${e.busy ? "Verifying..." : "Submit Steam Guard Code"}
             </button>
-          ` : b`
+          ` : T`
             <div class="ha-cfg-field">
               <label class="ha-cfg-label">Steam Username</label>
               <input
@@ -6846,18 +11227,18 @@ function uf(e, t, n) {
             >
               ${e.busy ? "Signing in..." : "Sign in to Steam"}
             </button>
-          ` : S}
-    ${e.method === "steam_online" ? b`
+          ` : D}
+    ${e.method === "steam_online" ? T`
           <p class="ha-ui-muted">Import API key & Steam ID directly from your configured Home Assistant Steam integration.</p>
           <button type="button" class="ha-ui-btn primary" ?disabled=${e.busy} @click=${() => n.onSteamOnlineImport()}>
             ${e.busy ? "Importing..." : "Import Official Steam Account"}
           </button>
-        ` : S}
-    ${e.method === "cookie" ? df(e, n, "steamLoginSecure=...; sessionid=...") : S}
+        ` : D}
+    ${e.method === "cookie" ? lv(e, n, "steamLoginSecure=...; sessionid=...") : D}
   `;
 }
-function df(e, t, n) {
-	return b`
+function lv(e, t, n) {
+	return T`
     <div class="ha-cfg-field">
       <label class="ha-cfg-label">Session Cookie Header</label>
       <textarea
@@ -6878,12 +11259,12 @@ function df(e, t, n) {
     </button>
   `;
 }
-function ep(e, t, n) {
-	if (!e.open) return S;
-	let r = e.store, i = b`
+function uv(e, t, n) {
+	if (!e.open) return D;
+	let r = e.store, i = T`
     <div class="gf-modal-content">
       ${function(e, t) {
-		return b`
+		return T`
     <div class="gf-meta-grid">
       <div class="ha-cfg-field">
         <label class="ha-cfg-label">Account Label</label>
@@ -6906,8 +11287,8 @@ function ep(e, t, n) {
     </div>
   `;
 	}(e, n)}
-      ${r === "unreal" ? b`
-            ${of([
+      ${r === "unreal" ? T`
+            ${iv([
 		{
 			id: "cookie",
 			label: "Fab Cookie (Recommended)"
@@ -6925,7 +11306,7 @@ function ep(e, t, n) {
 		error: "",
 		info: ""
 	}))}
-            ${e.method === "cookie" ? b`
+            ${e.method === "cookie" ? T`
                   <div class="gf-banner info">
                     <span>
                       Fab rejects Epic Launcher OAuth tokens (HTTP 401). Sign in at
@@ -6933,8 +11314,8 @@ function ep(e, t, n) {
                       open DevTools (<code>F12</code> → Network), and paste the <code>Cookie</code> request header.
                     </span>
                   </div>
-                  ${df(e, n, "fab_sessionid=...; fab_csrftoken=...")}
-                ` : e.method === "epic_link" ? b`
+                  ${lv(e, n, "fab_sessionid=...; fab_csrftoken=...")}
+                ` : e.method === "epic_link" ? T`
                     <p class="ha-ui-muted">
                       Attempts a best-effort Epic Games SSO exchange for Fab.
                       ${t?.epic_configured ? "If Fab blocks it (401/403), use the Fab Cookie tab." : "Connect Epic Games Store first, or use the Fab Cookie tab."}
@@ -6947,12 +11328,12 @@ function ep(e, t, n) {
                     >
                       ${e.busy ? "Exchanging SSO..." : "Try Epic SSO Exchange"}
                     </button>
-                  ` : lf("unreal", e, t, n)}
-          ` : S}
-      ${r === "epic" || r === "gog" ? lf(r, e, t, n) : S}
-      ${r === "steam" ? uf(e, t, n) : S}
-      ${r === "prime" ? b`
-            ${t?.browserless_configured ? b`
+                  ` : sv("unreal", e, t, n)}
+          ` : D}
+      ${r === "epic" || r === "gog" ? sv(r, e, t, n) : D}
+      ${r === "steam" ? cv(e, t, n) : D}
+      ${r === "prime" ? T`
+            ${t?.browserless_configured ? T`
                   <div class="ha-cfg-field">
                     <label class="ha-cfg-label">Amazon Email</label>
                     <input class="ha-cfg-input" type="email" .value=${e.username} @input=${(e) => n.onUpdate({ username: e.target.value })} />
@@ -6968,30 +11349,30 @@ function ep(e, t, n) {
                   <button type="button" class="ha-ui-btn primary" ?disabled=${e.busy || !e.username.trim() || !e.password} @click=${() => n.onSubmitPrime()}>
                     ${e.busy ? "Signing in..." : "Sign in via Browserless"}
                   </button>
-                ` : b`
+                ` : T`
                   <div class="gf-banner warn">
                     <strong>Browserless not configured.</strong> Amazon Prime Gaming login requires a Browserless URL in Integration Settings, or a manual session cookie below.
-                    <button type="button" class="ha-ui-btn" style="margin-top:8px" @click=${() => n.onOpenSettings()}>
+                    <button type="button" class="ha-ui-btn gf-mt-sm" @click=${() => n.onOpenSettings()}>
                       Open Integration Settings
                     </button>
                   </div>
-                  ${df(e, n, "session-id=...; ubid-main=...; at-main=...")}
+                  ${lv(e, n, "session-id=...; ubid-main=...; at-main=...")}
                 `}
-          ` : S}
-      ${r === "epic" || r === "gog" ? b`
+          ` : D}
+      ${r === "epic" || r === "gog" ? T`
             <details class="gf-advanced">
               <summary>Advanced: Manual Cookie Header</summary>
-              <div style="margin-top:10px">
-                ${df(e, n, "Paste Cookie header...")}
+              <div class="gf-mt-md">
+                ${lv(e, n, "Paste Cookie header...")}
               </div>
             </details>
-          ` : S}
-      ${e.info ? b`<div class="gf-banner info">${K("Info", "accent")} <span>${e.info}</span></div>` : S}
-      ${e.error ? b`<div class="gf-banner error">${K("Error", "neg")} <span>${e.error}</span></div>` : S}
+          ` : D}
+      ${e.info ? T`<div class="gf-banner info">${L("Info", "accent")} <span>${e.info}</span></div>` : D}
+      ${e.error ? T`<div class="gf-banner error">${L("Error", "neg")} <span>${e.error}</span></div>` : D}
     </div>
   `;
 	return function(e) {
-		return e.open ? b`
+		return e.open ? T`
     <div
       class="ha-drawer-backdrop"
       role="dialog"
@@ -7007,20 +11388,20 @@ function ep(e, t, n) {
           <button class="ha-icon-btn" aria-label="Close" @click=${e.onClose}>✕</button>
         </div>
         <div>${e.body}</div>
-        ${e.footer ? b`<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">${e.footer}</div>` : S}
+        ${e.footer ? T`<div style="margin-top:14px;display:flex;justify-content:flex-end;gap:8px">${e.footer}</div>` : D}
       </div>
     </div>
-  ` : S;
+  ` : D;
 	}({
 		open: e.open,
 		title: `Connect ${e.label}`,
 		onClose: n.onClose,
 		body: i,
-		footer: b`<button type="button" class="ha-ui-btn" @click=${n.onClose}>Close</button>`
+		footer: T`<button type="button" class="ha-ui-btn" @click=${n.onClose}>Close</button>`
 	});
 }
 // panel/src/offers-view.ts
-function tp(e) {
+function dv(e) {
 	if (!e) return "";
 	try {
 		let t = new URL(e);
@@ -7029,15 +11410,15 @@ function tp(e) {
 		return "";
 	}
 }
-function np(e) {
+function fv(e) {
 	let t = e.status?.offers || [], n = e.status?.stores || [], r = new Set(n.filter((e) => e.authenticated).map((e) => e.store)), i = r.size > 0, a = e.connectedOnly === null ? i : e.connectedOnly, o = a ? t.filter((e) => r.has(e.store)) : t, s = e.query.trim().toLowerCase(), c = s ? o.filter((t) => t.title.toLowerCase().includes(s) || (e.status?.store_labels?.[t.store] || t.store).toLowerCase().includes(s)) : o, l = c.filter((e) => !e.claimed).length, u = c.filter((e) => e.claimed).length, d = c.filter((t) => e.claimFilter === "unclaimed" ? !t.claimed : e.claimFilter !== "claimed" || !!t.claimed), f = ["all", ...new Set(o.map((e) => e.store))], p = f.map((t) => ({
 		id: t,
 		label: t === "all" ? "All Stores" : e.status?.store_labels?.[t] || t,
 		count: t === "all" ? d.length : d.filter((e) => e.store === t).length
 	})), m = d.filter((t) => e.activeStore === "all" || t.store === e.activeStore);
-	return b`
+	return T`
     <div class="gf-toolbar">
-      ${su([
+      ${n1([
 		{
 			id: "unclaimed",
 			label: `Available (${l})`
@@ -7051,7 +11432,7 @@ function np(e) {
 			label: `Claimed (${u})`
 		}
 	], e.claimFilter, (t) => e.onClaimFilterChange(t), "Offer claim status filter")}
-      ${i ? b`
+      ${i ? T`
             <button
               type="button"
               class="ha-subtab ${a ? "active" : ""}"
@@ -7059,9 +11440,9 @@ function np(e) {
             >
               Connected Only
             </button>
-          ` : S}
+          ` : D}
     </div>
-    ${ou({
+    ${t1({
 		query: e.query,
 		placeholder: "Search free games or stores...",
 		onQueryChange: e.onQueryChange,
@@ -7070,20 +11451,20 @@ function np(e) {
 		onChipChange: e.onActiveStoreChange,
 		countLabel: `${m.length} shown`
 	})}
-    ${m.length === 0 ? q({
+    ${m.length === 0 ? ns({
 		title: "No matching free offers",
 		subtitle: t.length > 0 ? "Try clearing search or switching filters to view claimed offers or unconnected stores." : "Press Refresh to fetch the latest free games across your enabled stores.",
 		actionLabel: t.length > 0 ? "Show All Offers" : "Refresh Offers",
 		onAction: () => {
 			t.length > 0 ? (e.onQueryChange(""), e.onClaimFilterChange("all"), e.onToggleConnectedOnly(!1), e.onActiveStoreChange("all")) : e.onRefresh();
 		}
-	}) : b`
+	}) : T`
           <div class="gf-offer-grid">
             ${m.map((t) => {
 		let n = e.status?.store_labels?.[t.store] || t.store, i = !t.claimed && r.has(t.store);
-		return b`
+		return T`
                 <article class="ha-glass-card interactive gf-offer-card">
-                  ${t.image_url ? b`
+                  ${t.image_url ? T`
                         <div class="gf-cover-wrap">
                           <img
                             class="gf-cover-img"
@@ -7095,17 +11476,17 @@ function np(e) {
 		}}
                           />
                         </div>
-                      ` : S}
+                      ` : D}
                   <div class="gf-offer-body">
                     <div class="gf-card-head">
                       <strong class="gf-offer-title">${t.title}</strong>
-                      ${K(t.claimed ? "Claimed" : "Free", t.claimed ? "pos" : "accent")}
+                      ${L(t.claimed ? "Claimed" : "Free", t.claimed ? "pos" : "accent")}
                     </div>
                     <span class="ha-ui-muted">
                       ${n}${t.expires_at ? ` · Ends ${t.expires_at.slice(0, 10)}` : ""}
                     </span>
                     <div class="gf-actions">
-                      ${i ? b`
+                      ${i ? T`
                             <button
                               type="button"
                               class="ha-ui-btn primary"
@@ -7114,17 +11495,17 @@ function np(e) {
                             >
                               Claim
                             </button>
-                          ` : S}
-                      ${tp(t.url) ? b`
+                          ` : D}
+                      ${dv(t.url) ? T`
                             <a
                               class="gf-link"
-                              href=${tp(t.url)}
+                              href=${dv(t.url)}
                               target="_blank"
                               rel="noopener noreferrer"
                             >
                               Store Page ↗
                             </a>
-                          ` : S}
+                          ` : D}
                     </div>
                   </div>
                 </article>
@@ -7135,50 +11516,50 @@ function np(e) {
   `;
 }
 // panel/src/stores-view.ts
-var rp = {
+var pv = {
 	epic: {
 		code: "EG",
-		color: "#3b82f6"
+		mod: "gf-monogram-epic"
 	},
 	prime: {
 		code: "PG",
-		color: "#8b5cf6"
+		mod: "gf-monogram-prime"
 	},
 	gog: {
 		code: "GO",
-		color: "#a855f7"
+		mod: "gf-monogram-gog"
 	},
 	steam: {
 		code: "ST",
-		color: "#0ea5e9"
+		mod: "gf-monogram-steam"
 	},
 	unreal: {
 		code: "FB",
-		color: "#14b8a6"
+		mod: "gf-monogram-unreal"
 	}
 };
-function ip(e) {
-	let t = rp[e] || {
+function mv(e) {
+	let t = pv[e] || {
 		code: e.slice(0, 2).toUpperCase(),
-		color: "var(--accent)"
+		mod: "gf-monogram-default"
 	};
-	return b`
-    <span class="gf-monogram" style=${`--gf-store-color:${t.color}`} aria-hidden="true">
+	return T`
+    <span class="gf-monogram ${t.mod}" aria-hidden="true">
       ${t.code}
     </span>
   `;
 }
-function ap(e) {
-	return e.authenticated ? e.can_claim === !1 ? K("Read-Only", "warn") : K("Connected", "pos") : K("Setup", "warn");
+function hv(e) {
+	return e.authenticated ? e.can_claim === !1 ? L("Read-Only", "warn") : L("Connected", "pos") : L("Setup", "warn");
 }
-function op(e, t, n, r) {
-	return b`
+function gv(e, t, n, r) {
+	return T`
     <div class="gf-store-grid">
-      ${(e?.stores || []).map((e) => b`
+      ${(e?.stores || []).map((e) => T`
           <article class="ha-glass-card interactive gf-store-card">
             <div class="gf-store-top">
               <div class="gf-title-row">
-                ${ip(e.store)}
+                ${mv(e.store)}
                 <div class="gf-store-title-meta">
                   <h3 class="gf-card-title">${e.label || e.store}</h3>
                   <span class="gf-store-sub">
@@ -7186,13 +11567,13 @@ function op(e, t, n, r) {
                   </span>
                 </div>
               </div>
-              ${ap(e)}
+              ${hv(e)}
             </div>
-            ${e.error || e.auth_error ? b`
+            ${e.error || e.auth_error ? T`
                   <div class="gf-banner ${e.error ? "error" : "warn"}">
                     <span>${e.error || e.auth_error}</span>
                   </div>
-                ` : S}
+                ` : D}
             <div class="gf-store-actions">
               <button
                 type="button"
@@ -7219,14 +11600,14 @@ function op(e, t, n, r) {
     </div>
   `;
 }
-function sp(e) {
-	return b`
+function _v(e) {
+	return T`
     <div class="gf-store-grid">
-      ${(e.status?.stores || []).map((t) => b`
+      ${(e.status?.stores || []).map((t) => T`
           <article class="ha-glass-card interactive gf-store-card">
             <div class="gf-store-top">
               <div class="gf-title-row">
-                ${ip(t.store)}
+                ${mv(t.store)}
                 <div class="gf-store-title-meta">
                   <h3 class="gf-card-title">${t.label || t.store}</h3>
                   <span class="gf-store-sub">
@@ -7234,17 +11615,17 @@ function sp(e) {
                   </span>
                 </div>
               </div>
-              ${ap(t)}
+              ${hv(t)}
             </div>
-            ${t.error || t.auth_error ? b`
+            ${t.error || t.auth_error ? T`
                   <div class="gf-banner ${t.error ? "error" : "warn"}">
                     <span>${t.error || t.auth_error}</span>
                   </div>
-                ` : S}
+                ` : D}
             <div class="gf-acct-list">
               ${(t.accounts || []).map((n) => {
 		let r = `${t.store}:${n.account_id}`, i = e.testResults[r], a = e.testingKey === r;
-		return b`
+		return T`
                   <div class="gf-acct-row">
                     <div class="gf-acct-info">
                       <strong>${n.label}</strong>
@@ -7253,7 +11634,7 @@ function sp(e) {
                       </span>
                     </div>
                     <div class="gf-actions">
-                      ${K(n.authenticated ? n.can_claim === !1 ? "API Key Only" : "OK" : n.has_credentials ? "Expired" : "Unconfigured", n.authenticated ? n.can_claim === !1 ? "warn" : "pos" : "warn")}
+                      ${L(n.authenticated ? n.can_claim === !1 ? "API Key Only" : "OK" : n.has_credentials ? "Expired" : "Unconfigured", n.authenticated ? n.can_claim === !1 ? "warn" : "pos" : "warn")}
                       <button
                         type="button"
                         class="ha-ui-btn"
@@ -7270,7 +11651,7 @@ function sp(e) {
                       >
                         Auto: ${n.auto_claim ? "ON" : "OFF"}
                       </button>
-                      ${n.has_credentials ? b`
+                      ${n.has_credentials ? T`
                             <button
                               type="button"
                               class="ha-ui-btn"
@@ -7279,18 +11660,17 @@ function sp(e) {
                             >
                               Disconnect
                             </button>
-                          ` : S}
+                          ` : D}
                     </div>
-                    ${i || n.error ? b`
+                    ${i || n.error ? T`
                           <div
-                            class="gf-banner ${i ? i.ok ? "info" : "error" : "warn"}"
-                            style="width:100%"
+                            class="gf-banner gf-full-width ${i ? i.ok ? "info" : "error" : "warn"}"
                           >
                             <span>
                               ${i ? i.ok ? `Connection OK (${i.auth_mode || "verified"}${i.username ? ` · ${i.username}` : ""}${i.can_claim === !1 ? " · read-only" : ""})` : i.error || "Connection failed" : n.error}
                             </span>
                           </div>
-                        ` : S}
+                        ` : D}
                   </div>
                 `;
 	})}
@@ -7320,7 +11700,7 @@ function sp(e) {
   `;
 }
 // panel/src/types.ts
-function cp() {
+function ey() {
 	return {
 		open: !1,
 		store: "",
@@ -7347,15 +11727,15 @@ function cp() {
 	};
 }
 // \0@oxc-project+runtime@0.163.0/helpers/esm/decorate.js
-function Z(e, t, n, r) {
+function Q(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
 }
 // panel/src/index.ts
-var lp;
-function Q(e) {
+var ty;
+function ny(e) {
 	if (!e) return "Unknown error";
 	if (typeof e == "string") return e;
 	let t = e;
@@ -7370,18 +11750,18 @@ function Q(e) {
 		return String(e);
 	}
 }
-var $ = (lp = class extends X {
+var $ = (ty = class extends Z {
 	constructor(...e) {
-		super(...e), this._status = null, this._loading = !0, this._busy = !1, this._customSubTab = "offers", this._offerQuery = "", this._activeStore = "all", this._claimFilter = "unclaimed", this._connectedOnly = null, this._testingKey = "", this._testResults = {}, this._auth = cp(), this._pollTimer = null, this._onGamesFreeLocationChanged = () => {
+		super(...e), this._status = null, this._loading = !0, this._busy = !1, this._customSubTab = "offers", this._offerQuery = "", this._activeStore = "all", this._claimFilter = "unclaimed", this._connectedOnly = null, this._testingKey = "", this._testResults = {}, this._auth = ey(), this._pollTimer = null, this._onGamesFreeLocationChanged = () => {
 			this._syncRouteFromUrl();
 		};
 	}
 	get repoMeta() {
 		return {
-			...lr,
+			...rn,
 			panelConfig: {
-				...lr.panelConfig,
-				title: lr.name || lr.panelConfig?.title || "GamesFree",
+				...rn.panelConfig,
+				title: rn.name || rn.panelConfig?.title || "GamesFree",
 				customSubpage: {
 					id: "games",
 					enabled: !0,
@@ -7415,7 +11795,7 @@ var $ = (lp = class extends X {
 		try {
 			this._status = await this._api("/api/gamesfree/status");
 		} catch (e) {
-			this.showToast(`Failed to load status: ${Q(e)}`, 4500);
+			this.showToast(`Failed to load status: ${ny(e)}`, 4500);
 		} finally {
 			this._loading = !1;
 		}
@@ -7426,7 +11806,7 @@ var $ = (lp = class extends X {
 			let t = (await this._api("/api/gamesfree/claim", "POST", e ? { store: e } : {}))?.results || [], n = t.filter((e) => e.success).length, r = t.find((e) => !e.success && e.message);
 			this.showToast(t.length ? n < t.length && r ? `Processed ${t.length} offer(s): ${n} claimed. ${r.title ? `${r.title}: ` : ""}${r.message}` : `Processed ${t.length} offer(s): ${n} claimed.` : "No claimable unclaimed offers found.", r ? 6500 : 4e3), await this._loadStatus();
 		} catch (e) {
-			this.showToast(`Claim failed: ${Q(e)}`, 4500);
+			this.showToast(`Claim failed: ${ny(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
@@ -7440,7 +11820,7 @@ var $ = (lp = class extends X {
 				enabled: t
 			}), this.showToast(`Auto-claim ${t ? "enabled" : "disabled"} for ${e}.`), await this._loadStatus();
 		} catch (e) {
-			this.showToast(`Update failed: ${Q(e)}`, 4500);
+			this.showToast(`Update failed: ${ny(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
@@ -7453,7 +11833,7 @@ var $ = (lp = class extends X {
 				account_id: t
 			}), this.showToast(`Disconnected ${t} from ${e}.`), await this._loadStatus();
 		} catch (e) {
-			this.showToast(`Disconnect failed: ${Q(e)}`, 4500);
+			this.showToast(`Disconnect failed: ${ny(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
@@ -7475,7 +11855,7 @@ var $ = (lp = class extends X {
 				ok: !1,
 				store: e,
 				account_id: t,
-				error: Q(r)
+				error: ny(r)
 			};
 			this._testResults = {
 				...this._testResults,
@@ -7491,7 +11871,7 @@ var $ = (lp = class extends X {
 			let e = await this._api("/api/gamesfree/migrate", "POST", {});
 			this.showToast(e?.imported ? `Migrated from ${e.slug || "legacy add-on"}.` : "No legacy add-on data found."), await this._loadStatus();
 		} catch (e) {
-			this.showToast(`Migration failed: ${Q(e)}`, 4500);
+			this.showToast(`Migration failed: ${ny(e)}`, 4500);
 		} finally {
 			this._busy = !1;
 		}
@@ -7500,7 +11880,7 @@ var $ = (lp = class extends X {
 		this._stopPolling();
 		let r = e.store, i = r === "steam" ? "qr" : r === "unreal" ? "cookie" : r === "prime" ? "credentials" : "oauth";
 		this._auth = {
-			...cp(),
+			...ey(),
 			open: !0,
 			store: r,
 			label: e.label || r,
@@ -7511,7 +11891,7 @@ var $ = (lp = class extends X {
 		}, r === "steam" && i === "qr" && this._startSteamQr();
 	}
 	_closeAuthModal() {
-		this._stopPolling(), this._auth = cp();
+		this._stopPolling(), this._auth = ey();
 	}
 	async _submitAuthPayload(e) {
 		this._auth = {
@@ -7541,7 +11921,7 @@ var $ = (lp = class extends X {
 			this._auth = {
 				...this._auth,
 				busy: !1,
-				error: Q(e)
+				error: ny(e)
 			};
 		}
 	}
@@ -7577,7 +11957,7 @@ var $ = (lp = class extends X {
 				...this._auth,
 				busy: !1,
 				info: "",
-				error: `Steam QR failed: ${Q(e)}`
+				error: `Steam QR failed: ${ny(e)}`
 			};
 		}
 	}
@@ -7636,7 +12016,7 @@ var $ = (lp = class extends X {
 				...this._auth,
 				busy: !1,
 				info: "",
-				error: Q(e)
+				error: ny(e)
 			};
 		}
 	}
@@ -7672,7 +12052,7 @@ var $ = (lp = class extends X {
 				...this._auth,
 				busy: !1,
 				info: "",
-				error: Q(e)
+				error: ny(e)
 			};
 		}
 	}
@@ -7689,15 +12069,15 @@ var $ = (lp = class extends X {
 		});
 	}
 	renderHomeSection() {
-		if (this._loading) return lc(3, 110);
+		if (this._loading) return es(3, 110);
 		let e = this._status?.stores || [], t = (this._status?.offers || []).filter((e) => !e.claimed).length, n = e.filter((e) => e.authenticated).length;
-		return b`
-      ${cc({
+		return T`
+      ${_o({
 			eyebrow: "Free Games Overview",
 			value: `${t} Free Game${t === 1 ? "" : "s"} Available`,
 			subtitle: `${n} of ${e.length} stores connected · Schedule: ${this._status?.cron_schedule || "10 17 * * 4"}`,
-			badge: K(this._status?.auto_claim ? "Auto-Claim ON" : "Manual", this._status?.auto_claim ? "pos" : "neutral"),
-			actions: b`
+			badge: L(this._status?.auto_claim ? "Auto-Claim ON" : "Manual", this._status?.auto_claim ? "pos" : "neutral"),
+			actions: T`
           <button
             type="button"
             class="ha-ui-btn primary"
@@ -7727,7 +12107,7 @@ var $ = (lp = class extends X {
           >
             Offers
           </button>
-          ${this._status?.legacy_addon_detected ? b`
+          ${this._status?.legacy_addon_detected ? T`
                 <button
                   type="button"
                   class="ha-ui-btn"
@@ -7736,19 +12116,19 @@ var $ = (lp = class extends X {
                 >
                   Migrate Legacy Add-on
                 </button>
-              ` : S}
+              ` : D}
         `
 		})}
-      ${op(this._status, this._busy, (e) => this._openAuthModal(e), (e) => void this._claim(e))}
+      ${gv(this._status, this._busy, (e) => this._openAuthModal(e), (e) => void this._claim(e))}
     `;
 	}
 	getOverviewSlots() {
 		return {};
 	}
 	renderCustomSection() {
-		return b`
+		return T`
       <div class="gf-toolbar">
-        ${su([{
+        ${n1([{
 			id: "offers",
 			label: "Free Offers"
 		}, {
@@ -7758,7 +12138,7 @@ var $ = (lp = class extends X {
 			this._customSubTab = e;
 		}, "GamesFree section")}
       </div>
-      ${this._customSubTab === "offers" ? np({
+      ${this._customSubTab === "offers" ? fv({
 			status: this._status,
 			query: this._offerQuery,
 			claimFilter: this._claimFilter,
@@ -7779,7 +12159,7 @@ var $ = (lp = class extends X {
 			},
 			onClaimStore: (e) => void this._claim(e),
 			onRefresh: () => void this._loadStatus()
-		}) : sp({
+		}) : _v({
 			status: this._status,
 			busy: this._busy,
 			testingKey: this._testingKey,
@@ -7793,9 +12173,9 @@ var $ = (lp = class extends X {
     `;
 	}
 	render() {
-		return b`
+		return T`
       ${super.render()}
-      ${ep(this._auth, this._status, {
+      ${uv(this._auth, this._status, {
 			onUpdate: (e) => {
 				this._auth = {
 					...this._auth,
@@ -7822,7 +12202,7 @@ var $ = (lp = class extends X {
 		})}
     `;
 	}
-}, lp.styles = [...X.baseStyles, o`
+}, ty.styles = [...Z.baseStyles, o`
       .ha-content {
         padding-bottom: calc(112px + env(safe-area-inset-bottom, 0px)) !important;
       }
@@ -7860,15 +12240,25 @@ var $ = (lp = class extends X {
         font-size: 0.78rem;
         font-weight: 800;
         letter-spacing: 0.04em;
-        color: #ffffff;
+        color: var(--faserf-on-accent, white);
         background: linear-gradient(
           135deg,
-          var(--gf-store-color, var(--accent)),
-          color-mix(in srgb, var(--gf-store-color, var(--accent)) 62%, #0f172a)
+          var(--gf-store-color, var(--faserf-accent, var(--accent))),
+          color-mix(in srgb, var(--gf-store-color, var(--faserf-accent, var(--accent))) 62%, black)
         );
-        box-shadow: 0 4px 12px color-mix(in srgb, var(--gf-store-color, var(--accent)) 32%, transparent);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--gf-store-color, var(--faserf-accent, var(--accent))) 32%, transparent);
         flex-shrink: 0;
       }
+      .gf-monogram-epic { --gf-store-color: var(--faserf-accent, var(--accent)); }
+      .gf-monogram-prime { --gf-store-color: var(--faserf-info, var(--accent)); }
+      .gf-monogram-gog { --gf-store-color: var(--faserf-accent-hover, var(--accent)); }
+      .gf-monogram-steam { --gf-store-color: var(--faserf-ok, var(--accent)); }
+      .gf-monogram-unreal { --gf-store-color: var(--faserf-warn, var(--accent)); }
+      .gf-monogram-default { --gf-store-color: var(--faserf-accent, var(--accent)); }
+      .gf-full-width { width: 100%; }
+      .gf-text-center { text-align: center; }
+      .gf-mt-sm { margin-top: 8px; }
+      .gf-mt-md { margin-top: 10px; }
       .gf-store-title-meta {
         display: flex;
         flex-direction: column;
@@ -8019,7 +12409,7 @@ var $ = (lp = class extends X {
         padding: 3px 8px;
         border-radius: 999px;
         background: var(--accent);
-        color: var(--accent-fg, #fff);
+        color: var(--faserf-on-accent, var(--accent-fg, white));
         white-space: nowrap;
       }
       .gf-step-body {
@@ -8037,7 +12427,7 @@ var $ = (lp = class extends X {
         padding: 10px 0;
       }
       .gf-qr-card {
-        background: #ffffff;
+        background: var(--faserf-qr-bg, white);
         padding: 12px;
         border-radius: 14px;
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
@@ -8074,6 +12464,6 @@ var $ = (lp = class extends X {
         font-weight: 600;
         font-size: 0.84rem;
       }
-    `], lp);
-Z([E({ attribute: !1 })], $.prototype, "route", void 0), Z([D()], $.prototype, "_status", void 0), Z([D()], $.prototype, "_loading", void 0), Z([D()], $.prototype, "_busy", void 0), Z([D()], $.prototype, "_customSubTab", void 0), Z([D()], $.prototype, "_offerQuery", void 0), Z([D()], $.prototype, "_activeStore", void 0), Z([D()], $.prototype, "_claimFilter", void 0), Z([D()], $.prototype, "_connectedOnly", void 0), Z([D()], $.prototype, "_testingKey", void 0), Z([D()], $.prototype, "_testResults", void 0), Z([D()], $.prototype, "_auth", void 0), $ = Z([ar("gamesfree-panel")], $);
+    `], ty);
+Q([j({ attribute: !1 })], $.prototype, "route", void 0), Q([M()], $.prototype, "_status", void 0), Q([M()], $.prototype, "_loading", void 0), Q([M()], $.prototype, "_busy", void 0), Q([M()], $.prototype, "_customSubTab", void 0), Q([M()], $.prototype, "_offerQuery", void 0), Q([M()], $.prototype, "_activeStore", void 0), Q([M()], $.prototype, "_claimFilter", void 0), Q([M()], $.prototype, "_connectedOnly", void 0), Q([M()], $.prototype, "_testingKey", void 0), Q([M()], $.prototype, "_testResults", void 0), Q([M()], $.prototype, "_auth", void 0), $ = Q([_t("gamesfree-panel")], $);
 export { $ as GamesFreePanel };

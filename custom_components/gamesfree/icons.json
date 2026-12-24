@@ -1,0 +1,8 @@
+{
+  "services": {
+    "claim_games": "mdi:gift-open",
+    "set_account_auto_claim": "mdi:account-check",
+    "refresh_games": "mdi:refresh",
+    "import_addon_data": "mdi:database-import"
+  }
+}

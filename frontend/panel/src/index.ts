@@ -113,15 +113,25 @@ export class GamesFreePanel extends HaPanelBase {
         font-size: 0.78rem;
         font-weight: 800;
         letter-spacing: 0.04em;
-        color: #ffffff;
+        color: var(--faserf-on-accent, white);
         background: linear-gradient(
           135deg,
-          var(--gf-store-color, var(--accent)),
-          color-mix(in srgb, var(--gf-store-color, var(--accent)) 62%, #0f172a)
+          var(--gf-store-color, var(--faserf-accent, var(--accent))),
+          color-mix(in srgb, var(--gf-store-color, var(--faserf-accent, var(--accent))) 62%, black)
         );
-        box-shadow: 0 4px 12px color-mix(in srgb, var(--gf-store-color, var(--accent)) 32%, transparent);
+        box-shadow: 0 4px 12px color-mix(in srgb, var(--gf-store-color, var(--faserf-accent, var(--accent))) 32%, transparent);
         flex-shrink: 0;
       }
+      .gf-monogram-epic { --gf-store-color: var(--faserf-accent, var(--accent)); }
+      .gf-monogram-prime { --gf-store-color: var(--faserf-info, var(--accent)); }
+      .gf-monogram-gog { --gf-store-color: var(--faserf-accent-hover, var(--accent)); }
+      .gf-monogram-steam { --gf-store-color: var(--faserf-ok, var(--accent)); }
+      .gf-monogram-unreal { --gf-store-color: var(--faserf-warn, var(--accent)); }
+      .gf-monogram-default { --gf-store-color: var(--faserf-accent, var(--accent)); }
+      .gf-full-width { width: 100%; }
+      .gf-text-center { text-align: center; }
+      .gf-mt-sm { margin-top: 8px; }
+      .gf-mt-md { margin-top: 10px; }
       .gf-store-title-meta {
         display: flex;
         flex-direction: column;
@@ -272,7 +282,7 @@ export class GamesFreePanel extends HaPanelBase {
         padding: 3px 8px;
         border-radius: 999px;
         background: var(--accent);
-        color: var(--accent-fg, #fff);
+        color: var(--faserf-on-accent, var(--accent-fg, white));
         white-space: nowrap;
       }
       .gf-step-body {
@@ -290,7 +300,7 @@ export class GamesFreePanel extends HaPanelBase {
         padding: 10px 0;
       }
       .gf-qr-card {
-        background: #ffffff;
+        background: var(--faserf-qr-bg, white);
         padding: 12px;
         border-radius: 14px;
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);

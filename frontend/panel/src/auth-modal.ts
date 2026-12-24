@@ -166,7 +166,7 @@ function renderSteamBody(
                   <div class="gf-qr-card">
                     <img src=${state.steamQrImage} alt="Steam QR Code" class="gf-qr-img" />
                   </div>
-                  <p class="ha-ui-muted" style="text-align:center">
+                  <p class="ha-ui-muted gf-text-center">
                     Scan with the <strong>Steam Mobile App</strong> — login completes automatically.
                   </p>
                   <div class="gf-actions-center">
@@ -349,7 +349,7 @@ export function renderAuthModal(
               : html`
                   <div class="gf-banner warn">
                     <strong>Browserless not configured.</strong> Amazon Prime Gaming login requires a Browserless URL in Integration Settings, or a manual session cookie below.
-                    <button type="button" class="ha-ui-btn" style="margin-top:8px" @click=${() => cb.onOpenSettings()}>
+                    <button type="button" class="ha-ui-btn gf-mt-sm" @click=${() => cb.onOpenSettings()}>
                       Open Integration Settings
                     </button>
                   </div>
@@ -361,7 +361,7 @@ export function renderAuthModal(
         ? html`
             <details class="gf-advanced">
               <summary>Advanced: Manual Cookie Header</summary>
-              <div style="margin-top:10px">
+              <div class="gf-mt-md">
                 ${renderCookieFallback(state, cb, "Paste Cookie header...")}
               </div>
             </details>

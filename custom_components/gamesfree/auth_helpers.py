@@ -433,6 +433,7 @@ from .auth_helpers_extra import (  # noqa: E402,F401
     exchange_gog_code_detailed,
     extract_gog_auth_code,
     refresh_gog_token,
+    remove_account_from_entry,
     steam_credentials_start,
     steam_poll_and_finalize,
     steam_qr_start,

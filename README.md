@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=GamesFree&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Home%20Assistant%20custom%20integration%20to%20automatically%20track%20and%20claim%20free%20games%20from%20Epic...&descAlignY=68&descSize=18" alt="GamesFree Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-gamesfree" alt="GamesFree Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # GamesFree
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-gamesfree/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-gamesfree/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-gamesfree/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-gamesfree/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-gamesfree/latest/gamesfree.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-gamesfree/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-gamesfree?style=flat-square)](https://github.com/FaserF/ha-gamesfree/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-gamesfree.svg?style=flat-square)](LICENSE)
@@ -21,10 +21,7 @@ Home Assistant custom integration to automatically track and claim free games fr
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-gamesfree/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-gamesfree/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-gamesfree/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-gamesfree/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->

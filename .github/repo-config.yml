@@ -1,6 +1,4 @@
-# FaserF Fleet Repository Configuration
-# Schema version: 1.3
-
+# Repository Configuration
 type: ha-integration
 profile: full
 ha_integration:
@@ -23,7 +21,7 @@ readme:
   owner: FaserF
   repo_name: ha-gamesfree
   banner:
-    mode: capsule
+    mode: github
   mode: auto
 pages:
   enabled: true

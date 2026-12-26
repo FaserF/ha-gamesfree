@@ -34,6 +34,7 @@ from .const import (
     VERSION,
 )
 from .coordinator import GamesFreeCoordinator
+from .pii_migration import async_sanitize_entry_and_registry
 
 PLATFORMS: list[Platform] = [
     Platform.SENSOR,
@@ -239,6 +240,7 @@ def _async_register_services(hass: HomeAssistant) -> None:
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up GamesFree from a config entry."""
     hass.data.setdefault(DOMAIN, {})
+    await async_sanitize_entry_and_registry(hass, entry, "GamesFree")
 
     coordinator = GamesFreeCoordinator(hass, entry)
     hass.data[DOMAIN][entry.entry_id] = coordinator

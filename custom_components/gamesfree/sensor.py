@@ -52,6 +52,7 @@ class GamesFreeClaimedCountSensor(GamesFreeEntity, SensorEntity):
     _attr_translation_key = "claimed_count"
     _attr_icon = "mdi:trophy-award"
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _unrecorded_attributes = frozenset({"redeem_codes"})
 
     def __init__(self, coordinator: GamesFreeCoordinator) -> None:
         """Initialize the sensor."""
@@ -127,7 +128,6 @@ class GamesFreeStoreCountSensor(GamesFreeEntity, SensorEntity):
                     "url": g.get("url"),
                     "end_date": g.get("end_date"),
                     "claimed": g.get("claimed"),
-                    "redeem_code": g.get("redeem_code"),
                 }
                 for g in games
             ],
@@ -177,6 +177,7 @@ class GamesFreeAccountClaimedSensor(GamesFreeEntity, SensorEntity):
     _attr_translation_key = "account_claimed_count"
     _attr_icon = "mdi:trophy-award"
     _attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _unrecorded_attributes = frozenset({"redeem_codes"})
 
     def __init__(
         self,

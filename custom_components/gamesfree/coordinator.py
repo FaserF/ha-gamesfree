@@ -21,17 +21,20 @@ from .const import (
     CONF_BROWSERLESS_URL,
     CONF_CREDENTIALS,
     CONF_CRON_SCHEDULE,
-    CONF_NOTIFY_SERVICE,
     CONF_STORE_AUTO_CLAIM,
     CONF_STORES,
     DEFAULT_CRON_SCHEDULE,
     DEFAULT_SCAN_INTERVAL_MINUTES,
     DOMAIN,
-    EVENT_GAME_CLAIMED,
     STORAGE_KEY,
     STORAGE_VERSION,
 )
-from .migration import detect_legacy_addon, stop_legacy_addon
+from .coordinator_helpers import (
+    import_legacy_addon,
+    record_claimed_game,
+    send_claim_notification,
+)
+from .migration import detect_legacy_addon
 from .repairs import (
     clear_auth_expired_issue,
     clear_legacy_addon_issue,
@@ -432,82 +435,14 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return results
 
     async def _record_claimed_game(
-        self,
-        store_id: str,
-        acct: dict[str, Any],
-        acct_entry: dict[str, Any],
-        known_global_ids: set[Any],
-        game: FreeGame,
-        res: ClaimResult,
+        self, store_id: str, acct: dict[str, Any], acct_entry: dict[str, Any],
+        known_global_ids: set[Any], game: FreeGame, res: ClaimResult,
     ) -> None:
-        """Record a claimed game in per-account and global history, fire event & notify."""
-        now_iso = datetime.now(UTC).isoformat()
-        item = {
-            "id": game.id,
-            "store": store_id,
-            "account": acct["label"],
-            "title": game.title,
-            "url": game.url,
-            "redeem_code": res.redeem_code,
-            "claimed_at": now_iso,
-        }
-        acct_entry["claimed_count"] = int(acct_entry.get("claimed_count", 0)) + 1
-        acct_entry.setdefault("claimed_games", []).insert(0, item)
-        acct_entry["claimed_games"] = acct_entry["claimed_games"][:50]
-        if game.id not in known_global_ids:
-            known_global_ids.add(game.id)
-            self._history["claimed_count"] = (
-                int(self._history.get("claimed_count", 0)) + 1
-            )
-            self._history["last_claim_ts"] = datetime.now(UTC).timestamp()
-            self._history.setdefault("claimed_games", []).insert(0, item)
-            self._history["claimed_games"] = self._history["claimed_games"][:100]
-        if res.redeem_code:
-            self._history.setdefault("codes", []).insert(
-                0,
-                {
-                    "store": store_id,
-                    "account": acct["label"],
-                    "title": game.title,
-                    "code": res.redeem_code,
-                    "claimed_at": now_iso,
-                },
-            )
-        self.hass.bus.async_fire(
-            EVENT_GAME_CLAIMED,
-            {
-                "store": store_id,
-                "account": acct["id"],
-                "account_label": acct["label"],
-                "title": game.title,
-                "url": game.url,
-                "redeem_code": res.redeem_code,
-            },
-        )
-        await self._send_notification(res)
+        """Record claimed game, fire event & notify."""
+        await record_claimed_game(self, store_id, acct, acct_entry, known_global_ids, game, res)
 
     async def _send_notification(self, res: ClaimResult) -> None:
-        raw = self.entry.options.get(
-            CONF_NOTIFY_SERVICE, self.entry.data.get(CONF_NOTIFY_SERVICE)
-        )
-        notify_service = str(raw or "").strip()
-        if not notify_service or "." not in notify_service:
-            return
-        domain, service = notify_service.split(".", 1)
-        message = f"Claimed free game on {res.store}: {res.title}"
-        if res.redeem_code:
-            message += f"\nRedeem Code: {res.redeem_code}"
-        try:
-            await self.hass.services.async_call(
-                domain,
-                service,
-                {"title": "GamesFree", "message": message},
-                blocking=False,
-            )
-        except Exception as err:
-            _LOGGER.warning(
-                "Failed to send notification via %s: %s", notify_service, err
-            )
+        await send_claim_notification(self, res)
 
     async def async_upsert_account(
         self,
@@ -559,43 +494,4 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self, stop_addon: bool = True
     ) -> dict[str, Any]:
         """Import configuration and session from legacy epicgamesfree add-on."""
-        session = async_get_clientsession(self.hass)
-        addon_data = await detect_legacy_addon(session)
-        if not addon_data.found:
-            return {"found": False, "imported": False}
-        if addon_data.epic_token or addon_data.epic_username:
-            epic_creds = dict(self.auth_store.get_primary_credentials("epic"))
-            if addon_data.epic_token:
-                epic_creds["token"] = addon_data.epic_token
-            if addon_data.epic_username:
-                epic_creds["username"] = addon_data.epic_username
-            await self.auth_store.async_upsert_account(
-                "epic",
-                "default",
-                addon_data.epic_username or "Primary",
-                epic_creds,
-            )
-        self.hass.config_entries.async_update_entry(
-            self.entry,
-            options={
-                **self.entry.options,
-                CONF_AUTO_CLAIM: addon_data.auto_claim,
-                CONF_CRON_SCHEDULE: addon_data.cron_schedule,
-            },
-        )
-        stopped = bool(
-            stop_addon
-            and addon_data.running
-            and addon_data.slug
-            and await stop_legacy_addon(session, addon_data.slug)
-        )
-        if stopped:
-            clear_legacy_addon_issue(self.hass, self.entry.entry_id)
-        await self.async_request_refresh()
-        return {
-            "found": True,
-            "imported": True,
-            "slug": addon_data.slug,
-            "stopped": stopped,
-            "details": addon_data.details,
-        }
+        return await import_legacy_addon(self, stop_addon=stop_addon)

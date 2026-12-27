@@ -12,6 +12,15 @@
           "notify_service": "Optionaler Benachrichtigungsdienst (z.B. notify.mobile_app_pixel)",
           "show_panel": "GamesFree in der Seitenleiste anzeigen",
           "configure_auth_now": "Store-Logins jetzt direkt einrichten"
+        },
+        "data_description": {
+          "stores": "Wähle aus, welche Game-Stores überwacht und genutzt werden sollen.",
+          "auto_claim": "Neu verfügbare Gratisspiele automatisch nach Zeitplan abholen.",
+          "cron_schedule": "Cron-Ausdruck für den automatischen Abhol-Zeitplan.",
+          "browserless_url": "Optionale Browserless-/Playwright-URL für interaktive Anmeldungen.",
+          "notify_service": "Optionaler Home-Assistant-Benachrichtigungsdienst für Abhol-Meldungen.",
+          "show_panel": "Das GamesFree-Dashboard in der Home-Assistant-Seitenleiste anzeigen.",
+          "configure_auth_now": "Nach der Einrichtung direkt mit der Store-Anmeldung fortfahren."
         }
       },
       "auth_epic": {
@@ -21,6 +30,11 @@
           "auth_method": "Anmeldemethode",
           "oauth_code": "Epic Autorisierungscode (oder JSON)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "oauth_code": "Epic-Games-Autorisierungscode (nur bei separatem Konto nötig).",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_prime": {
@@ -32,6 +46,13 @@
           "password": "Passwort",
           "otp": "2FA / OTP-Code (optional)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "email": "E-Mail-Adresse des Kontos für die Anmeldung.",
+          "password": "Kontopasswort (sicher gespeichert).",
+          "otp": "Optionaler Einmal-Zwei-Faktor-Code.",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_gog": {
@@ -41,6 +62,11 @@
           "auth_method": "Anmeldemethode",
           "oauth_code": "GOG Redirect-URL oder Code",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "oauth_code": "Epic-Games-Autorisierungscode (nur bei separatem Konto nötig).",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_steam": {
@@ -52,6 +78,13 @@
           "password": "Steam Passwort",
           "guard_code": "Steam Guard 2FA-Code (falls abgefragt)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "username": "Benutzername für die Anmeldung.",
+          "password": "Kontopasswort (sicher gespeichert).",
+          "guard_code": "Steam-Guard-Zwei-Faktor-Code.",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_unreal": {
@@ -61,6 +94,11 @@
           "auth_method": "Anmeldemethode",
           "oauth_code": "Epic Autorisierungscode (nur bei separatem Konto)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "oauth_code": "Epic-Games-Autorisierungscode (nur bei separatem Konto nötig).",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "privacy": {
@@ -70,6 +108,11 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Bestätige, dass du die Datenverarbeitung dieser Integration geprüft hast.",
+          "sentinel_issues_opt_in": "Optional bereinigte Fehler- und Diagnoseberichte mit HA Sentinel teilen.",
+          "sentinel_analytics_opt_in": "Optional anonyme Nutzungszähler mit HA Sentinel teilen."
         }
       }
     },
@@ -123,6 +166,9 @@
             "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
             "data": {
               "github_token": "GitHub Personal Access Token (optionales Override)"
+            },
+            "data_description": {
+              "github_token": "Optionales GitHub Personal Access Token zur Erhöhung der API-Limits für Update-Prüfungen."
             }
           }
         }
@@ -136,6 +182,14 @@
           "browserless_url": "Optionale Browserless/Playwright URL",
           "notify_service": "Optionaler Benachrichtigungsdienst",
           "show_panel": "GamesFree in der Seitenleiste anzeigen"
+        },
+        "data_description": {
+          "stores": "Wähle aus, welche Game-Stores überwacht und genutzt werden sollen.",
+          "auto_claim": "Neu verfügbare Gratisspiele automatisch nach Zeitplan abholen.",
+          "cron_schedule": "Cron-Ausdruck für den automatischen Abhol-Zeitplan.",
+          "browserless_url": "Optionale Browserless-/Playwright-URL für interaktive Anmeldungen.",
+          "notify_service": "Optionaler Home-Assistant-Benachrichtigungsdienst für Abhol-Meldungen.",
+          "show_panel": "Das GamesFree-Dashboard in der Home-Assistant-Seitenleiste anzeigen."
         }
       },
       "auth_epic": {
@@ -148,6 +202,14 @@
           "auth_method": "Anmeldemethode",
           "oauth_code": "Epic Autorisierungscode (oder JSON)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "account_id": "Kurze eindeutige Kennung für dieses Store-Konto (z. B. default, alt).",
+          "account_label": "Anzeigename für dieses Konto.",
+          "auto_claim": "Neu verfügbare Gratisspiele automatisch nach Zeitplan abholen.",
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "oauth_code": "Epic-Games-Autorisierungscode (nur bei separatem Konto nötig).",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_prime": {
@@ -162,6 +224,16 @@
           "password": "Passwort",
           "otp": "2FA / OTP-Code (optional)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "account_id": "Kurze eindeutige Kennung für dieses Store-Konto (z. B. default, alt).",
+          "account_label": "Anzeigename für dieses Konto.",
+          "auto_claim": "Neu verfügbare Gratisspiele automatisch nach Zeitplan abholen.",
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "email": "E-Mail-Adresse des Kontos für die Anmeldung.",
+          "password": "Kontopasswort (sicher gespeichert).",
+          "otp": "Optionaler Einmal-Zwei-Faktor-Code.",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_gog": {
@@ -174,6 +246,14 @@
           "auth_method": "Anmeldemethode",
           "oauth_code": "GOG Redirect-URL oder Code",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "account_id": "Kurze eindeutige Kennung für dieses Store-Konto (z. B. default, alt).",
+          "account_label": "Anzeigename für dieses Konto.",
+          "auto_claim": "Neu verfügbare Gratisspiele automatisch nach Zeitplan abholen.",
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "oauth_code": "Epic-Games-Autorisierungscode (nur bei separatem Konto nötig).",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_steam": {
@@ -188,6 +268,16 @@
           "password": "Steam Passwort",
           "guard_code": "Steam Guard 2FA-Code (falls abgefragt)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "account_id": "Kurze eindeutige Kennung für dieses Store-Konto (z. B. default, alt).",
+          "account_label": "Anzeigename für dieses Konto.",
+          "auto_claim": "Neu verfügbare Gratisspiele automatisch nach Zeitplan abholen.",
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "username": "Benutzername für die Anmeldung.",
+          "password": "Kontopasswort (sicher gespeichert).",
+          "guard_code": "Steam-Guard-Zwei-Faktor-Code.",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_unreal": {
@@ -200,6 +290,14 @@
           "auth_method": "Anmeldemethode",
           "oauth_code": "Epic Autorisierungscode (nur bei separatem Konto)",
           "cookie": "Erweitert: Manueller Cookie-Header (optional)"
+        },
+        "data_description": {
+          "account_id": "Kurze eindeutige Kennung für dieses Store-Konto (z. B. default, alt).",
+          "account_label": "Anzeigename für dieses Konto.",
+          "auto_claim": "Neu verfügbare Gratisspiele automatisch nach Zeitplan abholen.",
+          "auth_method": "Authentifizierungsmethode für die Verbindung zum Game-Store.",
+          "oauth_code": "Epic-Games-Autorisierungscode (nur bei separatem Konto nötig).",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       },
       "auth_submit": {
@@ -213,6 +311,15 @@
           "guard_code": "Steam Guard 2FA-Code",
           "otp": "2FA / OTP-Code (optional)",
           "cookie": "Session-Cookie-Header"
+        },
+        "data_description": {
+          "oauth_code": "Epic-Games-Autorisierungscode (nur bei separatem Konto nötig).",
+          "username": "Benutzername für die Anmeldung.",
+          "email": "E-Mail-Adresse des Kontos für die Anmeldung.",
+          "password": "Kontopasswort (sicher gespeichert).",
+          "guard_code": "Steam-Guard-Zwei-Faktor-Code.",
+          "otp": "Optionaler Einmal-Zwei-Faktor-Code.",
+          "cookie": "Optionaler manueller Sitzungs-Cookie-Header für erweiterte Anmeldung."
         }
       }
     },
@@ -318,6 +425,10 @@
             "data": {
               "import_data": "Konfiguration & Session-Daten aus Add-on übernehmen",
               "stop_addon": "Veraltetes Add-on nach Migration stoppen"
+            },
+            "data_description": {
+              "import_data": "Vorhandene Konfiguration und Sitzungsdaten aus dem alten Add-on importieren.",
+              "stop_addon": "Das alte Add-on nach erfolgreicher Migration automatisch stoppen."
             }
           }
         }

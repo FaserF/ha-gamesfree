@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from contextlib import suppress
 from pathlib import Path
 
 import voluptuous as vol
@@ -166,14 +167,12 @@ async def _async_register_frontend(hass: HomeAssistant, show_panel: bool) -> Non
         "config_panel_domain": DOMAIN,
         "handle_safe_area": True,
     }
-    try:
+    with suppress(TypeError, ValueError):
         sig = inspect.signature(panel_custom.async_register_panel)
         if not any(
             p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
         ):
             kwargs = {k: v for k, v in kwargs.items() if k in sig.parameters}
-    except (TypeError, ValueError):
-        pass
     await panel_custom.async_register_panel(hass, **kwargs)  # type: ignore[arg-type]
 
 

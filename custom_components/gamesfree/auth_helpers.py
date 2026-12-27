@@ -137,8 +137,8 @@ def extract_epic_auth_code(raw: str) -> str:
                     m = _URL_CODE_RE.search(redirect_val)
                     if m:
                         return m.group(1)
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            _LOGGER.debug("Non-JSON auth response ignored: %s", exc)
     json_match = _JSON_AUTH_CODE_RE.search(text)
     if json_match:
         return json_match.group(1)
@@ -221,8 +221,8 @@ async def _extract_http_error(resp: aiohttp.ClientResponse) -> str:
                     return f"{code}: {msg}"
                 if msg:
                     return str(msg)
-        except json.JSONDecodeError:
-            pass
+        except json.JSONDecodeError as exc:
+            _LOGGER.debug("Non-JSON auth response ignored: %s", exc)
     return text[:200]
 
 

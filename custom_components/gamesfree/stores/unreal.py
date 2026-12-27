@@ -116,8 +116,8 @@ class UnrealStoreClient(StoreClient):
                         if uname and self._credentials.get("username") != uname:
                             self._credentials["username"] = uname
                             self._credentials["_refreshed"] = True
-                    except (ValueError, aiohttp.ContentTypeError):
-                        pass
+                    except (ValueError, aiohttp.ContentTypeError) as exc:
+                        _LOGGER.debug("Unreal profile JSON parse skipped: %s", exc)
                     self.last_error = ""
                     return True
                 if resp.status in (401, 403) and self.auth_mode == "oauth":

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
+from urllib.parse import urlparse
 
 import pytest
 
@@ -73,7 +74,8 @@ async def test_steam_refresh_cookies_keeps_store_domain_tokens() -> None:
                     ],
                 },
             )
-        if "store.steampowered.com" in url:
+        host = (urlparse(url).hostname or "").lower()
+        if host == "store.steampowered.com":
             return _FakeResp(
                 200,
                 cookies={
@@ -81,7 +83,7 @@ async def test_steam_refresh_cookies_keeps_store_domain_tokens() -> None:
                     "sessionid": "store_sess_123",
                 },
             )
-        if "help.steampowered.com" in url:
+        if host == "help.steampowered.com":
             return _FakeResp(
                 200,
                 cookies={

@@ -114,6 +114,36 @@
           "sentinel_issues_opt_in": "Optionally share redacted error and diagnostic reports with HA Sentinel.",
           "sentinel_analytics_opt_in": "Optionally share anonymous usage counters with HA Sentinel."
         }
+      },
+      "reauth_confirm": {
+        "title": "Select Store to Re-Authenticate",
+        "description": "Choose the GamesFree store account you want to reconnect.",
+        "data": {
+          "store_id": "Store"
+        },
+        "data_description": {
+          "store_id": "Store account to re-authenticate."
+        }
+      },
+      "reauth_auth": {
+        "title": "Reconnect {store}",
+        "description": "{auth_guide}",
+        "data": {
+          "auth_method": "Login Method",
+          "oauth_code": "Authorization Code",
+          "cookie": "Cookie Header",
+          "username": "Username",
+          "password": "Password",
+          "guard_code": "2FA / Guard Code"
+        },
+        "data_description": {
+          "auth_method": "Authentication method used to reconnect this store.",
+          "oauth_code": "One-time authorization code from the store login page.",
+          "cookie": "Browser Cookie header copied from an authenticated store session.",
+          "username": "Account username or email address.",
+          "password": "Account password (not stored in logs).",
+          "guard_code": "Optional 2FA / Steam Guard verification code."
+        }
       }
     },
     "error": {
@@ -413,7 +443,8 @@
         "error": {
           "still_expired": "Authentication is still expired. Please reconnect the account first."
         }
-      }
+      },
+      "description": "Your session or cookies for {store} are missing or expired. Open Settings -> Devices & Services -> GamesFree -> Configure (or the GamesFree sidebar panel -> Games & Accounts -> Stores & Accounts -> {store} -> Connect) to sign in again."
     },
     "legacy_addon_running": {
       "title": "Legacy add-on ({slug}) is still running",

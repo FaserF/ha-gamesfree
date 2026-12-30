@@ -10,7 +10,34 @@ from homeassistant.components.repairs import RepairsFlow, RepairsFlowResult
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import issue_registry as ir
 
-from .const import DOMAIN, ISSUE_AUTH_EXPIRED, ISSUE_LEGACY_ADDON_RUNNING, STORE_LABELS
+from .const import (
+    ALL_STORES,
+    DOMAIN,
+    ISSUE_AUTH_EXPIRED,
+    ISSUE_LEGACY_ADDON_RUNNING,
+    STORE_LABELS,
+)
+
+
+def _extract_auth_issue_target(
+    issue_id: str | None, data: dict[str, Any] | None
+) -> tuple[str, str]:
+    """Resolve (entry_id, store_id) from repair data or legacy issue_id."""
+    payload = data or {}
+    entry_id = str(payload.get("entry_id") or "").strip()
+    store_id = str(payload.get("store_id") or "").strip()
+    prefix = f"{ISSUE_AUTH_EXPIRED}_"
+    if (not entry_id or not store_id) and issue_id and issue_id.startswith(prefix):
+        remainder = issue_id[len(prefix) :]
+        for candidate in ALL_STORES:
+            suffix = f"_{candidate}"
+            if remainder.endswith(suffix):
+                if not store_id:
+                    store_id = candidate
+                if not entry_id:
+                    entry_id = remainder[: -len(suffix)]
+                break
+    return entry_id, store_id
 
 _SUPPORTS_ISSUE_CONFIG_ENTRY_ID = (
     "config_entry_id" in inspect.signature(ir.async_create_issue).parameters
@@ -92,11 +119,16 @@ class StoreAuthExpiredRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         """Show remediation menu for the affected store."""
         data = self.data or {}
+        _entry_id, store_id = _extract_auth_issue_target(
+            getattr(self, "issue_id", None), data
+        )
         return self.async_show_menu(
             step_id="init",
             menu_options=["retry", "reauth", "dismiss"],
             description_placeholders={
-                "store": str(data.get("store") or data.get("store_id") or "Store"),
+                "store": str(
+                    data.get("store") or STORE_LABELS.get(store_id, store_id) or "Store"
+                ),
                 "error": str(data.get("error") or "Session missing or expired."),
             },
         )
@@ -106,8 +138,9 @@ class StoreAuthExpiredRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         """Refresh coordinator and clear the repair if the store validates."""
         data = self.data or {}
-        entry_id = str(data.get("entry_id", ""))
-        store_id = str(data.get("store_id", ""))
+        entry_id, store_id = _extract_auth_issue_target(
+            getattr(self, "issue_id", None), data
+        )
         coord = self.hass.data.get(DOMAIN, {}).get(entry_id)
         if coord is not None:
             await coord.async_request_refresh()
@@ -120,7 +153,9 @@ class StoreAuthExpiredRepairFlow(RepairsFlow):
                 data_schema=vol.Schema({}),
                 errors={"base": "still_expired"},
                 description_placeholders={
-                    "store": str(data.get("store") or store_id),
+                    "store": str(
+                        data.get("store") or STORE_LABELS.get(store_id, store_id)
+                    ),
                     "error": str(
                         store_state.get("auth_error") or "Still unauthenticated."
                     ),
@@ -135,10 +170,18 @@ class StoreAuthExpiredRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         """Open re-auth / store configuration for the affected config entry."""
         data = self.data or {}
-        entry_id = str(data.get("entry_id", ""))
+        entry_id, store_id = _extract_auth_issue_target(
+            getattr(self, "issue_id", None), data
+        )
         entry = self.hass.config_entries.async_get_entry(entry_id) if entry_id else None
         if entry is not None and hasattr(entry, "async_start_reauth"):
-            entry.async_start_reauth(self.hass)
+            params = inspect.signature(entry.async_start_reauth).parameters
+            kwargs: dict[str, Any] = {}
+            if "context" in params and store_id:
+                kwargs["context"] = {"source": "reauth", "store_id": store_id}
+            if "data" in params and store_id:
+                kwargs["data"] = {"store_id": store_id}
+            entry.async_start_reauth(self.hass, **kwargs)
             return self.async_create_entry(data={})
         if user_input is not None:
             return self.async_create_entry(data={})
@@ -146,7 +189,9 @@ class StoreAuthExpiredRepairFlow(RepairsFlow):
             step_id="reauth",
             data_schema=vol.Schema({}),
             description_placeholders={
-                "store": str(data.get("store") or data.get("store_id") or "Store"),
+                "store": str(
+                    data.get("store") or STORE_LABELS.get(store_id, store_id) or "Store"
+                ),
             },
         )
 
@@ -155,8 +200,9 @@ class StoreAuthExpiredRepairFlow(RepairsFlow):
     ) -> RepairsFlowResult:
         """Dismiss the auth repair issue without deleting credentials."""
         data = self.data or {}
-        entry_id = str(data.get("entry_id", ""))
-        store_id = str(data.get("store_id", ""))
+        entry_id, store_id = _extract_auth_issue_target(
+            getattr(self, "issue_id", None), data
+        )
         if entry_id and store_id:
             clear_auth_expired_issue(self.hass, entry_id, store_id)
         return self.async_create_entry(data={})

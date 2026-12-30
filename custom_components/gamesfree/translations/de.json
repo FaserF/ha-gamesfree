@@ -114,6 +114,36 @@
           "sentinel_issues_opt_in": "Optional bereinigte Fehler- und Diagnoseberichte mit HA Sentinel teilen.",
           "sentinel_analytics_opt_in": "Optional anonyme Nutzungszähler mit HA Sentinel teilen."
         }
+      },
+      "reauth_confirm": {
+        "title": "Store zur erneuten Anmeldung wählen",
+        "description": "Wähle das GamesFree-Store-Konto, das du neu verbinden möchtest.",
+        "data": {
+          "store_id": "Store"
+        },
+        "data_description": {
+          "store_id": "Store-Konto für die erneute Anmeldung."
+        }
+      },
+      "reauth_auth": {
+        "title": "{store} neu verbinden",
+        "description": "{auth_guide}",
+        "data": {
+          "auth_method": "Anmeldemethode",
+          "oauth_code": "Autorisierungscode",
+          "cookie": "Cookie-Header",
+          "username": "Benutzername",
+          "password": "Passwort",
+          "guard_code": "2FA / Guard-Code"
+        },
+        "data_description": {
+          "auth_method": "Anmeldemethode zum erneuten Verbinden dieses Stores.",
+          "oauth_code": "Einmaliger Autorisierungscode von der Login-Seite des Stores.",
+          "cookie": "Browser-Cookie-Header aus einer angemeldeten Store-Sitzung.",
+          "username": "Benutzername oder E-Mail-Adresse des Kontos.",
+          "password": "Kontopasswort (wird nicht in Logs gespeichert).",
+          "guard_code": "Optionaler 2FA- / Steam-Guard-Bestätigungscode."
+        }
       }
     },
     "error": {
@@ -413,7 +443,8 @@
         "error": {
           "still_expired": "Die Anmeldung ist weiterhin abgelaufen. Bitte verbinde das Konto zuerst neu."
         }
-      }
+      },
+      "description": "Die Session oder Cookies für {store} fehlen oder sind abgelaufen. Öffne Einstellungen -> Geräte & Dienste -> GamesFree -> Konfigurieren (oder das GamesFree-Seitenleisten-Panel -> Games & Accounts -> Stores & Accounts -> {store} -> Connect), um dich erneut anzumelden."
     },
     "legacy_addon_running": {
       "title": "Veraltetes Add-on ({slug}) läuft noch",

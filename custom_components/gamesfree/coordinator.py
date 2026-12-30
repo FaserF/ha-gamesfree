@@ -321,6 +321,8 @@ class GamesFreeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     )
                 else:
                     clear_auth_expired_issue(self.hass, self.entry.entry_id, store_id)
+            else:
+                clear_auth_expired_issue(self.hass, self.entry.entry_id, store_id)
 
             all_games.extend(games)
             stores_data[store_id] = {

@@ -54,6 +54,7 @@ from .const import (  # noqa: E402
     STORE_STEAM,
     STORE_UNREAL,
 )
+from .flows.reauth import GamesFreeReauthMixin  # noqa: E402
 from .migration import detect_legacy_addon, stop_legacy_addon  # noqa: E402
 from .stores import create_store_client  # noqa: E402
 
@@ -276,7 +277,7 @@ async def _resolve_native_auth(
     return ({"cookie": cookie} if cookie else {}), None
 
 
-class GamesFreeConfigFlow(BaseConfigFlow, domain=DOMAIN):
+class GamesFreeConfigFlow(GamesFreeReauthMixin, BaseConfigFlow, domain=DOMAIN):
     """Handle a config flow for GamesFree."""
 
     VERSION = 1
